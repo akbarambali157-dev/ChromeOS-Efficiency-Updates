@@ -918,7 +918,7 @@
     anthropicKey = $('anthropicKeyIn').value.trim();
     provider = $('ccProvider').value;
     model = $('ccModel').value;
-    var effort=$('ccEffort').value,reasoningMode=$('ccReasoningMode').value;ccEffort=effort;ccReasoningMode=reasoningMode;
+    var effortControl=$('ccEffort'),reasoningControl=$('ccReasoningMode');var effort=effortControl?effortControl.value:(ccEffort||'medium'),reasoningMode=reasoningControl?reasoningControl.value:(ccReasoningMode||'standard');ccEffort=effort;ccReasoningMode=reasoningMode;
     chrome.storage.local.set({ ccKey: ccKey, pcKey: pcKey, ccOpenAIKey: openAIKey, ccAnthropicKey: anthropicKey, ccProvider: provider, ccModel: model, ccEffort:effort, ccReasoningMode:reasoningMode }, function () {
       say('setStatus', 'Settings saved.');
       setTimeout(function () { $('dlgSet').close(); }, 500);
