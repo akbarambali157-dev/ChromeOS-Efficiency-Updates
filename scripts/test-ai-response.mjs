@@ -20,7 +20,7 @@ vm.runInNewContext(source,retryBox);
 const recovered=await retryBox.window.CCResponse.request('brewkeg','test-model',[{role:'system',content:'system'},{role:'user',content:'task'}],4096,{},'test');
 assert.equal(recovered,'Recovered complete answer');
 assert.equal(calls,2);
-assert.equal(budgets[1],4096);
+assert.ok(budgets[1]>4096,'automatic retry should increase the output budget');
 
 // Automatic continuation: preserve partial output, send compact context, and append once.
 let continuationCalls=0,continuationMessages=[],progressEvents=[];
@@ -37,7 +37,18 @@ assert.equal(progressEvents[0].stage,'continuing');
 let repeated=0;
 const boundedBox={window:{CCProviders:{request:()=>{repeated++;return Promise.resolve({status:200,text:JSON.stringify({choices:[{finish_reason:'length',message:{content:'part '+repeated}}]})});}}}};
 vm.runInNewContext(source,boundedBox);
-await assert.rejects(()=>boundedBox.window.CCResponse.request('brewkeg','test-model',[{role:'user',content:'Long task'}],1024,{},'test'),e=>String(e.partialText||'').replace(/\s+/g,'')==='part1part2part3'&&/could not complete/i.test(e.message));
-assert.equal(repeated,3);
+await assert.rejects(()=>boundedBox.window.CCResponse.request('brewkeg','test-model',[{role:'user',content:'Long task'}],1024,{},'test'),e=>String(e.partialText||'').replace(/\s+/g,'')==='part1part2part3part4'&&/repeatedly/i.test(e.message));
+assert.equal(repeated,4);
+
+
+// Empty truncation recovery: retry from a compact restart prompt with a growing budget.
+let emptyRetry=0,emptyBudgets=[],emptyProgress=[];
+const emptyRetryBox={window:{CCProviders:{request:(provider,model,messages,tokens)=>{emptyRetry++;emptyBudgets.push(tokens);return Promise.resolve({status:200,text:JSON.stringify(emptyRetry<3?{choices:[{finish_reason:'length',message:{content:''}}]}:{choices:[{finish_reason:'stop',message:{content:'Recovered after empty cutoff'}}]})});}}}};
+vm.runInNewContext(source,emptyRetryBox);
+const emptyRecovered=await emptyRetryBox.window.CCResponse.request('brewkeg','test-model',[{role:'user',content:'Large task'}],4096,{},'test',e=>emptyProgress.push(e));
+assert.equal(emptyRecovered,'Recovered after empty cutoff');
+assert.equal(emptyRetry,3);
+assert.ok(emptyBudgets[1]>emptyBudgets[0]&&emptyBudgets[2]>emptyBudgets[1]);
+assert.ok(emptyProgress.every(e=>e.retryingEmpty));
 
 console.log('AI response normalization and continuation tests passed.');
