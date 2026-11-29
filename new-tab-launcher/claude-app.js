@@ -415,7 +415,7 @@
     }
   }
   function rejectAllFileEdits(){
-    var targetProjectId=activeProjectId,previous=pendingFileEdits.slice();pendingFileEdits=[];persistFiles(function(ok){if(activeProjectId!==targetProjectId)return;if(!ok){pendingFileEdits=previous;renderFileEditReview();say('chatStatus','Could not persist rejection; proposals were restored.',true);return;}});$('dlgFileEdits').close();$('insertCode').disabled=true;$('insertCode').textContent='Review code';say('chatStatus','All proposed file edits rejected. No files were changed.');
+    var targetProjectId=activeProjectId,previous=pendingFileEdits.slice();pendingFileEdits=[];persistFiles(function(ok){if(activeProjectId!==targetProjectId)return;if(!ok){pendingFileEdits=previous;$('insertCode').disabled=false;$('insertCode').textContent='Review changes ('+pendingFileEdits.length+')';renderFileEditReview();say('chatStatus','Could not persist rejection; proposals were restored.',true);return;}$('dlgFileEdits').close();$('insertCode').disabled=true;$('insertCode').textContent='Review code';say('chatStatus','All proposed file edits rejected. No files were changed.');});
   }
   function pushMessage(role, content) {
     if (!activeLog) newLog();
