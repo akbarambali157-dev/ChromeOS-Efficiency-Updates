@@ -385,7 +385,7 @@
       if(toolCount>=4)return 'Project-folder tool limit reached (4 calls). Tool results so far are retained; ask for a focused next step.';
       var raw=out.slice(at+marker.length).trim(),call;
       try{call=JSON.parse(raw);}catch(e){return 'The assistant returned an invalid project tool call. No file operation was performed.';}
-      if(!call||typeof call.name!=='string'||!call.arguments||typeof call.arguments!=='object')return 'The assistant returned a malformed project tool call. No file operation was performed.';
+      if(!call||typeof call.name!=='string'||!call.arguments||typeof call.arguments!=='object'||Array.isArray(call.arguments))return 'The assistant returned a malformed project tool call. No file operation was performed.';
       var allowed=window.CCProjectTools&&window.CCProjectTools.definitions.some(function(d){return d.name===call.name;});
       if(!allowed)return 'Unknown project tool requested: '+String(call.name)+'. No file operation was performed.';
       cstat('Using project tool: '+call.name);if(window.CCActivity)CCActivity.phase('Using project folder tool',call.name);
