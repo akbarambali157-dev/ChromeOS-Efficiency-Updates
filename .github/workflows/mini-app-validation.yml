@@ -87,3 +87,5 @@ jobs:
         run: node scripts/validate-miniapps.mjs
 
 # Main chat project folder tools are validated by test-claude-main-chat-tools.mjs.
+
+# Trigger CI on the consolidated main-chat tool integration branch.
