@@ -119,3 +119,12 @@ Batch 3 tracker commit recorded as `e33a0c2ea2eb285ebbf5a1de2c5786292b708512` (c
 - Branch head at transition: `6278f38ea2eeadb15168191b37d242ba437e4c81` (confirm fresh before writes).
 - PR #46 remains draft/open.
 - No Batch 4 code changes have been published yet.
+
+
+### Progress log — Batch 4 (direct GitHub, checkpoint update)
+- **B4-C0:** Scope recovered and execution checkpoints written; no Vercel transfer route used. Checkpoint doc commit: `36783b5e6b03711a3b3bb491fad9768589490938`.
+- **Partial B4-C1:** Imports now normalize folder-relative paths, reject absolute/drive-like paths and invalid segments, cap depth to 6, segment length to 60, per-file size to 1 MiB, aggregate import size to 4 MiB, file count to 40 and import selection to 8; collision names are deterministic. Reports skipped files. (Code commits: `53005bc916b99fd6e0e0436e9e40db6b2f03f1e1`, follow-up `47a67f34baf7166d02d27cdfe0899cb39b2a4ab4`.)
+- **Partial B4-C2:** Review dialog has per-file Apply/Reject plus bulk remaining actions. Apply validates each file's baseline, persists before reporting success, rolls back in-memory changes on storage failure, and keeps proposals available after failure. Successful partial application removes only selected proposals; undo is retained for successfully persisted changes. Explorer shows Review/Stale/Applied badges. (Commits: `bebb9868f6d004b6118b44b9c22d0d56c8659460`, `65ee9a53df3374247aff825e1c69ce0d86fed1b9`, `378f4dfe82bbeb4acf6918a7f3371494bb2bc62`, `a2edb510d1bccabe5b38b90aa84679857fac2804`, `9ac65ae959fd429d096efb1c5991accb09e2a071`, `687fe5e9c848d490dd7f2a4c171b63c6d4477111`, `c2600d9420b8ea419b7a37b17f259502b0a7dfc8`.)
+- Added review/import safety contract test `scripts/test-claude-file-change-review.mjs` (`bc261202d00aceb5782b7a086a31f2cc2ba74751`); its matcher correction commit is `063f34b2baa7161d809c7743ca0234dce67d5d78`. **Not yet wired into CI or executed.**
+- **Not verified yet:** syntax checks, all Batch 4 tests, workflow run, failure-injection tests, browser/provider QA, Chromebook/mobile visuals. No Batch 4 completion claim until these are addressed.
+- **Next:** wire the new test into `.github/workflows/mini-app-validation.yml`, then run and fix CI. Continue with recovery/persistence, task context/activity and workspace/navigation review. Batch 5 remains untouched.
