@@ -64,6 +64,12 @@ assert.ok(preserved.some(m=>m.role==='assistant'&&m.content==='Earlier assistant
 assert.ok(preserved.some(m=>m.role==='assistant'&&m.content==='partial tail'),'Compaction must preserve captured partial response as assistant text');
 assert.ok(preserved.at(-1).content.includes('exact final character'),'Continuation prompt should explicitly preserve the cut point');
 assert.equal(api.appendText('{\"title\":\"demo\",','\"scenes\":[]}'),'{\"title\":\"demo\",\"scenes\":[]}','JSON chunk seams must reconstruct without injected formatting');
+let restartSequence=0;
+const restartSequenceBox={window:{CCProviders:{request:()=>{restartSequence++;return Promise.resolve({status:200,text:JSON.stringify(restartSequence===1?{choices:[{finish_reason:'length',message:{content:'Initial partial segment.'}}]}:restartSequence===2?{choices:[{finish_reason:'length',message:{content:''}}]}:{choices:[{finish_reason:'stop',message:{content:'Complete restart response.'}}]})});}}}};
+vm.runInNewContext(source,restartSequenceBox);
+const restarted=await restartSequenceBox.window.CCResponse.request('brewkeg','test-model',[{role:'user',content:'Long task'}],1024,{},'test');
+assert.equal(restarted,'Complete restart response.','A fresh restart must replace old partial output instead of duplicating it');
+assert.equal(restartSequence,3);
 const budgeted=api.compactMessages([{role:'user',content:'Older task context'},{role:'assistant',content:'x'.repeat(24000)},{role:'user',content:'Newest user request must survive'}],'partial output',false);
 assert.ok(budgeted.some(m=>m.role==='user'&&m.content==='Newest user request must survive'),'Compaction must reserve budget for the newest user request even after large earlier messages');
 const restart=api.compactMessages([{role:'system',content:'Rules'},{role:'user',content:'Long task context'}],'',true);
