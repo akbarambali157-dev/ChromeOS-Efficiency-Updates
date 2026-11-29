@@ -128,3 +128,10 @@ Batch 3 tracker commit recorded as `e33a0c2ea2eb285ebbf5a1de2c5786292b708512` (c
 - Added review/import safety contract test `scripts/test-claude-file-change-review.mjs` (`bc261202d00aceb5782b7a086a31f2cc2ba74751`); its matcher correction commit is `063f34b2baa7161d809c7743ca0234dce67d5d78`. **Not yet wired into CI or executed.**
 - **Not verified yet:** syntax checks, all Batch 4 tests, workflow run, failure-injection tests, browser/provider QA, Chromebook/mobile visuals. No Batch 4 completion claim until these are addressed.
 - **Next:** wire the new test into `.github/workflows/mini-app-validation.yml`, then run and fix CI. Continue with recovery/persistence, task context/activity and workspace/navigation review. Batch 5 remains untouched.
+
+
+### Progress log — Batch 4, checkpoint C1/C2 continuation
+- File-change-review test is now wired into `.github/workflows/mini-app-validation.yml` (commit `e126a4f7e0b71de76c8585594cc2fbab0addb9fd`); CI execution pending.
+- File creation and API import paths now share a safe relative-path validator; reject absolute/drive-like paths, invalid segments, depth >6, segments >60 chars; file names are collision-safe. API import requires string content ≤1 MiB and rolls back files/active-file state on persistence failure (commit `82c63a75f38886840a263b66febeff6899c28430`).
+- Safety-contract test expanded for these guarantees (commit `31b4cdc0cd2ca4cd55c5da186e06fd01b9f15bb7`).
+- **Checkpoint C1 is partially complete; C2 is partially complete.** Per-file review action UI, safe file create/import, and rollback-on-storage-failure are implemented. Runtime behavior still requires CI. More features remain in B4-C3 through C7.
