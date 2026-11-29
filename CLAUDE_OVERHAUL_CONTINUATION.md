@@ -174,3 +174,10 @@ Batch 3 tracker commit recorded as `e33a0c2ea2eb285ebbf5a1de2c5786292b708512` (c
 - Test harness now exercises the actual imported-file path sanitizer and deterministic collision suffixes, not only source regexes. VM-state corrections: `17508308e982c097ac69c6c485039d04fcc73fae`. The run for that commit passed. Additional import-path behavior assertions are in `dda5a64c956b48e7047d0b241bfd0f6167f4036c`; its CI is running.
 - The activity timeline test `scripts/test-claude-activity-stream.mjs` is wired and a corrected run passed. It checks begin/phase/agent transitions, accessible details, bounded 6-step history, and cleanup.
 - PR #46 updated to title **Batch 1–4: recovery foundation and coding workspace**; remains draft/open, not merged. Direct GitHub edits only; no new Vercel sandbox work.
+
+
+### Progress log — Batch 4, import and recovery audit
+- Folder import collision suffixes are now allocated in selected-file order before asynchronous FileReader callbacks, so name allocation is deterministic. Test asserts allocation occurs before async read. Commits `b1ecb8084d07cc63a3381d8f772a759a037f90e9`, `4b4008ac00e715b58760dc2abc118ad75677bca0`.
+- Review/import safety test now functionally exercises actual app path helper functions in a VM, including invalid paths and deterministic name suffixes. CI run `46308048666` passed at `4b4008ac00e715b58760dc2abc118ad75677bca0`.
+- The continuation tracker was corrected to distinguish archived sandbox recovery from current direct-GitHub source of truth. PR #46 remains draft/open. Branch latest before this checkpoint: `7da7969551c25b42c79a801163ef8bd7bfec3f29`.
+- New metadata validation and activity stage elapsed labels are in commits `cab487ecb5b96bb90a22bbd0fb88875127156d99`, `0605832ade64524720caf6677a5963ced8034afa`, and test update `a40dfcbdbe7a2828a0306ace6d39237e7ee9ff39`. CI is running; final status must be checked after these commits.
