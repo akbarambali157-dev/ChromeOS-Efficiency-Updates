@@ -50,4 +50,5 @@ assert.equal(emptyRecovered,'Recovered after empty cutoff');
 assert.equal(emptyRetry,3);
 assert.ok(emptyBudgets[1]>emptyBudgets[0]&&emptyBudgets[2]>emptyBudgets[1]);
 assert.ok(emptyProgress.every(e=>e.retryingEmpty));
-\nconsole.log('AI response normalization and continuation tests passed.');
+
+console.log('AI response normalization and continuation tests passed.');
