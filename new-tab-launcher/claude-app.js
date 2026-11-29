@@ -172,7 +172,7 @@
   }
 
   function importLocalFiles(pickerId) {
-    var picker=$(pickerId),selected=Array.prototype.slice.call(picker.files||[]),total=0,skipped=0;
+    var picker=$(pickerId),targetProjectId=activeProjectId,selected=Array.prototype.slice.call(picker.files||[]),total=0,skipped=0;
     if(!selected.length)return;
     var room=Math.max(0,MAX_FILES-files.length);
     if(!room){say('chatStatus','File limit reached. Delete a file before importing.',true);picker.value='';return;}
@@ -205,7 +205,9 @@
       });
     });
     Promise.all(tasks).then(function(items){
+      if(activeProjectId!==targetProjectId){picker.value='';say('chatStatus','Import canceled because the active project changed while files were being read.');return;}
       var imported=items.filter(Boolean);
+      var currentRoom=Math.max(0,MAX_FILES-files.length);if(imported.length>currentRoom){skipped+=imported.length-currentRoom;imported=imported.slice(0,currentRoom);}
       if(!imported.length){say('chatStatus','No supported files imported. Unsafe paths, binary/unsupported files, or size limits caused the import to be skipped.',true);picker.value='';return;}
       var previousFiles=files.slice(),previousActive=activeFile;files=imported.concat(files).slice(0,MAX_FILES);activeFile=files[0];
       persistFiles(function(ok){
