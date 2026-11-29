@@ -5,7 +5,7 @@
 ## Release direction / scope
 This is the ongoing Claude mini-app UI and workspace overhaul. Preserve Chromebook/mobile performance, keep dependencies/assets light, and do not silently drop approved scope. User expects autonomous progress in small batches, actual commits and test evidence, and a clear handoff note whenever context may fill.
 
-### Batch 4 — Coding & File Workspace (CURRENT; implementation recovered but NOT published)
+### Batch 4 — Coding & File Workspace (CURRENT; direct GitHub implementation in progress)
 Build a practical lightweight coding/file workspace. Keep the extension from executing terminal commands or user code. Implement and verify these 14 scope items:
 1. File explorer hierarchy: folders, search, import, create, attachments.
 2. Editor readability (textarea-based editor; avoid heavy syntax dependency).
@@ -22,8 +22,9 @@ Build a practical lightweight coding/file workspace. Keep the extension from exe
 13. Workspace navigation/tree/search/quick-open/recent.
 14. Responsive Chromebook/mobile QA (user performs visual/device QA).
 
-### Recovered Batch 4 implementation (sandbox checkpoint)
+### Archived Batch 4 recovery checkpoint (sandbox; historical reference only)
 Persistent Vercel sandbox: `sbx_bJlv5M6S0AYRqRwFcelV0WPBrhH2`; project `chromeos-efficiency-marketplace`; repo working copy `/vercel/ChromeOS-Efficiency-Updates`. This recovered implementation is preserved there but has **not** been committed to GitHub.
+**Current source of truth is GitHub PR #46, branch `claude-overhaul-recovery`. The sandbox is not being used for further edits or transfers. The recovered details above are design reference only; the code is being implemented directly through GitHub.
 Files changed (8):
 - `.github/workflows/mini-app-validation.yml`
 - `CLAUDE_OVERHAUL_CONTINUATION.md`
@@ -47,6 +48,8 @@ Implementation details:
 **Recorded validation from sandbox only (not independently re-run since recovery):** 27 scripts passed; JS syntax checks passed; `git diff --check` passed after whitespace fixes. No browser/provider/device QA. No GitHub CI run for Batch 4.
 
 ### Batch 4 publication/recovery status (important)
+
+**Current status update (2026-11-29):** Direct GitHub implementation is active; latest branch head at this checkpoint is `4b4008ac00e715b58760dc2abc118ad75677bca0`. PR #46 title updated to Batch 1–4, draft/open. Batch 4 code changes are committed on the PR branch; multiple CI runs have passed, with the latest validation still pending.
 - GitHub branch `claude-overhaul-recovery` is confirmed to be at Batch 3 checkpoint commit `e33a0c2ea2eb285ebbf5a1de2c5786292b708512` (verify current head before writing).
 - PR #46: https://github.com/akbarambali157-dev/ChromeOS-Efficiency-Updates/pull/46
 - Vercel-to-GitHub chunk transport is cumbersome and was abandoned in favor of direct GitHub file editing. A pilot Git blob was created for `scripts/test-claude-file-change-review.mjs` (SHA `556ac2218ec8255268ad5dcdf9a1f442c0db05dd`); it is unreferenced and **not a commit**, so it does not alter the branch.
