@@ -77,3 +77,45 @@ Batch 3 tracker commit recorded as `e33a0c2ea2eb285ebbf5a1de2c5786292b708512` (c
 - Preserve functionality/routes/data; avoid heavy dependencies and assets; target low-end Chromebook and mobile.
 - Check branch and main status before writing. Use direct GitHub file APIs, commit coherent changes and update this checkpoint after every commit.
 - Before context handoff, state Current batch, completed, in progress, next concrete task, validation evidence and current commit SHA.
+
+
+## Batch 4 execution checkpoint — direct GitHub workflow (2026-11-29)
+
+**Resume from this section if chat context is lost.** Batch 4 is still the only authorized active batch. Implement directly on `claude-overhaul-recovery` through GitHub file APIs; avoid Vercel sandboxes unless a concrete, low-complexity transfer path is established in advance.
+
+
+### Recovered scope, preserved in full
+- File explorer hierarchy, folder search, import, create, attachments.
+- Readable lightweight editor; no heavy syntax dependency.
+- Workspace layout/panels/presets/focus/resizing.
+- AI activity/stage status and task-aware origin context.
+- File statuses: pending/review/applied/stale; multi-file before/after.
+- Individual apply/reject and bulk remaining; no silent changes.
+- Markdown, CSV, JSON preview; restrictive sandboxed HTML preview.
+- External validation integrations only; extension must not execute terminal/code.
+- Persistence/recovery of edits/proposals; baseline freshness validation and rollback.
+- Safe import path validation, traversal rejection, file/depth/size bounds, collisions.
+- Navigation, tree, quick-open, recent, search.
+- Responsive Chromebook/mobile adaptation (device QA reserved for user).
+
+### Checkpoint gates (commit each coherent gate; update this file after each)
+1. **B4-C0 Scope and baseline:** inspect current files, establish baseline branch SHA, identify current workspace architecture and test commands. No feature changes before this checkpoint.
+2. **B4-C1 Workspace/file model:** project-safe file state, hierarchy/search/import/create/attachments, limits, safe relative paths and collision reporting.
+3. **B4-C2 Review safety:** proposal lifecycle, multi-file review, stale baselines, per-file and bulk apply/reject, persistence rollback, undo correctness.
+4. **B4-C3 Editor and layout:** readable editor, responsive panels/focus/presets, activity/status display, task-aware source navigation.
+5. **B4-C4 Preview/validation:** Markdown/CSV/JSON preview; HTML sandbox/CSP; external validation only and no extension-side execution.
+6. **B4-C5 Recovery/navigation:** interrupted work persistence, project scoping, quick-open/recent/search/navigation and robust restore.
+7. **B4-C6 Integration/regression:** wire tests into CI, full focused test suite, syntax checks, diff checks, review changed files, fix failures, checkpoint results.
+8. **B4-C7 final audit:** review scope checklist item-by-item, update continuation note with final commit/CI evidence and user device-QA checklist. Batch 4 is not marked complete until all implementable scope is done and CI passes; user-only visual QA is clearly called out.
+
+### Evidence rules
+- Only claim tests that actually ran and show output/results.
+- Do not call user-only Chromebook/mobile visual QA complete.
+- Keep commits incremental and coherent; no partial/broken commit.
+- After every checkpoint commit, record SHA, completed scope, tests, and next checkpoint.
+- Batch 5 (Projects & Context Inspector) remains planned and must not be started without user authorization.
+
+### Current direct-GitHub transition
+- Branch head at transition: `6278f38ea2eeadb15168191b37d242ba437e4c81` (confirm fresh before writes).
+- PR #46 remains draft/open.
+- No Batch 4 code changes have been published yet.
