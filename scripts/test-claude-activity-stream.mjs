@@ -5,6 +5,7 @@ import vm from 'node:vm';
 const source=fs.readFileSync('new-tab-launcher/claude-app-activity.js','utf8');
 const html=fs.readFileSync('new-tab-launcher/claude-app.html','utf8');
 assert.match(html,/id="activitySteps"[^>]*aria-label="Recent activity stages"/,'activity timeline needs an accessible label');
+assert.match(source,/fmt\(step\.time\)/,'activity stages should display elapsed time');
 
 class Element{
   constructor(){this.children=[];this.attributes={};this.hidden=false;this._text='';this.className='';this.listeners={};this.classList={toggle(){},remove(){}};}
