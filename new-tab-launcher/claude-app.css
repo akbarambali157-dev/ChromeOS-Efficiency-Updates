@@ -680,3 +680,9 @@ body.cc .reference-empty{color:var(--cc-text-muted,#91a3b7);padding:10px;}
 body.cc .reference-preview-text{white-space:pre-wrap;overflow-wrap:anywhere;}
 body.cc .reference-preview-count{font-size:11px;color:var(--cc-text-muted,#91a3b7);}
 @media(max-width:600px){body.cc .reference-list{grid-template-columns:1fr;max-height:42vh;}body.cc .reference-item{min-height:42px;}}
+
+/* Project task priorities */
+.project-task-priority{max-width:96px;min-width:76px;padding:4px 6px;border:1px solid var(--cc-border,#354456);border-radius:6px;background:var(--cc-surface,#141c26);color:var(--cc-text,#d8e4f0);font-size:11px;}
+.project-task{gap:8px;}
+.project-task .task-title{min-width:0;flex:1;overflow-wrap:anywhere;}
+@media(max-width:480px){.project-task-priority{max-width:82px;min-width:70px;}}

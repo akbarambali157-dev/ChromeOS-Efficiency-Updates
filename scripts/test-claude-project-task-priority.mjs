@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const html=fs.readFileSync('new-tab-launcher/claude-app.html','utf8');
+const js=fs.readFileSync('new-tab-launcher/claude-app-workspaces.js','utf8');
+const css=fs.readFileSync('new-tab-launcher/claude-app.css','utf8');
+assert.match(html,/id="projectTaskPriority"/);
+assert.match(html,/value="high">High/);
+assert.match(html,/value="normal">Normal/);
+assert.match(html,/value="low">Low/);
+assert.match(js,/priority:\$\('projectTaskPriority'\)\.value\|\|'normal'/);
+assert.match(js,/className='project-task-priority'/);
+assert.match(js,/updateProjectMeta\(\{tasks:next\}/);
+assert.match(js,/Could not save task priority\./);
+assert.match(js,/\$\('projectTaskPriority'\)\.value='normal'/);
+assert.match(css,/\.project-task-priority/);
+assert.match(css,/max-width:480px/);
+console.log('Claude project task priority contracts passed.');

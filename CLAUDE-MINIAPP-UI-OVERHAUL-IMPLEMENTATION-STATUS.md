@@ -80,3 +80,11 @@
 2. Continue auditing AI Team workflows and Creative Lab rather than assuming their existing panels are fully complete.
 3. Follow the approved 33-feature checklist and eight-phase sequence; keep each code batch isolated, test it, and merge only after GitHub Actions is green.
 4. Keep work reviewable, preserve existing data/paths, and report exact feature counts, test outcomes, merges, unresolved issues, and the next task.
+
+
+## Phase 6 continuation — Interactive project task priorities (implementation started)
+- Project task creation now includes Normal / High / Low priority selection, with Normal as the backward-compatible default for existing tasks.
+- Each task row has an accessible priority selector; edits persist through the existing project metadata store and surface a clear save error.
+- Task form resets its priority to Normal after a successful add.
+- Responsive styling added for narrow screens.
+- Automated contract test authored and wired to CI; execution is pending until GitHub Actions results are available.
