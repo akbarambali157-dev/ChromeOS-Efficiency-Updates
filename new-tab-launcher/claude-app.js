@@ -359,17 +359,18 @@
         return;
       }
     }
-    var changes=edits.map(function(e){return {fileId:e.fileId,before:e.before,after:e.after};});
+    var changes=edits.map(function(e){return {fileId:e.fileId,before:e.before,after:e.after};}),oldProposals=pendingFileEdits.slice();
+    pendingFileEdits=pendingFileEdits.filter(function(_,i){return selected.indexOf(i)<0;});
     edits.forEach(function(e){var f=files.filter(function(x){return x.id===e.fileId;})[0];f.content=e.after;if(activeFile&&activeFile.id===f.id)$('editor').value=e.after;});
     persistFiles(function(ok){
       if(!ok){
+        pendingFileEdits=oldProposals;
         changes.forEach(function(c){var f=files.filter(function(x){return x.id===c.fileId;})[0];if(f&&f.content===c.after)f.content=c.before;if(activeFile&&activeFile.id===c.fileId)$('editor').value=c.before;});
         renderFiles();
         say('chatStatus','Saving accepted edits failed. Changes were rolled back in memory; proposals remain available for retry.',true);
         renderFileEditReview();
         return;
       }
-      pendingFileEdits=pendingFileEdits.filter(function(_,i){return selected.indexOf(i)<0;});
       lastCodeApply={changes:changes,appliedAt:Date.now()};
       $('undoCodeApply').disabled=false;$('undoCodeApply').title='Undo the last accepted file changes';
       renderFiles();
@@ -386,7 +387,8 @@
   function rejectFileEdit(index){
     if(!Number.isInteger(index)||index<0||index>=pendingFileEdits.length)return;
     var name=pendingFileEdits[index].file;
-    pendingFileEdits.splice(index,1);
+    var previous=pendingFileEdits.slice();pendingFileEdits.splice(index,1);
+    persistFiles(function(ok){if(!ok){pendingFileEdits=previous;renderFileEditReview();say('chatStatus','Could not persist rejection; the proposal was restored.',true);return;}});
     if(!pendingFileEdits.length){
       $('insertCode').disabled=true;$('insertCode').textContent='Review code';
       $('dlgFileEdits').close();
@@ -397,7 +399,7 @@
     }
   }
   function rejectAllFileEdits(){
-    pendingFileEdits=[];$('dlgFileEdits').close();$('insertCode').disabled=true;$('insertCode').textContent='Review code';say('chatStatus','All proposed file edits rejected. No files were changed.');
+    var previous=pendingFileEdits.slice();pendingFileEdits=[];persistFiles(function(ok){if(!ok){pendingFileEdits=previous;renderFileEditReview();say('chatStatus','Could not persist rejection; proposals were restored.',true);return;}});$('dlgFileEdits').close();$('insertCode').disabled=true;$('insertCode').textContent='Review code';say('chatStatus','All proposed file edits rejected. No files were changed.');
   }
   function pushMessage(role, content) {
     if (!activeLog) newLog();
@@ -643,7 +645,7 @@
       if(window.CCActivity)CCActivity.phase('Reasoning through your request',text.slice(0,90));
       return requestAssistantWithTools(msgs,0);
     }).then(function (out) {
-      var proposal=parseFileEdits(out);pendingFileEdits=proposal.edits;
+      var proposal=parseFileEdits(out);pendingFileEdits=proposal.edits;$('insertCode').disabled=!pendingFileEdits.length;$('insertCode').textContent=pendingFileEdits.length?'Review changes ('+pendingFileEdits.length+')':'Review code';if(pendingFileEdits.length)persistFiles(function(ok){if(!ok)say('chatStatus','Proposals are available for review but could not be saved for recovery.',true);});
       if(window.CCActivity)CCActivity.phase('Preparing final response'); pushMessage('assistant', proposal.text);
     }).catch(function (e) {
       var m = e.message || 'Something went wrong.';
