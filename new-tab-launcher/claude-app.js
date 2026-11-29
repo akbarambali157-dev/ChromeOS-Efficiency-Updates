@@ -92,7 +92,7 @@
   }
   function snapshotProject() {
     projectData[activeProjectId]=projectData[activeProjectId]||{};
-    var previous=projectData[activeProjectId];projectData[activeProjectId]=Object.assign({},previous||{}, {files:files.map(function(f){return {id:f.id,name:f.name,content:f.content,attached:f.attached!==false};}),pendingFileEdits:pendingFileEdits.map(function(e){return {fileId:e.fileId,file:e.file,before:e.before,after:e.after};}),logs:logs.slice(0,MAX_LOGS).map(function(l){return {id:l.id,title:l.title,when:l.when,messages:l.messages.slice(-40)};})});
+    var previous=projectData[activeProjectId];projectData[activeProjectId]=Object.assign({},previous||{}, {files:files.map(function(f){return {id:f.id,name:f.name,content:f.content,attached:f.attached!==false};}),pendingFileEdits:pendingFileEdits.map(function(e){return {fileId:e.fileId,file:e.file,before:e.before,after:e.after,projectId:e.projectId,originLogId:e.originLogId,originTask:e.originTask,createdAt:e.createdAt};}),logs:logs.slice(0,MAX_LOGS).map(function(l){return {id:l.id,title:l.title,when:l.when,messages:l.messages.slice(-40)};})});
     if(projectDataBytes()>MAX_PROJECT_DATA_BYTES){projectData[activeProjectId]=previous;say('chatStatus','Project storage limit reached. Current data was not saved.',true);return;}
     chrome.storage.local.set({ccProjectData:projectData,ccActiveProject:activeProjectId},function(){if(chrome.runtime.lastError)say('chatStatus','Could not save project data. Storage may be full.',true);});
   }
@@ -100,7 +100,7 @@
     if(window.CCWorkspaces&&window.CCWorkspaces.flushProjectNotes)window.CCWorkspaces.flushProjectNotes();
     activeProjectId=id;var data=projectData[id]||{};
     files=Array.isArray(data.files)?data.files.filter(function(f){return f&&typeof f.id==='string'&&typeof f.name==='string'&&typeof f.content==='string'&&safeWorkspacePath(f.name);}).slice(0,MAX_FILES):[];
-    pendingFileEdits=Array.isArray(data.pendingFileEdits)?data.pendingFileEdits.filter(function(e){return e&&typeof e.fileId==='string'&&typeof e.file==='string'&&typeof e.before==='string'&&typeof e.after==='string'&&e.before.length<=1048576&&e.after.length<=1048576;}).slice(0,5):[];
+    pendingFileEdits=Array.isArray(data.pendingFileEdits)?data.pendingFileEdits.filter(function(e){return e&&typeof e.fileId==='string'&&typeof e.file==='string'&&typeof e.before==='string'&&typeof e.after==='string'&&e.before.length<=1048576&&e.after.length<=1048576&&(!e.projectId||e.projectId===id);}).slice(0,5):[];
     logs=Array.isArray(data.logs)?data.logs.slice(0,MAX_LOGS):[];
     activeFile=files[0]||null;activeLog=logs[0]||null;
     if(typeof restoreDraft==='function')restoreDraft();
@@ -333,7 +333,7 @@
     var box=$('fileEditDiff');box.textContent='';
     pendingFileEdits.forEach(function(edit,index){
       var heading=el('div','file-edit-heading');
-      heading.appendChild(el('span','file-edit-name',edit.file+' · '+edit.before.split('\n').length+' → '+edit.after.split('\n').length+' lines'));
+      heading.appendChild(el('span','file-edit-name',edit.file+' · '+edit.before.split('\n').length+' → '+edit.after.split('\n').length+' lines'));if(edit.originTask)box.appendChild(el('div','file-edit-task','From task: '+edit.originTask.slice(0,320)));
       var applyOne=el('button','ghost file-edit-action','Apply this file');applyOne.type='button';applyOne.addEventListener('click',function(){acceptFileEdits([index]);});
       var rejectOne=el('button','ghost file-edit-action','Reject this file');rejectOne.type='button';rejectOne.addEventListener('click',function(){rejectFileEdit(index);});
       heading.appendChild(applyOne);heading.appendChild(rejectOne);box.appendChild(heading);
@@ -645,7 +645,7 @@
       if(window.CCActivity)CCActivity.phase('Reasoning through your request',text.slice(0,90));
       return requestAssistantWithTools(msgs,0);
     }).then(function (out) {
-      var proposal=parseFileEdits(out);pendingFileEdits=proposal.edits;$('insertCode').disabled=!pendingFileEdits.length;$('insertCode').textContent=pendingFileEdits.length?'Review changes ('+pendingFileEdits.length+')':'Review code';if(pendingFileEdits.length)persistFiles(function(ok){if(!ok)say('chatStatus','Proposals are available for review but could not be saved for recovery.',true);});
+      var proposal=parseFileEdits(out);pendingFileEdits=proposal.edits;pendingFileEdits.forEach(function(e){e.projectId=activeProjectId;e.originLogId=activeLog&&activeLog.id||null;e.originTask=String(text||'').slice(0,4000);e.createdAt=Date.now();});$('insertCode').disabled=!pendingFileEdits.length;$('insertCode').textContent=pendingFileEdits.length?'Review changes ('+pendingFileEdits.length+')':'Review code';if(pendingFileEdits.length)persistFiles(function(ok){if(!ok)say('chatStatus','Proposals are available for review but could not be saved for recovery.',true);});
       if(window.CCActivity)CCActivity.phase('Preparing final response'); pushMessage('assistant', proposal.text);
     }).catch(function (e) {
       var m = e.message || 'Something went wrong.';
