@@ -151,6 +151,7 @@
   }
   function projectDataBytes() { return new TextEncoder().encode(JSON.stringify(projectData)).length; }
   function persistFiles(callback) {
+    var targetProjectId=activeProjectId;
     if (files.length > MAX_FILES) {
       if (callback) callback(false);
       return;
@@ -158,9 +159,9 @@
     var out = files.map(function (f) {
       return { id: f.id, name: f.name, content: f.content, attached: f.attached !== false };
     });
-    var previous=projectData[activeProjectId];projectData[activeProjectId]=Object.assign({},previous||{},{files:out,recentFiles:Array.isArray(previous&&previous.recentFiles)?previous.recentFiles.slice(0,5):[],pendingFileEdits:pendingFileEdits.map(function(e){return {fileId:e.fileId,file:e.file,before:e.before,after:e.after,projectId:e.projectId,originLogId:e.originLogId,originTask:e.originTask,createdAt:e.createdAt};})});
-    if(projectDataBytes()>MAX_PROJECT_DATA_BYTES){projectData[activeProjectId]=previous;say('chatStatus','Project storage limit reached (4.3 MiB across projects). Remove or shorten files before saving.',true);if(callback)callback(false);return;}
-    chrome.storage.local.set({ ccProjectData: projectData }, function () {if(chrome.runtime.lastError){projectData[activeProjectId]=previous;say('chatStatus','Could not save workspace files or proposals. Stored state was restored.',true);if(callback)callback(false);return;}if(callback)callback(true);});
+    var previous=projectData[targetProjectId];projectData[targetProjectId]=Object.assign({},previous||{},{files:out,recentFiles:Array.isArray(previous&&previous.recentFiles)?previous.recentFiles.slice(0,5):[],pendingFileEdits:pendingFileEdits.map(function(e){return {fileId:e.fileId,file:e.file,before:e.before,after:e.after,projectId:e.projectId,originLogId:e.originLogId,originTask:e.originTask,createdAt:e.createdAt};})});
+    if(projectDataBytes()>MAX_PROJECT_DATA_BYTES){projectData[targetProjectId]=previous;say('chatStatus','Project storage limit reached (4.3 MiB across projects). Remove or shorten files before saving.',true);if(callback)callback(false);return;}
+    chrome.storage.local.set({ ccProjectData: projectData }, function () {if(chrome.runtime.lastError){projectData[targetProjectId]=previous;say('chatStatus','Could not save workspace files or proposals. Stored state was restored.',true);if(callback)callback(false);return;}if(callback)callback(true);});
   }
 
   function saveFiles() {
