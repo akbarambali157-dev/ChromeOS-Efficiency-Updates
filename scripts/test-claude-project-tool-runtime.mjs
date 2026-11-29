@@ -15,7 +15,7 @@ const folders={
 const sandbox={window:{CCProjectFolders:folders},Date,Promise,JSON,Error};
 vm.runInNewContext(source,sandbox);
 const tools=sandbox.window.CCProjectTools,app={getProjectInfo:()=>({id:'project-test'})};
-assert.deepEqual(tools.definitions.map(x=>x.name),['project_folder_status','project_list_files','project_read_file','project_grep','project_propose_file']);
+assert.deepEqual(Array.from(tools.definitions,x=>x.name),['project_folder_status','project_list_files','project_read_file','project_grep','project_propose_file']);
 assert.deepEqual(JSON.parse(await tools.execute(app,'project_folder_status',{})),{connected:true,permission:'granted',name:'Test folder',projectId:'project-test'});
 assert.equal(JSON.parse(await tools.execute(app,'project_list_files',{})).length,2);
 assert.equal(JSON.parse(await tools.execute(app,'project_read_file',{path:'src/app.js'})).content,'test content for src/app.js');
