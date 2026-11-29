@@ -79,6 +79,8 @@ jobs:
         run: node scripts/test-claude-workspace-init-order.mjs
       - name: Validate main chat project-tool integration
         run: node scripts/test-claude-main-chat-tools.mjs
+      - name: Test project-folder tool adapter runtime
+        run: node scripts/test-claude-project-tool-runtime.mjs
       - name: Validate Claude settings null guard
         run: node scripts/test-claude-settings-null-guard.mjs
       - name: Test in-tab mini-app shell
