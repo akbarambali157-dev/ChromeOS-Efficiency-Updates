@@ -197,9 +197,9 @@
       return new Promise(function(resolve){
         var path=cleanPath(file.webkitRelativePath||file.name);
         if(!path||!allowed.test(path)||file.size>1048576||total+file.size>4194304){skipped++;resolve(null);return;}
-        total+=file.size;
+        total+=file.size;var safeName=uniqueName(path);
         var reader=new FileReader();
-        reader.onload=function(){var content=String(reader.result||'');if(content.indexOf('\u0000')>=0){skipped++;resolve(null);return;}resolve({id:uid(),name:uniqueName(path),content:content,attached:true});};
+        reader.onload=function(){var content=String(reader.result||'');if(content.indexOf('\u0000')>=0){skipped++;resolve(null);return;}resolve({id:uid(),name:safeName,content:content,attached:true});};
         reader.onerror=function(){skipped++;resolve(null);};
         reader.readAsText(file);
       });
