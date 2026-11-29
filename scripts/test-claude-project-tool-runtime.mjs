@@ -43,5 +43,5 @@ assert.throws(()=>tools.execute(app,'unknown_tool',{}),/Unknown project tool/);
 assert.throws(()=>tools.execute({getProjectInfo:()=>null},'project_folder_status',{}),/Open a project/);
 const noFolderSandbox={window:{},Date,Promise,Error,JSON,String,Math};
 vm.runInNewContext(adapterSource,noFolderSandbox);
-await assert.rejects(noFolderSandbox.window.CCProjectTools.execute(app,'project_folder_status',{}),/Project folder tools are not loaded/);
+assert.throws(()=>noFolderSandbox.window.CCProjectTools.execute(app,'project_folder_status',{}),/Project folder tools are not loaded/);
 console.log('Project-folder tool adapter runtime tests passed.');
