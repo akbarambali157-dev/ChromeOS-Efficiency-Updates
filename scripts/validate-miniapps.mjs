@@ -111,6 +111,9 @@ check(claudeVideo.includes('id="v45TestWriter"') && claudeVideo.includes('id="v4
 check(claudeVideo.includes('id="v45Status"'), 'Video Studio status target must exist.');
 check(claudeWorkspaces.includes('CCResponse.request') && !claudeWorkspaces.includes('function responseContent(d)'), 'AI Team must use shared response extraction.');
 check(claudeWorkspaces.includes('Finishing your response') && claudeVideo.includes('Finishing your response') && claudeApp.includes('CCResponse.request(provider,model,messages,MAX_TOKENS'), 'Main chat, AI Team and Video Studio must all use automatic continuation.');
+check(claudeResponse.includes('Preserve its format, markdown structure, code fences, indentation, and JSON syntax') && claudeResponse.includes('exact final character'), 'Shared interrupted-response recovery must explicitly preserve formatting and continue at the cutoff.');
+check(claudeResponse.includes('function appendText') && claudeResponse.includes('overlap') && claudeResponse.includes('fenced'), 'Shared response reconstruction must avoid duplicate seams and protect code-fence formatting.');
+check(claudeResponse.includes('selected.reverse()') && claudeResponse.includes('slice(-8)'), 'Response compaction must retain recent user/assistant roles in chronological order.');
 check(claudeHtml.includes('claude-app-parallel-search.js') && claudeHtml.indexOf('claude-app-parallel-search.js') < claudeHtml.indexOf('claude-app-workspaces.js'), 'Parallel Search normalizer must load before the research workspace.');
 const parallelSettingsFn = claudeApp.slice(claudeApp.indexOf('function parallelSearch(q)'), claudeApp.indexOf('/* Turn Parallel'));
 check(parallelSettingsFn.includes('window.CCParallelSearch.parseResponse(code,raw') && !parallelSettingsFn.includes("String(res.text||'').slice(0,700)"), 'Parallel Search settings test must use the shared full-response normalizer without truncating JSON before parsing.');
