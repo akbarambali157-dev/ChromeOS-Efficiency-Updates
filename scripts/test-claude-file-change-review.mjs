@@ -48,7 +48,7 @@ function extractFunction(name){
   throw new Error('unclosed function '+name);
 }
 const helperContext={files:[{name:'src/main.js'},{name:'src/main (2).js'}]};
-const helpers=vm.runInNewContext('var files=arguments[0];'+extractFunction('invalidPathSegment')+extractFunction('safeWorkspacePath')+extractFunction('uniqueWorkspaceName')+';({safeWorkspacePath,uniqueWorkspaceName})',helperContext);
+const helpers=vm.runInNewContext('var files='+JSON.stringify(helperContext.files)+';'+extractFunction('invalidPathSegment')+extractFunction('safeWorkspacePath')+extractFunction('uniqueWorkspaceName')+';({safeWorkspacePath,uniqueWorkspaceName})');
 assert.equal(helpers.safeWorkspacePath('src/main.js'),'src/main.js');
 assert.equal(helpers.safeWorkspacePath('folder/nested/file.txt'),'folder/nested/file.txt');
 assert.equal(helpers.safeWorkspacePath('/root/file.js'),null);
