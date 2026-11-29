@@ -784,3 +784,7 @@ body.cc .file-state{display:inline-flex;align-items:center;flex:0 0 auto;border:
 body.cc .file-state.review{border-color:#98774b;color:#e3c08c;background:#2c2419;}
 body.cc .file-state.applied{border-color:#3e8069;color:#a9d9c2;background:#162b23;}
 body.cc .file-state.stale{border-color:#9a4c51;color:#f0b0b5;background:#321c20;}
+
+/* Sandboxed HTML preview */
+body.cc .html-preview-frame{display:block;width:100%;min-height:360px;height:min(70vh,720px);border:1px solid var(--cc-border,#273341);border-radius:8px;background:#fff}
+@media(max-width:600px){body.cc .html-preview-frame{min-height:280px;height:58vh}}
