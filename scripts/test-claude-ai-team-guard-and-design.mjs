@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const workspace=fs.readFileSync('new-tab-launcher/claude-app-workspaces.js','utf8');
+const css=fs.readFileSync('new-tab-launcher/claude-app.css','utf8');
+assert.match(workspace,/teamBusy\s*=\s*false/, 'AI Team should have an explicit in-flight state');
+assert.match(workspace,/function runTeam\(\)\s*\{\s*if\(teamBusy\)return;/,'AI Team duplicate run must be guarded before processing');
+assert.match(workspace,/teamBusy=true;cancelRun=false;/,'AI Team busy state must be set before starting');
+assert.match(workspace,/teamBusy=false;\$\('runTeam'\)\.disabled=false;/,'AI Team busy state must reset in the finalizer');
+assert.match(css,/\.workspace-card\{padding:13px 15px\}/,'workspace cards should have refreshed spacing');
+assert.match(css,/\.actbtn\.on\{background:linear-gradient/,'workspace navigation should have refreshed active states');
+assert.match(css,/\.chatrow textarea:focus/,'chat composer focus feedback should be visible');
+console.log('AI Team duplicate-run guard and visual refresh contracts passed.');
