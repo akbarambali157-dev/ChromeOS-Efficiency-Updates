@@ -35,6 +35,8 @@ const links=[];function scan(node){if(node.tagName==='a')links.push(node);node.c
 assert.equal(links.length,1);assert.equal(links[0].href,'https://example.com');assert.equal(links[0].rel,'noopener noreferrer');
 api.render('sheet.csv','col1,col2\n"A, B",2');assert.equal(nodes.filePreview.children[1].tagName,'table');assert.equal(nodes.filePreview.children[1].children[0].children[0].tagName,'th');
 api.render('data.json','{"ok":true}');assert.match(nodes.filePreview.textContent,/"ok": true/);
+api.render('demo.html','<h1>Safe</h1><script>alert(1)</script><img src="https://example.com/x.png">');
+const iframe=nodes.filePreview.children[1];assert.equal(iframe.tagName,'iframe');assert.equal(iframe.attributes.sandbox,'');assert.match(iframe.srcdoc,/default-src 'none'/);assert.match(iframe.srcdoc,/connect-src 'none'/);assert.match(iframe.srcdoc,/frame-src 'none'/);
 const button=nodes.filePreviewToggle,editor=nodes.editor,preview=nodes.filePreview;
 button.listeners.click();assert.equal(editor.hidden,true);assert.equal(preview.hidden,false);assert.equal(button.attributes['aria-pressed'],'true');assert.equal(button.textContent,'Edit');assert.equal(preview.focused,true);
 button.listeners.click();assert.equal(editor.hidden,false);assert.equal(preview.hidden,true);assert.equal(button.attributes['aria-pressed'],'false');assert.equal(editor.focused,true);
