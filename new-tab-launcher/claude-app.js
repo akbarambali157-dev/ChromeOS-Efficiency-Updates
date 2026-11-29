@@ -109,7 +109,7 @@
     if(window.CCWorkspaces&&window.CCWorkspaces.flushProjectNotes)window.CCWorkspaces.flushProjectNotes();
     activeProjectId=id;var data=projectData[id]||{};
     files=Array.isArray(data.files)?data.files.filter(function(f){return f&&typeof f.id==='string'&&typeof f.name==='string'&&typeof f.content==='string'&&safeWorkspacePath(f.name);}).slice(0,MAX_FILES):[];
-    pendingFileEdits=Array.isArray(data.pendingFileEdits)?data.pendingFileEdits.filter(function(e){var f=files.filter(function(x){return x.id===e.fileId;})[0];return e&&f&&typeof e.fileId==='string'&&typeof e.file==='string'&&e.file===f.name&&typeof e.before==='string'&&typeof e.after==='string'&&e.before.length<=1048576&&e.after.length<=1048576&&(!e.projectId||e.projectId===id);}).slice(0,5):[];
+    pendingFileEdits=Array.isArray(data.pendingFileEdits)?data.pendingFileEdits.filter(function(e){if(!e||typeof e.fileId!=='string')return false;var f=files.filter(function(x){return x.id===e.fileId;})[0];return f&&typeof e.file==='string'&&e.file===f.name&&typeof e.before==='string'&&typeof e.after==='string'&&e.before.length<=1048576&&e.after.length<=1048576&&(!e.projectId||e.projectId===id);}).slice(0,5):[];
     logs=Array.isArray(data.logs)?data.logs.slice(0,MAX_LOGS):[];
     activeFile=files[0]||null;activeLog=logs[0]||null;lastCodeApply=null;$('undoCodeApply').disabled=true;$('insertCode').disabled=!pendingFileEdits.length;$('insertCode').textContent=pendingFileEdits.length?'Review changes ('+pendingFileEdits.length+')':'Review code';
     if(typeof restoreDraft==='function')restoreDraft();
