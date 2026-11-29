@@ -867,7 +867,7 @@
   $('codeReviewReplace').addEventListener('click',function(){applyReviewedCode('replace');});
   $('insertCode').addEventListener('click', insertLatestCode);
   $('fileEditCancel').addEventListener('click',function(){$('dlgFileEdits').close();});
-  $('fileEditReject').addEventListener('click',function(){pendingFileEdits=[];$('dlgFileEdits').close();$('insertCode').disabled=true;$('insertCode').textContent='Review code';cstat('Proposed file edits rejected. No files were changed.');});
+  $('fileEditReject').addEventListener('click',rejectAllFileEdits);
   $('fileEditAccept').addEventListener('click',acceptFileEdits);
   $('undoCodeApply').addEventListener('click', undoReviewedCode);
   function updateChatInputCount() {
