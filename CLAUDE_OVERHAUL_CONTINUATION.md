@@ -181,3 +181,8 @@ Batch 3 tracker commit recorded as `e33a0c2ea2eb285ebbf5a1de2c5786292b708512` (c
 - Review/import safety test now functionally exercises actual app path helper functions in a VM, including invalid paths and deterministic name suffixes. CI run `46308048666` passed at `4b4008ac00e715b58760dc2abc118ad75677bca0`.
 - The continuation tracker was corrected to distinguish archived sandbox recovery from current direct-GitHub source of truth. PR #46 remains draft/open. Branch latest before this checkpoint: `7da7969551c25b42c79a801163ef8bd7bfec3f29`.
 - New metadata validation and activity stage elapsed labels are in commits `cab487ecb5b96bb90a22bbd0fb88875127156d99`, `0605832ade64524720caf6677a5963ced8034afa`, and test update `a40dfcbdbe7a2828a0306ace6d39237e7ee9ff39`. CI is running; final status must be checked after these commits.
+
+
+### Progress log — Batch 4, transaction behavior tests
+- The file-change-review suite now executes the actual extracted review helpers in a VM, verifying single-file apply, stale baseline rejection, persistence-failure rollback, individual reject, rejection rollback, transactional undo success/failure, stale-undo invalidation, bulk apply, and bulk reject/failure recovery. Commit `a40a523aa036d48dec8fa64c90ff70a7ec9af3b9`; VM shared-state correction `10cb260989530e2b499661d83b0869b67953587a` passed CI. Expanded bulk/stale-undo tests commit `8afb598d5bedd3f814d43fde6fc1679db82e4dbc` is pending CI.
+- Full workflow run `46308448300` passed all 36 steps on `10cb260989530e2b499661d83b0869b67953587a`. Latest code/test head now includes expanded behavior tests and awaits another full run.
