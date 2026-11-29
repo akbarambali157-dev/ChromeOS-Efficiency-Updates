@@ -302,15 +302,19 @@
   }
   function renderFileEditReview() {
     var box=$('fileEditDiff');box.textContent='';
-    pendingFileEdits.forEach(function(edit){
-      box.appendChild(el('div','file-edit-heading',edit.file+' · '+edit.before.split('\n').length+' → '+edit.after.split('\n').length+' lines'));
+    pendingFileEdits.forEach(function(edit,index){
+      var heading=el('div','file-edit-heading');
+      heading.appendChild(el('span','file-edit-name',edit.file+' · '+edit.before.split('\n').length+' → '+edit.after.split('\n').length+' lines'));
+      var applyOne=el('button','ghost file-edit-action','Apply this file');applyOne.type='button';applyOne.addEventListener('click',function(){acceptFileEdits([index]);});
+      var rejectOne=el('button','ghost file-edit-action','Reject this file');rejectOne.type='button';rejectOne.addEventListener('click',function(){rejectFileEdit(index);});
+      heading.appendChild(applyOne);heading.appendChild(rejectOne);box.appendChild(heading);
       var a=edit.before.split('\n'),b=edit.after.split('\n'),n=a.length,m=b.length;
       if(n*m<=180000){var dp=new Array(n+1);for(var i=0;i<=n;i++)dp[i]=new Uint32Array(m+1);for(var i=n-1;i>=0;i--)for(var j=m-1;j>=0;j--)dp[i][j]=a[i]===b[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
         var i=0,j=0;while(i<n||j<m){var row;if(i<n&&j<m&&a[i]===b[j]){row=el('div','code-diff-line context','  '+(i+1)+'  '+a[i]);i++;j++;}else if(j<m&&(i===n||dp[i][j+1]>=dp[i+1][j])){row=el('div','code-diff-line add','+ '+(j+1)+'  '+b[j]);j++;}else{row=el('div','code-diff-line del','- '+(i+1)+'  '+a[i]);i++;}box.appendChild(row);}
       }else{var d=diffLines(edit.before,edit.after);d.removed.forEach(function(t,i){box.appendChild(el('div','code-diff-line del','- '+(d.head+i+1)+'  '+t));});d.added.forEach(function(t,i){box.appendChild(el('div','code-diff-line add','+ '+(d.head+i+1)+'  '+t));});}
     });
-    $('fileEditMeta').textContent=pendingFileEdits.length+' file'+(pendingFileEdits.length===1?'':'s')+' proposed · Nothing has been changed yet';
-    $('fileEditInfo').textContent='Green lines are additions; red lines are removals. Accept applies the complete proposed contents to the local project files.';
+    $('fileEditMeta').textContent=pendingFileEdits.length+' proposed file edit'+(pendingFileEdits.length===1?'':'s')+' · Nothing changes until you apply';
+    $('fileEditInfo').textContent='Green lines are additions; red lines are removals. Apply or reject each file separately, or use the footer actions for all remaining proposals.';
     $('dlgFileEdits').showModal();
   }
   function acceptFileEdits(indices) {
