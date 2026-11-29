@@ -74,7 +74,7 @@ function makeReviewContext({persistOk=true,projectId='project-a'}={}){
   const ctx={activeProjectId:projectId,files:[{id:'f1',name:'one.txt',content:'before-one'},{id:'f2',name:'two.txt',content:'before-two'}],activeFile:null,lastCodeApply:null,pendingFileEdits:[{fileId:'f1',file:'one.txt',before:'before-one',after:'after-one'},{fileId:'f2',file:'two.txt',before:'before-two',after:'after-two'}],nodes,notes:[],messages:[],renders:0,reviewRenders:0,ok:persistOk};
   ctx.$=id=>nodes[id];ctx.say=(where,msg,error)=>ctx.notes.push({where,msg,error});ctx.renderFiles=()=>ctx.renders++;ctx.renderFileEditReview=()=>ctx.reviewRenders++;ctx.pushMessage=(role,msg)=>ctx.messages.push({role,msg});ctx.persistFiles=cb=>cb(ctx.ok);
   const fn=extractFunction('acceptFileEdits');
-  ctx.accept=vm.runInNewContext(fn+';acceptFileEdits',{...ctx,Date,Array,Number,Integer:undefined});
+  const vmContext=vm.createContext(ctx);ctx.accept=vm.runInContext(fn+';acceptFileEdits',vmContext);
   return ctx;
 }
 const review=makeReviewContext();
