@@ -206,10 +206,10 @@
     Promise.all(tasks).then(function(items){
       var imported=items.filter(Boolean);
       if(!imported.length){say('chatStatus','No supported files imported. Unsafe paths, binary/unsupported files, or size limits caused the import to be skipped.',true);picker.value='';return;}
-      files=imported.concat(files).slice(0,MAX_FILES);activeFile=files[0];
+      var previousFiles=files.slice(),previousActive=activeFile;files=imported.concat(files).slice(0,MAX_FILES);activeFile=files[0];
       persistFiles(function(ok){
         if(ok){renderFiles();loadEditor();$('contextStatus').textContent=files.filter(function(f){return f.attached!==false;}).length+' files in context';say('chatStatus','Imported '+imported.length+' file(s)'+(skipped?' · skipped '+skipped+' invalid, unsupported, or over-limit file(s)':'')+'. Review attachments before sending.');}
-        else say('chatStatus','Could not save imported files. The import was not confirmed.',true);
+        else{files=previousFiles;activeFile=previousActive;renderFiles();loadEditor();say('chatStatus','Could not save imported files. The in-memory project was restored.',true);}
       });
       picker.value='';
     });
