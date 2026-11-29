@@ -95,7 +95,7 @@
     tasks.forEach(function(t){
       var row=node('div',undefined,'project-task'+(t.done?' done':'')),check=node('button','', 'task-check');check.type='button';check.title=t.done?'Mark incomplete':'Mark complete';check.setAttribute('aria-label',check.title);check.textContent=t.done?'✓':'';
       check.addEventListener('click',function(){var next=tasks.map(function(x){return x.id===t.id?Object.assign({},x,{done:!x.done}):x;});app.updateProjectMeta({tasks:next},function(ok){if(ok)refreshProject();else status('projectNotesStatus','Could not save task.',true);});});
-      row.appendChild(check);row.appendChild(node('span',t.title,'task-title'));
+      row.appendChild(check);row.appendChild(node('span',t.title,'task-title'));var priority=document.createElement('select');priority.className='project-task-priority';priority.setAttribute('aria-label','Priority for '+t.title);['low','normal','high'].forEach(function(value){var option=document.createElement('option');option.value=value;option.textContent=value.charAt(0).toUpperCase()+value.slice(1);option.selected=(t.priority||'normal')===value;priority.appendChild(option);});priority.addEventListener('change',function(){var next=tasks.map(function(x){return x.id===t.id?Object.assign({},x,{priority:priority.value}):x;});app.updateProjectMeta({tasks:next},function(ok){if(ok)refreshProject();else status('projectNotesStatus','Could not save task priority.',true);});});row.appendChild(priority);
       var del=node('button','×');del.type='button';del.title='Delete task';del.setAttribute('aria-label','Delete task');del.addEventListener('click',function(){var next=tasks.filter(function(x){return x.id!==t.id;});app.updateProjectMeta({tasks:next},function(ok){if(ok)refreshProject();else status('projectNotesStatus','Could not save task.',true);});});
       row.appendChild(del);list.appendChild(row);
     });
@@ -115,8 +115,8 @@
     e.preventDefault();var title=$('projectTaskInput').value.trim();if(!title)return;
     var p=app&&app.getProjectInfo?app.getProjectInfo():{};var tasks=Array.isArray(p.tasks)?p.tasks.slice():[];
     if(tasks.length>=50)return status('projectNotesStatus','Task limit reached (50).',true);
-    tasks.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),title:title.slice(0,200),done:false,createdAt:Date.now()});
-    app.updateProjectMeta({tasks:tasks},function(ok){if(ok){$('projectTaskInput').value='';refreshProject();}else status('projectNotesStatus','Could not save task.',true);});
+    tasks.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),title:title.slice(0,200),done:false,priority:$('projectTaskPriority').value||'normal',createdAt:Date.now()});
+    app.updateProjectMeta({tasks:tasks},function(ok){if(ok){$('projectTaskInput').value='';$('projectTaskPriority').value='normal';refreshProject();}else status('projectNotesStatus','Could not save task.',true);});
   }
   function saveProjectNotes() {
     if(projectNotesTimer){clearTimeout(projectNotesTimer);projectNotesTimer=null;}
