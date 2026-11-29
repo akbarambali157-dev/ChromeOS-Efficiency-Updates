@@ -788,3 +788,5 @@ body.cc .file-state.stale{border-color:#9a4c51;color:#f0b0b5;background:#321c20;
 /* Sandboxed HTML preview */
 body.cc .html-preview-frame{display:block;width:100%;min-height:360px;height:min(70vh,720px);border:1px solid var(--cc-border,#273341);border-radius:8px;background:#fff}
 @media(max-width:600px){body.cc .html-preview-frame{min-height:280px;height:58vh}}
+
+body.cc .file-edit-task{padding:6px 10px;color:var(--cc-text-muted,#93a6bb);font-size:10px;line-height:1.45;overflow-wrap:anywhere;border-bottom:1px solid var(--cc-border-soft,#263545)}
