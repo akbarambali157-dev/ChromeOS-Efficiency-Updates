@@ -23,6 +23,7 @@ assert.match(main,/Reject this file/,'each proposal must have a reject action');
 assert.match(main,/file-state/,'file states must render in explorer');
 assert.match(main,/function cleanPath\(raw\)/,'imports must normalize and validate paths');
 assert.match(main,/function safeWorkspacePath\(raw\)/,'new files and imported files need safe relative paths');
+assert.match(main,/if\(!e\|\|typeof e\.fileId!==\'string\'\)return false/,'restore must ignore malformed proposals safely');
 assert.match(main,/function renderRecentFiles\(\)/,'workspace must provide recent-file navigation');
 assert.match(main,/function rememberRecentFile\(file\)/,'opening files must update recent history');
 assert.match(main,/var recentData=projectData\[activeProjectId\]\|\|\{\}/,'new file creation must update recent-file metadata');
