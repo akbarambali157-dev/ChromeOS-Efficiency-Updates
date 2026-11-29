@@ -12,6 +12,8 @@ assert.match(main,/persistFiles\(function\(ok\)/,'changes must wait for persiste
 assert.match(main,/Saving accepted edits failed\. Changes were rolled back in memory; proposals remain available for retry\./,'save failure must roll back and keep proposals');
 assert.match(main,/pendingFileEdits=pendingFileEdits\.filter\(function\(_,i\)\{return selected\.indexOf\(i\)<0;\}\)/,'success must remove only accepted proposals');
 assert.match(main,/function rejectFileEdit\(index\)/,'individual rejection helper must exist');
+assert.match(main,/e\.originTask=String\(text\|\|''\)\.slice\(0,4000\)/,'proposal must retain originating task context');
+assert.match(main,/From task:/,'review must show originating task');
 assert.match(main,/function rejectAllFileEdits\(\)/,'bulk rejection helper must exist');
 assert.match(main,/Apply this file/,'each proposal must have an apply action');
 assert.match(main,/Reject this file/,'each proposal must have a reject action');
