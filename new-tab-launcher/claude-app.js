@@ -179,7 +179,7 @@
     function uniqueName(path){
       if(!reserved[path.toLowerCase()]){reserved[path.toLowerCase()]=true;return path;}
       var parts=path.split('/'),file=parts.pop(),dot=file.lastIndexOf('.'),base=dot>0?file.slice(0,dot):file,ext=dot>0?file.slice(dot):'',dir=parts.join('/'),candidate='',n=2;
-      do{candidate=(dir?dir+'/':'')+base+' ('+n+++')'+ext;}while(reserved[candidate.toLowerCase()]);
+      do{candidate=(dir?dir+'/':'')+base+' ('+n+')'+ext;n++;}while(reserved[candidate.toLowerCase()]);
       reserved[candidate.toLowerCase()]=true;return candidate;
     }
     var tasks=selected.map(function(file){
