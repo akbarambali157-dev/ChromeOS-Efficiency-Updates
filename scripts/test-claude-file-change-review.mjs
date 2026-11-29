@@ -9,6 +9,9 @@ assert.match(main,/function acceptFileEdits\(indices\)/,'review apply must accep
 assert.match(main,/selected\.filter\(function\(i\)\{return Number\.isInteger\(i\)/,'selected proposals must be index-validated');
 assert.match(main,/f\.content!==e\.before/,'file baselines must be checked before applying');
 assert.match(main,/persistFiles\(function\(ok\)/,'changes must wait for persistence confirmation');
+assert.match(main,/Undo could not be saved\. The applied changes were restored in memory\./,'undo must roll back after persistence failure');
+assert.match(main,/targetProjectId=activeProjectId/,'file persistence must be bound to its originating project');
+assert.match(main,/Import canceled because the active project changed while files were being read\./,'async imports must not cross project boundaries');
 assert.match(main,/Saving accepted edits failed\. Changes were rolled back in memory; proposals remain available for retry\./,'save failure must roll back and keep proposals');
 assert.match(main,/pendingFileEdits=pendingFileEdits\.filter\(function\(_,i\)\{return selected\.indexOf\(i\)<0;\}\)/,'success must remove only accepted proposals');
 assert.match(main,/function rejectFileEdit\(index\)/,'individual rejection helper must exist');
