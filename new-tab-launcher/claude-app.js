@@ -324,8 +324,8 @@
   }
   function undoReviewedCode() {
     if(!lastCodeApply||!Array.isArray(lastCodeApply.changes)||!lastCodeApply.changes.every(function(c){var f=files.filter(function(x){return x.id===c.fileId;})[0];return f&&f.content===c.after;})){say('chatStatus','Undo is no longer safe because one or more edited files changed. No files were restored.',true);lastCodeApply=null;$('undoCodeApply').disabled=true;return;}
-    lastCodeApply.changes.forEach(function(c){var f=files.filter(function(x){return x.id===c.fileId;})[0];f.content=c.before;if(activeFile&&activeFile.id===f.id)$('editor').value=c.before;});
-    setDirty(true);saveFiles();renderFiles();lastCodeApply=null;$('undoCodeApply').disabled=true;pushMessage('assistant','Undid the last reviewed file changes. All affected files were restored.');
+    var changes=lastCodeApply.changes.slice();changes.forEach(function(c){var f=files.filter(function(x){return x.id===c.fileId;})[0];f.content=c.before;if(activeFile&&activeFile.id===f.id)$('editor').value=c.before;});
+    persistFiles(function(ok){if(!ok){changes.forEach(function(c){var f=files.filter(function(x){return x.id===c.fileId;})[0];if(f&&f.content===c.before)f.content=c.after;if(activeFile&&activeFile.id===f.id)$('editor').value=c.after;});renderFiles();say('chatStatus','Undo could not be saved. The applied changes were restored in memory.',true);return;}lastCodeApply=null;$('undoCodeApply').disabled=true;renderFiles();pushMessage('assistant','Undid the last reviewed file changes and saved the restored files.');});
   }
     function parseFileEdits(output) {
     var match=String(output||'').match(/```file-edits\s*([\s\S]*?)```/i);
