@@ -161,20 +161,47 @@
   }
 
   function importLocalFiles(pickerId) {
-    var picker=$(pickerId), selected=Array.prototype.slice.call(picker.files||[]).slice(0,8), total=0;
+    var picker=$(pickerId),selected=Array.prototype.slice.call(picker.files||[]),total=0,skipped=0;
     if(!selected.length)return;
-    var room=Math.max(0,MAX_FILES-files.length);selected=selected.slice(0,room);
+    var room=Math.max(0,MAX_FILES-files.length);
     if(!room){say('chatStatus','File limit reached. Delete a file before importing.',true);picker.value='';return;}
+    if(selected.length>8){skipped+=selected.length-8;selected=selected.slice(0,8);}
+    if(selected.length>room){skipped+=selected.length-room;selected=selected.slice(0,room);}
     var allowed=/\.(txt|md|js|json|css|html|xml|ya?ml|py|sql|csv|ts|tsx|jsx)$/i;
+    var reserved={};files.forEach(function(f){reserved[String(f.name||'').toLowerCase()]=true;});
+    function cleanPath(raw){
+      raw=String(raw||'').replace(/\\/g,'/');
+      if(!raw||raw.charAt(0)==='/'||raw.indexOf(':')>=0)return null;
+      var parts=raw.split('/');
+      if(parts.length>6||parts.some(function(part){return invalidPathSegment(part)||part.length>60;}))return null;
+      return parts.join('/');
+    }
+    function uniqueName(path){
+      if(!reserved[path.toLowerCase()]){reserved[path.toLowerCase()]=true;return path;}
+      var parts=path.split('/'),file=parts.pop(),dot=file.lastIndexOf('.'),base=dot>0?file.slice(0,dot):file,ext=dot>0?file.slice(dot):'',dir=parts.join('/'),candidate='',n=2;
+      do{candidate=(dir?dir+'/':'')+base+' ('+n+++')'+ext;}while(reserved[candidate.toLowerCase()]);
+      reserved[candidate.toLowerCase()]=true;return candidate;
+    }
     var tasks=selected.map(function(file){
       return new Promise(function(resolve){
-        if(file.size>1048576||!allowed.test(file.name)){resolve(null);return;}
-        if(total+file.size>4194304){resolve(null);return;}total+=file.size;
-        var reader=new FileReader();reader.onload=function(){var text=String(reader.result||'');if(text.indexOf('\u0000')>=0){resolve(null);return;}resolve({id:uid(),name:String(file.webkitRelativePath||file.name).slice(0,60),content:text,attached:true});};reader.onerror=function(){resolve(null);};reader.readAsText(file);
+        var path=cleanPath(file.webkitRelativePath||file.name);
+        if(!path||!allowed.test(path)||file.size>1048576||total+file.size>4194304){skipped++;resolve(null);return;}
+        total+=file.size;
+        var reader=new FileReader();
+        reader.onload=function(){var content=String(reader.result||'');if(content.indexOf('\u0000')>=0){skipped++;resolve(null);return;}resolve({id:uid(),name:uniqueName(path),content:content,attached:true});};
+        reader.onerror=function(){skipped++;resolve(null);};
+        reader.readAsText(file);
       });
     });
-    Promise.all(tasks).then(function(items){var imported=items.filter(Boolean);if(!imported.length){say('chatStatus','No supported files imported. Limits: 1 MiB each, 4 MiB total, text formats only.',true);picker.value='';return;}
-      files=imported.concat(files).slice(0,MAX_FILES);activeFile=files[0];persistFiles(function(ok){if(ok){renderFiles();loadEditor();$('contextStatus').textContent=files.filter(function(f){return f.attached!==false;}).length+' files in context';say('chatStatus','Imported '+imported.length+' file(s). Review attachments before sending.');}else say('chatStatus','Could not save imported files.',true);});picker.value='';
+    Promise.all(tasks).then(function(items){
+      var imported=items.filter(Boolean);
+      if(!imported.length){say('chatStatus','No supported files imported. Unsafe paths, binary/unsupported files, or size limits caused the import to be skipped.',true);picker.value='';return;}
+      files=imported.concat(files).slice(0,MAX_FILES);activeFile=files[0];
+      persistFiles(function(ok){
+        if(ok){renderFiles();loadEditor();$('contextStatus').textContent=files.filter(function(f){return f.attached!==false;}).length+' files in context';say('chatStatus','Imported '+imported.length+' file(s)'+(skipped?' · skipped '+skipped+' invalid, unsupported, or over-limit file(s)':'')+'. Review attachments before sending.');}
+        else say('chatStatus','Could not save imported files. The import was not confirmed.',true);
+      });
+      picker.value='';
     });
   }
   function newFile() {
