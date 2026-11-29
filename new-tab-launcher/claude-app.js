@@ -109,7 +109,7 @@
     if(window.CCWorkspaces&&window.CCWorkspaces.flushProjectNotes)window.CCWorkspaces.flushProjectNotes();
     activeProjectId=id;var data=projectData[id]||{};
     files=Array.isArray(data.files)?data.files.filter(function(f){return f&&typeof f.id==='string'&&typeof f.name==='string'&&typeof f.content==='string'&&safeWorkspacePath(f.name);}).slice(0,MAX_FILES):[];
-    pendingFileEdits=Array.isArray(data.pendingFileEdits)?data.pendingFileEdits.filter(function(e){return e&&typeof e.fileId==='string'&&typeof e.file==='string'&&typeof e.before==='string'&&typeof e.after==='string'&&e.before.length<=1048576&&e.after.length<=1048576&&(!e.projectId||e.projectId===id);}).slice(0,5):[];
+    pendingFileEdits=Array.isArray(data.pendingFileEdits)?data.pendingFileEdits.filter(function(e){var f=files.filter(function(x){return x.id===e.fileId;})[0];return e&&f&&typeof e.fileId==='string'&&typeof e.file==='string'&&e.file===f.name&&typeof e.before==='string'&&typeof e.after==='string'&&e.before.length<=1048576&&e.after.length<=1048576&&(!e.projectId||e.projectId===id;}).slice(0,5):[];
     logs=Array.isArray(data.logs)?data.logs.slice(0,MAX_LOGS):[];
     activeFile=files[0]||null;activeLog=logs[0]||null;lastCodeApply=null;$('undoCodeApply').disabled=true;$('insertCode').disabled=!pendingFileEdits.length;$('insertCode').textContent=pendingFileEdits.length?'Review changes ('+pendingFileEdits.length+')':'Review code';
     if(typeof restoreDraft==='function')restoreDraft();
@@ -345,7 +345,7 @@
     var box=$('fileEditDiff');box.textContent='';
     pendingFileEdits.forEach(function(edit,index){
       var heading=el('div','file-edit-heading');
-      heading.appendChild(el('span','file-edit-name',edit.file+' · '+edit.before.split('\n').length+' → '+edit.after.split('\n').length+' lines'));if(edit.originTask)box.appendChild(el('div','file-edit-task','From task: '+edit.originTask.slice(0,320)));
+      heading.appendChild(el('span','file-edit-name',edit.file+' · '+edit.before.split('\n').length+' → '+edit.after.split('\n').length+' lines'));box.appendChild(heading);if(edit.originTask)box.appendChild(el('div','file-edit-task','From task: '+edit.originTask.slice(0,320));
       var applyOne=el('button','ghost file-edit-action','Apply this file');applyOne.type='button';applyOne.addEventListener('click',function(){acceptFileEdits([index]);});
       var rejectOne=el('button','ghost file-edit-action','Reject this file');rejectOne.type='button';rejectOne.addEventListener('click',function(){rejectFileEdit(index);});
       heading.appendChild(applyOne);heading.appendChild(rejectOne);box.appendChild(heading);
