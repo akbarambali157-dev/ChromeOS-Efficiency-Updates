@@ -75,6 +75,8 @@ jobs:
         run: node scripts/test-claude-reference-lab.mjs
       - name: Validate Claude project task priorities
         run: node scripts/test-claude-project-task-priority.mjs
+      - name: Validate AI workspace initialization order
+        run: node scripts/test-claude-workspace-init-order.mjs
       - name: Test in-tab mini-app shell
         run: node scripts/test-inline-miniapps.mjs
       - name: Validate mini-app contracts
