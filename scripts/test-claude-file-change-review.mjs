@@ -98,6 +98,17 @@ assert.equal(failed.files[0].content,'before-one');
 assert.equal(failed.pendingFileEdits.length,2);
 assert.equal(failed.lastCodeApply,null);
 assert.ok(failed.notes.some(n=>n.msg.includes('rolled back in memory')));
+const rejected=makeReviewContext();rejected.reject=vm.runInNewContext(extractFunction('rejectFileEdit')+';rejectFileEdit',vm.createContext(rejected));rejected.reject(0);
+assert.equal(rejected.pendingFileEdits.length,1);
+assert.equal(rejected.pendingFileEdits[0].fileId,'f2');
+assert.equal(rejected.files[0].content,'before-one');
+const rejectFailure=makeReviewContext({persistOk:false});rejectFailure.reject=vm.runInNewContext(extractFunction('rejectFileEdit')+';rejectFileEdit',vm.createContext(rejectFailure));rejectFailure.reject(0);
+assert.equal(rejectFailure.pendingFileEdits.length,2);
+const undo=makeReviewContext();undo.files[0].content='after-one';undo.lastCodeApply={changes:[{fileId:'f1',before:'before-one',after:'after-one'}]};undo.nodes.undoCodeApply.disabled=false;undo.undo=vm.runInNewContext(extractFunction('undoReviewedCode')+';undoReviewedCode',vm.createContext(undo));undo.undo();
+assert.equal(undo.files[0].content,'before-one');assert.equal(undo.lastCodeApply,null);assert.equal(undo.nodes.undoCodeApply.disabled,true);
+const undoFailure=makeReviewContext({persistOk:false});undoFailure.files[0].content='after-one';undoFailure.lastCodeApply={changes:[{fileId:'f1',before:'before-one',after:'after-one'}]};undoFailure.nodes.undoCodeApply.disabled=false;undoFailure.undo=vm.runInNewContext(extractFunction('undoReviewedCode')+';undoReviewedCode',vm.createContext(undoFailure));undoFailure.undo();
+assert.equal(undoFailure.files[0].content,'after-one');assert.ok(undoFailure.lastCodeApply);assert.equal(undoFailure.nodes.undoCodeApply.disabled,false);
+
 
 
 
