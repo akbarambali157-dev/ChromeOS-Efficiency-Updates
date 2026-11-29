@@ -99,7 +99,9 @@
   function loadProject(id) {
     if(window.CCWorkspaces&&window.CCWorkspaces.flushProjectNotes)window.CCWorkspaces.flushProjectNotes();
     activeProjectId=id;var data=projectData[id]||{};
-    files=Array.isArray(data.files)?data.files.filter(function(f){return f&&typeof f.id==='string'&&typeof f.name==='string'&&typeof f.content==='string';}).slice(0,MAX_FILES):[];    pendingFileEdits=Array.isArray(data.pendingFileEdits)?data.pendingFileEdits.filter(function(e){return e&&typeof e.fileId==='string'&&typeof e.file==='string'&&typeof e.before==='string'&&typeof e.after==='string'&&e.before.length<=1048576&&e.after.length<=1048576;}).slice(0,5):[];    logs=Array.isArray(data.logs)?data.logs.slice(0,MAX_LOGS):[];
+    files=Array.isArray(data.files)?data.files.filter(function(f){return f&&typeof f.id==='string'&&typeof f.name==='string'&&typeof f.content==='string'&&safeWorkspacePath(f.name);}).slice(0,MAX_FILES):[];
+    pendingFileEdits=Array.isArray(data.pendingFileEdits)?data.pendingFileEdits.filter(function(e){return e&&typeof e.fileId==='string'&&typeof e.file==='string'&&typeof e.before==='string'&&typeof e.after==='string'&&e.before.length<=1048576&&e.after.length<=1048576;}).slice(0,5):[];
+    logs=Array.isArray(data.logs)?data.logs.slice(0,MAX_LOGS):[];
     activeFile=files[0]||null;activeLog=logs[0]||null;
     if(typeof restoreDraft==='function')restoreDraft();
     renderProjects();renderFiles();loadEditor();renderLogs();renderChat();
