@@ -394,7 +394,7 @@
         $('dlgFileEdits').close();
         pushMessage('assistant','Accepted and saved '+changes.length+' file edit'+(changes.length===1?'':'s')+' locally. Review the files and run your own tests before publishing.');
       }else{
-        renderFileEditReview();
+        $('insertCode').disabled=false;$('insertCode').textContent='Review changes ('+pendingFileEdits.length+')';renderFileEditReview();
         say('chatStatus','Applied '+changes.length+' file edit'+(changes.length===1?'':'s')+'. Remaining proposals are still awaiting review.');
       }
     });
@@ -404,13 +404,13 @@
     if(!Number.isInteger(index)||index<0||index>=pendingFileEdits.length)return;
     var name=pendingFileEdits[index].file;
     var previous=pendingFileEdits.slice();pendingFileEdits.splice(index,1);
-    persistFiles(function(ok){if(activeProjectId!==targetProjectId)return;if(!ok){pendingFileEdits=previous;renderFileEditReview();say('chatStatus','Could not persist rejection; the proposal was restored.',true);return;}});
+    persistFiles(function(ok){if(activeProjectId!==targetProjectId)return;if(!ok){pendingFileEdits=previous;$('insertCode').disabled=false;$('insertCode').textContent='Review changes ('+pendingFileEdits.length+')';renderFileEditReview();say('chatStatus','Could not persist rejection; the proposal was restored.',true);return;}});
     if(!pendingFileEdits.length){
       $('insertCode').disabled=true;$('insertCode').textContent='Review code';
       $('dlgFileEdits').close();
       say('chatStatus','Rejected proposal for '+name+'. No files were changed.');
     }else{
-      renderFileEditReview();
+      $('insertCode').disabled=false;$('insertCode').textContent='Review changes ('+pendingFileEdits.length+')';renderFileEditReview();
       say('chatStatus','Rejected proposal for '+name+'. Other proposals remain pending.');
     }
   }
