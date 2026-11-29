@@ -71,6 +71,8 @@ jobs:
         run: node scripts/test-claude-file-preview.mjs
       - name: Validate Claude file change review and import safety
         run: node scripts/test-claude-file-change-review.mjs
+      - name: Test Claude activity timeline
+        run: node scripts/test-claude-activity-stream.mjs
       - name: Validate Claude research workspace
         run: node scripts/test-claude-research-workspace.mjs
       - name: Validate Claude Reference Lab
