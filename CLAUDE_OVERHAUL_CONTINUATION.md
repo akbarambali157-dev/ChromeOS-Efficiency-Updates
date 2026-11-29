@@ -81,7 +81,7 @@
 
 ## Current checkpoint (fill in on every handoff)
 - **Current batch:** Batch 1 — Recovery & checkpoint foundation.
-- **Completed in this batch:** Tracker document is being added; branch status and remaining work still need verification.
-- **In progress:** Recover missing test, inspect/reconcile workflow triggers, test main-chat tool loop, audit AI Team behavior.
-- **Next concrete steps:** (1) verify branch head and files, (2) restore/create runtime test, (3) repair workflow to include tests and PR/main triggers, (4) inspect actual test scripts and add behavior-level test for main chat, (5) run available checks and inspect CI, (6) update this document before Batch 2.
-- **Validation evidence:** No tests or CI results claimed yet for the interrupted recovery branch.
+- **Completed in this batch:** Confirmed recovery branch files and CI workflow. The workflow already has both `push: main` and `pull_request` triggers; it includes main-chat contracts, AI Team guard/design, and project-folder runtime test steps. Added the missing `scripts/test-claude-project-tool-runtime.mjs` adapter test covering status/list/read/search limits/proposals/reject/apply/unknown tools/missing project/missing folder adapter.
+- **In progress:** Need a PR-triggered CI run and review its actual results. Main-chat integration is currently contract-tested; behavioral tool-loop test remains a follow-up if feasible.
+- **Next concrete steps:** (1) open PR from recovery branch to main to trigger CI, (2) inspect run and failures, (3) fix failures and rerun, (4) check AI Team run lifecycle and project-tool loop behavior, (5) update this document before Batch 2.
+- **Validation evidence:** Workflow contents inspected; runtime test file committed as `d342271`. No test execution or CI success claimed yet.
