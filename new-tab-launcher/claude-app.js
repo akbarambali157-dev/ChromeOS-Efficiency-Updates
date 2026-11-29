@@ -51,8 +51,17 @@
 
   /* ---------- files ---------- */
   var collapsedFileDirs={};
+  function renderRecentFiles(){
+    var box=$('recentFiles');if(!box)return;box.textContent='';
+    var d=projectData[activeProjectId]||{},recent=Array.isArray(d.recentFiles)?d.recentFiles.slice(0,5):[];
+    recent.forEach(function(id){var f=files.filter(function(x){return x.id===id;})[0];if(!f)return;var b=el('button','recent-file',f.name);b.type='button';b.title='Open recent file '+f.name;b.addEventListener('click',function(){activeFile=f;rememberRecentFile(f);loadEditor();renderFiles();});box.appendChild(b);});
+    if(!box.childNodes.length)box.appendChild(el('span','recent-empty','No recent files'));
+  }
+  function rememberRecentFile(file){
+    if(!file)return;var d=projectData[activeProjectId]||{};d.recentFiles=[file.id].concat((Array.isArray(d.recentFiles)?d.recentFiles:[]).filter(function(id){return id!==file.id;})).slice(0,5);projectData[activeProjectId]=d;renderRecentFiles();persistFiles(function(){});
+  }
   function renderFiles() {
-    var list=$('fileList');list.textContent='';
+    var list=$('fileList');list.textContent='';renderRecentFiles();
     var query=($('fileTreeSearch')&&$('fileTreeSearch').value||'').trim().toLowerCase();
     var visible=files.filter(function(f){return !query||f.name.toLowerCase().indexOf(query)>=0;});
     if($('fileTreeCount'))$('fileTreeCount').textContent=visible.length+' / '+files.length;
@@ -64,7 +73,7 @@
       var att=el('button','fatt'+(f.attached!==false?' on':''),f.attached!==false?'◉':'○');att.type='button';att.title=f.attached!==false?'Included in chat — click to detach':'Not sent to the model — click to include';att.setAttribute('aria-pressed',f.attached!==false?'true':'false');att.addEventListener('click',function(e){e.stopPropagation();f.attached=f.attached===false;saveFiles();renderFiles();if($('contextStatus'))$('contextStatus').textContent=files.filter(function(x){return x.attached!==false;}).length+' files in context';});row.appendChild(att);
       var ext=(item.label.match(/\.([^.]+)$/)||[])[1]||'',glyph={js:'JS',ts:'TS',tsx:'TSX',jsx:'JSX',json:'{}',md:'MD',html:'<>',css:'#',py:'PY',sql:'DB',csv:'CSV'}[ext.toLowerCase()]||'·';row.appendChild(el('span','file-glyph',glyph));row.appendChild(el('span','fname',item.label));var proposed=pendingFileEdits.filter(function(e){return e.fileId===f.id;})[0],applied=lastCodeApply&&lastCodeApply.changes.some(function(c){return c.fileId===f.id;});if(proposed){var stale=f.content!==proposed.before;row.appendChild(el('span','file-state '+(stale?'stale':'review'),stale?'Stale':'Review'));}else if(applied)row.appendChild(el('span','file-state applied','Applied'));
       var del=el('button','fdel','×');del.type='button';del.title='Delete '+f.name;del.setAttribute('aria-label','Delete '+f.name);del.addEventListener('click',function(e){e.stopPropagation();if(!confirm('Delete '+f.name+'?'))return;files=files.filter(function(x){return x.id!==f.id;});if(activeFile&&activeFile.id===f.id){activeFile=files[0]||null;loadEditor();}saveFiles();renderFiles();});row.appendChild(del);
-      row.addEventListener('click',function(){activeFile=f;loadEditor();renderFiles();});list.appendChild(row);
+      row.addEventListener('click',function(){activeFile=f;rememberRecentFile(f);loadEditor();renderFiles();});list.appendChild(row);
     }
     function renderNode(node,depth,path){
       Object.keys(node.dirs).sort(function(x,y){return x.localeCompare(y);}).forEach(function(name){
@@ -149,7 +158,7 @@
     var out = files.map(function (f) {
       return { id: f.id, name: f.name, content: f.content, attached: f.attached !== false };
     });
-    var previous=projectData[activeProjectId];projectData[activeProjectId]=Object.assign({},previous||{},{files:out,pendingFileEdits:pendingFileEdits.map(function(e){return {fileId:e.fileId,file:e.file,before:e.before,after:e.after};})});
+    var previous=projectData[activeProjectId];projectData[activeProjectId]=Object.assign({},previous||{},{files:out,recentFiles:Array.isArray(previous&&previous.recentFiles)?previous.recentFiles.slice(0,5):[],pendingFileEdits:pendingFileEdits.map(function(e){return {fileId:e.fileId,file:e.file,before:e.before,after:e.after,projectId:e.projectId,originLogId:e.originLogId,originTask:e.originTask,createdAt:e.createdAt};})});
     if(projectDataBytes()>MAX_PROJECT_DATA_BYTES){projectData[activeProjectId]=previous;say('chatStatus','Project storage limit reached (4.3 MiB across projects). Remove or shorten files before saving.',true);if(callback)callback(false);return;}
     chrome.storage.local.set({ ccProjectData: projectData }, function () {if(callback)callback(!chrome.runtime.lastError);});
   }
@@ -825,6 +834,7 @@
   $('folderPicker').addEventListener('change', function(){importLocalFiles('folderPicker');});
   $('newFile').addEventListener('click', newFile);
   if($('fileTreeSearch'))$('fileTreeSearch').addEventListener('input',renderFiles);
+  document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='p'&&!e.shiftKey){e.preventDefault();$('fileTreeSearch').focus();$('fileTreeSearch').select();}else if(e.key==='Escape'&&document.activeElement===$('fileTreeSearch')){$('fileTreeSearch').value='';renderFiles();}});
   $('newLog').addEventListener('click', newLog);
   $('delLog').addEventListener('click', function () {
     if (!activeLog) return;
