@@ -53,6 +53,8 @@ assert.ok(emptyProgress.every(e=>e.retryingEmpty));
 
 
 assert.equal(api.appendText('Hello **world','** world again'),'Hello **world** world again');
+assert.equal(api.appendText('A sentence ends.','Next sentence begins.'),'A sentence ends. Next sentence begins.');
+assert.equal(api.appendText('```js\\nx=1;','y=2;'),'```js\\nx=1;y=2;');
 assert.equal(api.appendText('A complete phrase repeated here.','A complete phrase repeated here. And more.'),'A complete phrase repeated here. And more.');
 assert.equal(api.appendText('const x = {\n  a: 1,','\n  b: 2\n};'),'const x = {\n  a: 1,\n  b: 2\n};');
 const preserved=api.compactMessages([{role:'system',content:'System rules'},{role:'user',content:'Earlier user task'},{role:'assistant',content:'Earlier assistant answer'},{role:'user',content:'Latest question'}],'partial tail',false);
