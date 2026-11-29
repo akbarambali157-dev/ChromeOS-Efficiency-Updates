@@ -48,7 +48,7 @@ function extractFunction(name){
   throw new Error('unclosed function '+name);
 }
 const helperContext={files:[{name:'src/main.js'},{name:'src/main (2).js'}]};
-const helpers=vm.runInNewContext('var files='+JSON.stringify(helperContext.files)+';'+extractFunction('invalidPathSegment')+extractFunction('safeWorkspacePath')+extractFunction('uniqueWorkspaceName')+';({safeWorkspacePath,uniqueWorkspaceName,files})');
+const helpers=vm.runInNewContext('var files='+JSON.stringify(helperContext.files)+';'+extractFunction('invalidPathSegment')+extractFunction('safeWorkspacePath')+extractFunction('uniqueWorkspaceName')+';({safeWorkspacePath,uniqueWorkspaceName,files,invalidPathSegment})');
 assert.equal(helpers.safeWorkspacePath('src/main.js'),'src/main.js');
 assert.equal(helpers.safeWorkspacePath('folder/nested/file.txt'),'folder/nested/file.txt');
 assert.equal(helpers.safeWorkspacePath('/root/file.js'),null);
@@ -60,5 +60,13 @@ assert.equal(helpers.safeWorkspacePath('x'.repeat(61)+'.js'),null);
 assert.equal(helpers.uniqueWorkspaceName('src/main.js'),'src/main (3).js');
 helpers.files.push({name:'src/main (3).js'});
 assert.equal(helpers.uniqueWorkspaceName('src/main.js'),'src/main (4).js');
+const importHelpers=vm.runInNewContext('var reserved={};'+extractFunction('cleanPath')+extractFunction('uniqueName')+';({cleanPath,uniqueName,reserved})',{invalidPathSegment:helpers.invalidPathSegment});
+assert.equal(importHelpers.cleanPath('folder/sub/file.md'),'folder/sub/file.md');
+assert.equal(importHelpers.cleanPath('../../escape.js'),null);
+assert.equal(importHelpers.cleanPath('C:/escape.js'),null);
+assert.equal(importHelpers.cleanPath('folder//file.md'),null);
+assert.equal(importHelpers.uniqueName('folder/file.md'),'folder/file.md');
+assert.equal(importHelpers.uniqueName('folder/file.md'),'folder/file (2).md');
+
 
 console.log('Batch 4 file-change review/import safety contracts passed.');
