@@ -772,3 +772,9 @@ body.workspace-open .workspace-head p{color:#90a4b8}
 @media(prefers-reduced-motion:reduce){
   .actbtn,.filerow,.project-task{transition:none!important}
 }
+
+/* Batch 4 — per-file review actions, compact and touch-friendly. */
+.file-edit-heading{display:flex;flex-wrap:wrap;align-items:center;gap:6px;z-index:2}
+.file-edit-name{min-width:0;flex:1 1 220px;overflow-wrap:anywhere}
+.file-edit-action{font-size:11px;padding:5px 8px;min-height:32px;flex:0 0 auto}
+@media(max-width:600px){.file-edit-heading{gap:5px;padding:7px}.file-edit-name{flex-basis:100%}.file-edit-action{flex:1 1 120px;min-height:38px}}
