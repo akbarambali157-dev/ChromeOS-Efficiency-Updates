@@ -5,9 +5,9 @@
 **Latest merged feature PRs:** #32 Focus Mode, #33 Workspace Presets, #34 Safe File Preview, #36 Research safeguards, #37 Creative Library sorting, #38 Reference Lab. PR #29 (original 1–5) is merged.
 
 ## Master feature tally (33 checklist items)
-- **Completed (implementation): 11 / 33** — Foundation/design system, chat experience, composer, Ida activity experience, coding/file workspace, Focus Mode (#30), Workspace Presets (#31), File Preview (#32), Research workspace safeguards, Creative Library sorting, and Reference Lab local context.
-- **In progress: 0 / 33** — The 11 completed capabilities are merged; continuing with remaining scope.
-- **Not started: 22 / 33.**
+- **Completed (implementation): 12 / 33** — Foundation/design system, chat experience, composer, Ida activity experience, coding/file workspace, Focus Mode (#30), Workspace Presets (#31), File Preview (#32), Research workspace safeguards, Creative Library sorting, and Reference Lab local context.
+- **In progress: 0 / 33** — The 12 completed capabilities are merged; continuing with remaining scope.
+- **Not started: 21 / 33.**
 - **Visual QA:** User previously checked the original five-feature pass. New work has automated tests, but browser/device visual inspection of these additions remains pending; no screenshots or Chromebook/mobile QA are claimed.
 
 ## Phase 1 — Foundation & visual system (implementation done)
@@ -88,3 +88,11 @@
 - Task form resets its priority to Normal after a successful add.
 - Responsive styling added for narrow screens.
 - Automated contract test authored and wired to CI; execution is pending until GitHub Actions results are available.
+
+
+## Phase 6 continuation — Task priorities (#40 merged)
+- Added Normal / High / Low priority when creating project tasks; old tasks default to Normal.
+- Existing task rows support priority edits, saved through project metadata with error feedback.
+- Form resets after successful task addition; responsive styles for narrow viewports.
+- Contract test `scripts/test-claude-project-task-priority.mjs` is wired into mini-app CI.
+- PR #40 CI passed; merged into main at `d24c3680e481c04a9c389b8adf50f4be859161c3`. Browser visual QA is still pending.
