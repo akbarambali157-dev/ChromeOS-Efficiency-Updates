@@ -158,3 +158,9 @@ Batch 3 tracker commit recorded as `e33a0c2ea2eb285ebbf5a1de2c5786292b708512` (c
 - Added a bounded 6-stage activity timeline (task, phase, delegated reviewer/agent) to the existing status panel, with no unbounded log or dependency. Each phase retains a short task detail; timeline is cleared on completion. Commit `e13c6f965fb117d19f9a74c1aca391dd3debbf5b`.
 - Added accessible timeline container in HTML `ffcf34541449598b3a2ba201f4fd7b285d9f96e5`, mobile styling `b639b6b30d32bab33579dfb8479089d2a695a6e0`, and runtime test `scripts/test-claude-activity-stream.mjs` (`f1df35efba934df8dfc73e89fea468a656726428`) wired to validation workflow `cd7ffbedad4acdedf2913c6b0d5db13a4d20b071`.
 - CI passed at `b4efbdc9d33da3220bb031cd76f1105aa5a5d908` and the HTML activity stream commit `ffcf34541449598b3a2ba201f4fd7b285d9f96e5`; later timeline test/style runs are in progress. A previous test-script syntax error was fixed in `b4efbdc9d33da3220bb031cd76f1105aa5a5d908`.
+
+
+### Progress log — Batch 4, safety tests and checkpoint
+- Added functional VM tests that extract and exercise the actual path validation and collision helper functions from the app source (valid relative paths, folder paths, absolute/drive paths, traversal, empty segments, depth and segment bounds, deterministic name collision suffixes). Test commit `b8911af15d3125f94c015c152477408e81c32cde`; test harness VM initialization correction `2664dfa1383b4472a943e5d3a16c9202a8764701`. Current Actions run `46307850292` is validating these tests.
+- Activity timeline runtime test passed in run `46307777593` at `861d8a342f2d4afd0502bd23b3833821d5f6306b`. The earlier activity test failure was a mock-DOM test issue (text replacement did not clear children), corrected in the test harness.
+- **Still in progress:** latest CI on test commit, final audit of file import/proposal race handling, complete scope check, and final latest-head CI pass. Chromebook/mobile QA is user-only.
