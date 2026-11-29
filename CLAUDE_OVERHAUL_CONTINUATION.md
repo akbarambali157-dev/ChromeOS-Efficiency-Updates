@@ -1,95 +1,79 @@
-# Claude Mini-App Overhaul — Continuation Tracker
+# ChromeOS Efficiency Updates — Claude App Overhaul Continuation
 
-**Purpose:** This document is the persistent handoff/checkpoint for the overhaul. Read it before continuing after context loss. Update it after each batch and commit. Do not rely on chat history alone.
+**Read this checkpoint before continuing after context loss.** Keep work on `claude-overhaul-recovery` and PR #46. Do not start Batch 5 until Batch 4 is implemented, checkpointed, verified, and the user authorizes moving on.
 
-## Batch sequence
-- **Batch 1 — Recovery & checkpoint foundation (COMPLETED):** tracker, runtime adapter test restored, corrected and verified by CI run 338. **Batch 3 — AI Teams reliability and cross-workspace interrupted-response recovery (CURRENT):** investigate shared response handling, preserve structure/context across cutoffs, improve bounded recovery, add AI Team transient retries, partial-output retention and cancellation cleanup. Validate via CI before closing batch.
-- **Batch 2 — Main-chat project-folder tool loop:** validate proposal flow end-to-end with mocked provider and project-tool adapter; cover approval-only writes, rejection, unknown tools, loop cap, unavailable adapter, and safe handling of tool output.
-- **Batch 3 — AI Teams reliability:** per-agent status lifecycle, partial-failure preservation, retry/continue, cancellation checkpoints, duplicate-run prevention, cleanup and tests.
-- **Batch 4 — Video Studio capability/UX:** audit current implementation first; implement only controls that actually work (scene duration/timing, functional transitions, motion/camera options where feasible); make limitations explicit; strengthen project persistence/import/export and tests.
-- **Batch 5 — Structural UI redesign (not just CSS):** reorganize responsive app shell/navigation, dashboard/home, chat/composer, workspace layouts, project context and mobile interaction patterns. Keep Chromebook/mobile resource use low.
-- **Batch 6 — Workspace and productivity surfaces:** improve Task Center, work timeline, adaptive layouts, task plans, output/review panel, focus/preset workflows, file previews, search/command palette and continuity checkpoints.
-- **Batch 7 — Accessibility & responsive/performance:** keyboard/screen-reader semantics, skip navigation, focus handling, reduced motion, low-memory/low-end mobile optimizations, and automated checks.
-- **Batch 8 — Release regression & handoff:** run the full available validation suite, review diffs, check CI runs/logs, consolidate fixes, prepare a clean PR and merge only after all checks pass. Clearly separate automated validation from human device/browser QA.
+## Release direction / scope
+This is the ongoing Claude mini-app UI and workspace overhaul. Preserve Chromebook/mobile performance, keep dependencies/assets light, and do not silently drop approved scope. User expects autonomous progress in small batches, actual commits and test evidence, and a clear handoff note whenever context may fill.
 
-## Approved 33-feature scope (do not silently drop items)
-1. Foundation/design system
-2. App shell/navigation
-3. Chat
-4. Composer
-5. Ida activity experience
-6. Coding/file workspace
-7. Projects/context
-8. AI Teams
-9. Research
-10. Creative Lab
-11. Reference Lab
-12. Artifacts
-13. Settings
-14. Error recovery
-15. Notifications/activity
-16. Micro-interactions
-17. Accessibility
-18. Performance/responsive
-19. Home/landing
-20. Unified search/command palette
-21. Onboarding
-22. Continuity/checkpoints
-23. Adaptive workspace
-24. Task Center
-25. Observable work timeline
-26. Smart workspace suggestions
-27. Interactive task plans
-28. Intelligent output layouts
-29. Quality/review panel
-30. Focus mode
-31. Workspace presets
-32. File previews
-33. Regression/release QA
+### Batch 4 — Coding & File Workspace (CURRENT; implementation recovered but NOT published)
+Build a practical lightweight coding/file workspace. Keep the extension from executing terminal commands or user code. Implement and verify these 14 scope items:
+1. File explorer hierarchy: folders, search, import, create, attachments.
+2. Editor readability (textarea-based editor; avoid heavy syntax dependency).
+3. Workspace layout/panels/presets/focus/resizing.
+4. AI activity stream/stage status.
+5. File-change indicators: pending/review/applied/stale.
+6. Multi-file before/after review.
+7. Per-file apply/reject and bulk remaining.
+8. Markdown/CSV/JSON preview and sandboxed HTML preview.
+9. External validation checks; no terminal/code execution inside extension.
+10. Edit recovery persistence, proposals and stale-baseline handling.
+11. Safe imports/path traversal/bounds/collision handling.
+12. Task-aware editing with originating context.
+13. Workspace navigation/tree/search/quick-open/recent.
+14. Responsive Chromebook/mobile QA (user performs visual/device QA).
 
-## Prior verified/recorded work (history checkpoint; re-verify before merge)
-- Earlier groups 1–5 reportedly merged through PR #29.
-- Feature PRs #32 Focus Mode, #33 Workspace Presets, #34 File Preview, #36 Research safeguards, #37 Creative Library sorting, #38 Reference Lab local context, #40 Project task priorities reportedly merged.
-- Do not treat this historical tally as a current verified total; confirm merged PRs and main before reporting.
-- Stale PRs: #30 conflicted project context; #31 accessibility draft (potentially salvage skip link/main landmark/hidden heading/CI); #44 closed unmerged duplicate; #45 open conflicted and stale. Do not merge blindly.
+### Recovered Batch 4 implementation (sandbox checkpoint)
+Persistent Vercel sandbox: `sbx_bJlv5M6S0AYRqRwFcelV0WPBrhH2`; project `chromeos-efficiency-marketplace`; repo working copy `/vercel/ChromeOS-Efficiency-Updates`. This recovered implementation is preserved there but has **not** been committed to GitHub.
+Files changed (8):
+- `.github/workflows/mini-app-validation.yml`
+- `CLAUDE_OVERHAUL_CONTINUATION.md`
+- `new-tab-launcher/claude-app-preview.js`
+- `new-tab-launcher/claude-app.css`
+- `new-tab-launcher/claude-app.html`
+- `new-tab-launcher/claude-app.js`
+- `scripts/test-claude-file-preview.mjs`
+- `scripts/test-claude-file-change-review.mjs` (added)
+Implementation details:
+- Per-file apply/reject and bulk remaining review actions.
+- Baseline/stale validation before apply.
+- Persistence failure rollback in memory; proposals return to pending; undo preserved.
+- Undo only after persistence succeeds and invalidated if files diverge.
+- Tree badges for review/applied/stale.
+- Safe folder imports with preserved relative paths; reject traversal/invalid segments/depth; deterministic collision handling; size/file limits and skipped-file report.
+- Proposals are project-scoped, persisted with task context, and stale/non-applicable on mismatched restore.
+- Sandboxed HTML preview restrictive CSP: blocks scripts, connections, forms, external image/font loads, frames, objects, base changes; allows inline style and data/blob images.
+- Regression tests for change-review/import and preview CSP; workflow wires tests.
+- No terminal/code execution inside the extension.
+**Recorded validation from sandbox only (not independently re-run since recovery):** 27 scripts passed; JS syntax checks passed; `git diff --check` passed after whitespace fixes. No browser/provider/device QA. No GitHub CI run for Batch 4.
 
-## Recovery branch
-- Branch: `claude-overhaul-recovery`
-- The branch was created from main and includes the following interrupted edits, which must be re-inspected:
-  - `new-tab-launcher/claude-app.js`: main-chat project folder tool loop, proposal review card and explicit Apply/Reject actions, max four tool calls, adapter validation, untrusted tool-result handling, prompt protocol; effort-selector null guard.
-  - `new-tab-launcher/claude-app-workspaces.js`: AI Team duplicate-run guard.
-  - `new-tab-launcher/claude-app.css`: visual refresh CSS copied from old PR45 (cosmetic only; not the structural redesign).
-  - `.github/workflows/mini-app-validation.yml`: partial test workflow wiring.
-  - `scripts/test-claude-main-chat-tools.mjs` and `scripts/test-claude-ai-team-guard-and-design.mjs`: copied tests.
-- Known missing/incomplete item at interruption: `scripts/test-claude-project-tool-runtime.mjs` had not been copied to this branch; recover it from its old branch/commit or recreate it and fix cross-realm array comparison using `Array.from(...)`.
-- Recorded commit SHAs from prior tool activity (confirm branch history): `39f9ea257ac619b71d39b9447cd33d77ce6840db`, `c0027534404fe621a6e85ed0057ed64331e8b1c4`, `000db0b18ee4ee1b0b0374cd2e52c5e4a745428b`, `e360ba9d0a56b292af82050f3c3bafad373495f8`. The branch may have advanced since these commits.
+### Batch 4 publication/recovery status (important)
+- GitHub branch `claude-overhaul-recovery` is confirmed to be at Batch 3 checkpoint commit `e33a0c2ea2eb285ebbf5a1de2c5786292b708512` (verify current head before writing).
+- PR #46: https://github.com/akbarambali157-dev/ChromeOS-Efficiency-Updates/pull/46
+- Vercel-to-GitHub chunk transport is cumbersome and was abandoned in favor of direct GitHub file editing. A pilot Git blob was created for `scripts/test-claude-file-change-review.mjs` (SHA `556ac2218ec8255268ad5dcdf9a1f442c0db05dd`); it is unreferenced and **not a commit**, so it does not alter the branch.
+- Direct GitHub editing is preferred. Re-implement the recovered Batch 4 changes directly in the repo using GitHub file APIs, making incremental, coherent commits/checkpoints. Inspect current branch files first. Do not falsely claim recovered sandbox source was directly transferred.
+- If direct file edits require a narrower staged slice, preserve the full 14-item direction and explicitly track remaining work; do not drop features or commit partial/broken work.
+- Publish only coherent checkpoints. After each checkpoint, update this tracker with completed/in-progress items, commit SHA, exact tests, and next step.
+- After publication, compare/review the GitHub diff, run CI, fix failures and report CI evidence. Separate static tests from browser/device QA. User will do visual checks later.
 
-## Validation and environment constraints
-- The project uses GitHub/Vercel integrations; avoid a local/Codespaces workflow unless necessary.
-- Browser/Vercel preview access previously hit repeated 403 protection, and local container network/DNS was unreliable. Recheck only when needed; do not burn tool calls repeatedly.
-- No browser/device visual QA has been performed for the current recovery branch. The user will check visuals on their Chromebook/mobile when a sufficiently coherent batch is ready.
-- Static tests are not runtime/browser proof. Report exactly which tests ran and their outcomes. Never invent successful CI or deployment results.
+## Batch 5 — Projects & Context Inspector (PLANNED; NOT STARTED)
+Do not begin until Batch 4 is completed and the user explicitly asks to continue.
+Project/context inspector should provide clarity about active project files/context, sources, scope and context usage without compromising mobile/Chromebook performance.
 
-## Working rules
-1. Start with the current `main`, branch and recovery branch status; inspect diffs before writing.
-2. Make work in **small numbered batches**, each with a checkpoint commit and updated this tracker.
-3. Keep working autonomously through the planned batches; do not stop after every feature for approval.
-4. Preserve existing functionality/routes/data. Prefer additive or narrowly scoped changes.
-5. Avoid large dependencies and heavy assets; optimize for low-end Chromebook and mobile.
-6. A feature counts complete only after implementation and meaningful verification. If blocked, mark it blocked/in-progress, not complete.
-7. Before each context handoff, update **Current Batch**, **Completed**, **In progress**, **Next concrete steps**, and **Validation evidence** below.
+## Batch sequence / release scope
+Approved 33-feature scope (retain all):
+1 Foundation/design system; 2 app shell/navigation; 3 chat; 4 composer; 5 Ida activity experience; 6 coding/file workspace; 7 projects/context; 8 AI Teams; 9 research; 10 Creative Lab; 11 Reference Lab; 12 artifacts; 13 settings; 14 error recovery; 15 notifications/activity; 16 micro-interactions; 17 accessibility; 18 performance/responsive; 19 home/landing; 20 unified search/command palette; 21 onboarding; 22 continuity/checkpoints; 23 adaptive workspace; 24 Task Center; 25 observable work timeline; 26 smart workspace suggestions; 27 interactive task plans; 28 intelligent output layouts; 29 quality/review panel; 30 focus mode; 31 workspace presets; 32 file previews; 33 regression/release QA.
 
-## Current checkpoint
-- **Current batch:** Batch 3 — AI Teams reliability and shared interrupted-response recovery. **COMPLETED; waiting for user discussion before Batch 4.**
-- **Completed:**
-  - Audited shared response parsing/continuation. Found forced newline insertion at response seams (could break Markdown, code, or JSON), duplicate chunk risk, and compaction that flattened conversation history and could drop the latest user request when large earlier messages consumed the context budget.
-  - Updated `claude-app-response.js`: chunks append without format-damaging newline injection; a bounded exact-overlap scan removes long duplicated seams; conservative spacing is added only at plain-text punctuation seams and disabled inside an open fenced-code block.
-  - Restart recovery now replaces the old partial text with the new full restarted answer instead of concatenating duplicate drafts. Prior partial text is kept as fallback when restart attempts return empty output.
-  - Context compaction keeps system instructions and recent user/assistant messages in chronological order, budgets from newest backwards so the latest user request gets priority, trims oversized messages with an explicit middle-omitted marker, and preserves partial assistant output for continuation.
-  - Continuation prompts explicitly protect formatting, code fences, indentation, JSON structure, and unfinished blocks. Recovery is bounded to the existing 3 continuation attempts with growing output budget; no infinite retry loop.
-  - AI Team stage requests now get at most one additional attempt only for errors marked transient by the shared response handler. Successful stage outputs are retained, partial failed output is surfaced in a recovery card, and stage status distinguishes cancelled/failed/completed.
-  - Cancellation remains a checkpoint-based soft cancel (it cannot interrupt an active provider HTTP request); if an agent finishes while cancellation is requested, its output is still retained. Busy/button cleanup is protected by `finally`.
-  - Regression tests cover provider response formats, length-cut metadata, empty and repeated cutoff recovery, formatting/seam behavior, duplicate overlap, fenced code, JSON seams, preservation of role/history and latest-user context, restart replacement, bounded retries, and AI Team retry/cleanup contracts.
-- **Validation evidence:** GitHub Actions run **367** (`46299815973`) passed for commit **`32075659f4dcae1ec1a373cecccf8ac13b7c48bf` (all workflow steps success). Run 366 (`46299804670`) also passed after the response implementation changes. The latest run included the new restart regression test. CI verifies tests/contracts and syntax, not live provider/browser or Chromebook visuals.
-- **Known limits:** Provider calls cannot be forcibly aborted with the current relay; cancellation stops at the next checkpoint. There is no live model/provider/browser test or device visual QA yet. This reduces regression risk but cannot guarantee models/providers will never truncate or format incorrectly.
-- **Next concrete steps:** Do not begin Batch 4 until the user discusses this batch. Keep PR #46 draft/open/unmerged; user performs device QA later.
+Historical work reported: earlier groups 1–5 reportedly merged through PR #29; feature PRs #32 Focus Mode, #33 Workspace Presets, #34 File Preview, #36 Research safeguards, #37 Creative Library sorting, #38 Reference Lab local context, #40 Project task priorities reportedly merged. Verify before using as current totals.
+
+## Batch 3 — AI Teams reliability & interrupted-response recovery (COMPLETED; checkpoint)
+Implemented shared response recovery: no forced newline at chunk seams; bounded overlap duplicate removal; conservative plain-text spacing; fenced code seam protection; restart replaces prior partial draft with restarted full answer; fallback preserves prior output on empty restart; context compaction budgets newest messages first and retains latest user request, chronological role/history and partial assistant output; bounded continuation attempts; AI Teams transient retry once, preserve successful stage outputs, surfaced partial failure/recovery, statuses distinguish failed/cancelled/completed, checkpoint soft cancellation and finally cleanup.
+Recorded CI: run 367 `46299815973` passed on commit `32075659f4dcae1ec1a373cecccf8ac13b7c48bf`; run 366 also passed. This tests contracts/static behavior, not real providers or visual/device QA.
+Batch 3 tracker commit recorded as `e33a0c2ea2eb285ebbf5a1de2c5786292b708512` (confirm branch head).
+
+## Environment/workflow
+- User prefers direct GitHub repo modification and commits over separate Vercel sandbox editing/transfers. Vercel was only used as a recovered workspace; it is not the publication workflow.
+- Avoid local/Codespaces unless specifically needed. Preview access may be blocked by 403. Do not repeatedly burn tool calls on blocked browser access.
+- CI/static tests are not browser/provider/device proof. Never invent pass results.
+- Preserve functionality/routes/data; avoid heavy dependencies and assets; target low-end Chromebook and mobile.
+- Check branch and main status before writing. Use direct GitHub file APIs, commit coherent changes and update this checkpoint after every commit.
+- Before context handoff, state Current batch, completed, in progress, next concrete task, validation evidence and current commit SHA.
