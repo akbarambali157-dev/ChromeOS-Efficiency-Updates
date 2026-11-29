@@ -25,6 +25,8 @@ assert.match(main,/function cleanPath\(raw\)/,'imports must normalize and valida
 assert.match(main,/function safeWorkspacePath\(raw\)/,'new files and imported files need safe relative paths');
 assert.match(main,/function renderRecentFiles\(\)/,'workspace must provide recent-file navigation');
 assert.match(main,/function rememberRecentFile\(file\)/,'opening files must update recent history');
+assert.match(main,/var recentData=projectData\[activeProjectId\]\|\|\{\}/,'new file creation must update recent-file metadata');
+assert.match(main,/if\(activeProjectId!==targetProjectId\)return/,'async completion must not update another project's UI');
 assert.match(main,/e\.key\.toLowerCase\(\)==='p'/,'quick-open keyboard shortcut must be wired');
 assert.match(main,/function uniqueWorkspaceName\(path\)/,'file names must avoid collisions');
 assert.match(main,/files=previousFiles;activeFile=previousActive/,'failed imported-file persistence must roll back in-memory state');
