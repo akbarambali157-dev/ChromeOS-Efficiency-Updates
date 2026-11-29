@@ -9,17 +9,17 @@ assert.ok(start>=0&&end>start,'Could extract bounded main-chat tool loop');
 const loopSource=source.slice(start,end);
 
 function createHarness(outputs,toolResult='ok',toolError=null){
- const calls=[],rendered=[],messages=[];
+ const calls=[],rendered=[],messages=[{role:'user',content:'Original request: inspect my files'}],applyCount=0;
  const sandbox={
   requestAssistantWithResearch:async()=>outputs.shift(),
   renderChatFolderProposal:id=>rendered.push(id),
   cstat:()=>{},
   CCActivity:{phase:()=>{} },
  };
- sandbox.window={CCProjectTools:{definitions:[{name:'project_read_file'},{name:'project_propose_file'}],execute:async(app,name,args)=>{calls.push({name,args});if(toolError)throw toolError;return toolResult;}},
+ sandbox.window={CCProjectTools:{definitions:[{name:'project_read_file'},{name:'project_propose_file'}],execute:async(app,name,args)=>{calls.push({name,args});if(toolError)throw toolError;return toolResult;},applyProposal:async()=>{applyCount++;return {applied:true};}},
  CCActivity:{phase:()=>{}},CCApp:{}};
  vm.runInNewContext(loopSource,sandbox);
- return {run:()=>sandbox.requestAssistantWithTools(messages,0),calls,rendered,messages};
+ return {run:()=>sandbox.requestAssistantWithTools(messages,0),calls,rendered,messages,get applyCount(){return applyCount;}};
 }
 const marker='[[PROJECT_TOOL_CALL]]';
 const call=(name,args={})=>marker+JSON.stringify({name,arguments:args});
