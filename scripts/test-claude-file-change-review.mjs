@@ -74,40 +74,40 @@ function makeReviewContext({persistOk=true,projectId='project-a'}={}){
   const ctx={activeProjectId:projectId,files:[{id:'f1',name:'one.txt',content:'before-one'},{id:'f2',name:'two.txt',content:'before-two'}],activeFile:null,lastCodeApply:null,pendingFileEdits:[{fileId:'f1',file:'one.txt',before:'before-one',after:'after-one'},{fileId:'f2',file:'two.txt',before:'before-two',after:'after-two'}],nodes,notes:[],messages:[],renders:0,reviewRenders:0,ok:persistOk};
   ctx.$=id=>nodes[id];ctx.say=(where,msg,error)=>ctx.notes.push({where,msg,error});ctx.renderFiles=()=>ctx.renders++;ctx.renderFileEditReview=()=>ctx.reviewRenders++;ctx.pushMessage=(role,msg)=>ctx.messages.push({role,msg});ctx.persistFiles=cb=>cb(ctx.ok);
   const fn=extractFunction('acceptFileEdits');
-  const vmContext=vm.createContext(ctx);ctx.accept=vm.runInContext(fn+';acceptFileEdits',vmContext);ctx.runFunction=function(name){return vm.runInContext(extractFunction(name)+';'+name,vmContext);};
+  const vmContext=vm.createContext(ctx);ctx.accept=vm.runInContext(fn+';acceptFileEdits',vmContext);ctx.runFunction=function(name){return vm.runInContext(extractFunction(name)+';'+name,vmContext);};ctx.readState=function(){return vm.runInContext('({files,pendingFileEdits,lastCodeApply,activeProjectId})',vmContext);};
   return ctx;
 }
 const review=makeReviewContext();
 review.accept([0]);
 assert.equal(review.files[0].content,'after-one');
 assert.equal(review.files[1].content,'before-two');
-assert.equal(review.pendingFileEdits.length,1);
-assert.equal(review.pendingFileEdits[0].fileId,'f2');
-assert.equal(review.lastCodeApply.changes.length,1);
+assert.equal(review.readState().pendingFileEdits.length,1);
+assert.equal(review.readState().pendingFileEdits[0].fileId,'f2');
+assert.equal(review.readState().lastCodeApply.changes.length,1);
 assert.equal(review.nodes.undoCodeApply.disabled,false);
 assert.equal(review.reviewRenders,1);
 const stale=makeReviewContext();stale.files[0].content='modified';
 stale.accept([0]);
 assert.equal(stale.files[0].content,'modified');
-assert.equal(stale.pendingFileEdits.length,2);
-assert.equal(stale.lastCodeApply,null);
+assert.equal(stale.readState().pendingFileEdits.length,2);
+assert.equal(stale.readState().lastCodeApply,null);
 assert.ok(stale.notes.some(n=>n.msg.includes('Stale proposal blocked')));
 const failed=makeReviewContext({persistOk:false});
 failed.accept([0]);
 assert.equal(failed.files[0].content,'before-one');
-assert.equal(failed.pendingFileEdits.length,2);
+assert.equal(failed.readState().pendingFileEdits.length,2);
 assert.equal(failed.lastCodeApply,null);
 assert.ok(failed.notes.some(n=>n.msg.includes('rolled back in memory')));
 const rejected=makeReviewContext();rejected.reject=rejected.runFunction('rejectFileEdit');rejected.reject(0);
-assert.equal(rejected.pendingFileEdits.length,1);
-assert.equal(rejected.pendingFileEdits[0].fileId,'f2');
+assert.equal(rejected.readState().pendingFileEdits.length,1);
+assert.equal(rejected.readState().pendingFileEdits[0].fileId,'f2');
 assert.equal(rejected.files[0].content,'before-one');
 const rejectFailure=makeReviewContext({persistOk:false});rejectFailure.reject=rejectFailure.runFunction('rejectFileEdit');rejectFailure.reject(0);
-assert.equal(rejectFailure.pendingFileEdits.length,2);
+assert.equal(rejectFailure.readState().pendingFileEdits.length,2);
 const undo=makeReviewContext();undo.files[0].content='after-one';undo.lastCodeApply={changes:[{fileId:'f1',before:'before-one',after:'after-one'}]};undo.nodes.undoCodeApply.disabled=false;undo.undo=undo.runFunction('undoReviewedCode');undo.undo();
-assert.equal(undo.files[0].content,'before-one');assert.equal(undo.lastCodeApply,null);assert.equal(undo.nodes.undoCodeApply.disabled,true);
+assert.equal(undo.files[0].content,'before-one');assert.equal(undo.readState().lastCodeApply,null);assert.equal(undo.nodes.undoCodeApply.disabled,true);
 const undoFailure=makeReviewContext({persistOk:false});undoFailure.files[0].content='after-one';undoFailure.lastCodeApply={changes:[{fileId:'f1',before:'before-one',after:'after-one'}]};undoFailure.nodes.undoCodeApply.disabled=false;undoFailure.undo=undoFailure.runFunction('undoReviewedCode');undoFailure.undo();
-assert.equal(undoFailure.files[0].content,'after-one');assert.ok(undoFailure.lastCodeApply);assert.equal(undoFailure.nodes.undoCodeApply.disabled,false);
+assert.equal(undoFailure.files[0].content,'after-one');assert.ok(undoFailure.readState().lastCodeApply);assert.equal(undoFailure.nodes.undoCodeApply.disabled,false);
 
 
 
