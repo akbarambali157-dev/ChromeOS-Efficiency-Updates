@@ -794,6 +794,6 @@ body.cc .file-edit-task{padding:6px 10px;color:var(--cc-text-muted,#93a6bb);font
 /* Batch 4 recent files + quick-open affordances */
 body.cc .recent-file-head{padding:5px 9px 2px;font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:var(--cc-text-dim,#8799ad)}
 body.cc .recent-file-list{display:flex;flex-direction:column;gap:2px;padding:2px 6px 6px;max-height:108px;overflow:auto}
-body.cc .recent-file{display:block;width:100%;min-height:28px;padding:4px 7px;text-align:left;border:1px solid transparent;border-radius:5px;background:transparent;color:var(--cc-text-muted,#a6b5c7);font:11px/1.35 inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+body.cc .recent-file{display:block;width:100%;min-height:28px;padding:4px 7px;text-align:left;border:1px solid transparent;border-radius:5px;background:transparent;color:var(--cc-text-muted,#a6b5c7);font-family:inherit;font-size:11px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
 body.cc .recent-file:hover,body.cc .recent-file:focus-visible{background:var(--cc-surface-2,#18212b);border-color:var(--cc-border,#2c3d50);color:var(--cc-text,#e8f0f8)}
 body.cc .recent-empty{padding:5px 8px;font-size:10px;color:var(--cc-text-dim,#778a9e)}
