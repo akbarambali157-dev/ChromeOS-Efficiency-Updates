@@ -69,6 +69,36 @@ assert.equal(importHelpers.cleanPath('C:/escape.js'),null);
 assert.equal(importHelpers.cleanPath('folder//file.md'),null);
 assert.equal(importHelpers.uniqueName('folder/file.md'),'folder/file.md');
 assert.equal(importHelpers.uniqueName('folder/file.md'),'folder/file (2).md');
+function makeReviewContext({persistOk=true,projectId='project-a'}={}){
+  const nodes={editor:{value:''},undoCodeApply:{disabled:true,title:''},insertCode:{disabled:false,textContent:''},dlgFileEdits:{closed:false,close(){this.closed=true;}}};
+  const ctx={activeProjectId:projectId,files:[{id:'f1',name:'one.txt',content:'before-one'},{id:'f2',name:'two.txt',content:'before-two'}],activeFile:null,lastCodeApply:null,pendingFileEdits:[{fileId:'f1',file:'one.txt',before:'before-one',after:'after-one'},{fileId:'f2',file:'two.txt',before:'before-two',after:'after-two'}],nodes,notes:[],messages:[],renders:0,reviewRenders:0,ok:persistOk};
+  ctx.$=id=>nodes[id];ctx.say=(where,msg,error)=>ctx.notes.push({where,msg,error});ctx.renderFiles=()=>ctx.renders++;ctx.renderFileEditReview=()=>ctx.reviewRenders++;ctx.pushMessage=(role,msg)=>ctx.messages.push({role,msg});ctx.persistFiles=cb=>cb(ctx.ok);
+  const fn=extractFunction('acceptFileEdits');
+  ctx.accept=vm.runInNewContext(fn+';acceptFileEdits',{...ctx,Date,Array,Number,Integer:undefined});
+  return ctx;
+}
+const review=makeReviewContext();
+review.accept([0]);
+assert.equal(review.files[0].content,'after-one');
+assert.equal(review.files[1].content,'before-two');
+assert.equal(review.pendingFileEdits.length,1);
+assert.equal(review.pendingFileEdits[0].fileId,'f2');
+assert.equal(review.lastCodeApply.changes.length,1);
+assert.equal(review.nodes.undoCodeApply.disabled,false);
+assert.equal(review.reviewRenders,1);
+const stale=makeReviewContext();stale.files[0].content='modified';
+stale.accept([0]);
+assert.equal(stale.files[0].content,'modified');
+assert.equal(stale.pendingFileEdits.length,2);
+assert.equal(stale.lastCodeApply,null);
+assert.ok(stale.notes.some(n=>n.msg.includes('Stale proposal blocked')));
+const failed=makeReviewContext({persistOk:false});
+failed.accept([0]);
+assert.equal(failed.files[0].content,'before-one');
+assert.equal(failed.pendingFileEdits.length,2);
+assert.equal(failed.lastCodeApply,null);
+assert.ok(failed.notes.some(n=>n.msg.includes('rolled back in memory')));
+
 
 
 console.log('Batch 4 file-change review/import safety contracts passed.');
