@@ -85,3 +85,5 @@ jobs:
         run: node scripts/test-inline-miniapps.mjs
       - name: Validate mini-app contracts
         run: node scripts/validate-miniapps.mjs
+
+# Main chat project folder tools are validated by test-claude-main-chat-tools.mjs.
