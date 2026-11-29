@@ -7,7 +7,9 @@ const html=fs.readFileSync('new-tab-launcher/claude-app.html','utf8');
 assert.match(html,/id="activitySteps"[^>]*aria-label="Recent activity stages"/,'activity timeline needs an accessible label');
 
 class Element{
-  constructor(){this.children=[];this.attributes={};this.hidden=false;this.textContent='';this.className='';this.listeners={};this.classList={toggle(){},remove(){}};}
+  constructor(){this.children=[];this.attributes={};this.hidden=false;this._text='';this.className='';this.listeners={};this.classList={toggle(){},remove(){}};}
+  set textContent(value){this._text=String(value);this.children=[];}
+  get textContent(){return this._text;}
   appendChild(n){this.children.push(n);return n;}
   setAttribute(k,v){this.attributes[k]=String(v);}
   addEventListener(k,fn){this.listeners[k]=fn;}
