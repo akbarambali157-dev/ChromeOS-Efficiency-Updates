@@ -108,6 +108,11 @@ const undo=makeReviewContext();undo.files[0].content='after-one';undo.lastCodeAp
 assert.equal(undo.files[0].content,'before-one');assert.equal(undo.readState().lastCodeApply,null);assert.equal(undo.nodes.undoCodeApply.disabled,true);
 const undoFailure=makeReviewContext({persistOk:false});undoFailure.files[0].content='after-one';undoFailure.lastCodeApply={changes:[{fileId:'f1',before:'before-one',after:'after-one'}]};undoFailure.nodes.undoCodeApply.disabled=false;undoFailure.undo=undoFailure.runFunction('undoReviewedCode');undoFailure.undo();
 assert.equal(undoFailure.files[0].content,'after-one');assert.ok(undoFailure.readState().lastCodeApply);assert.equal(undoFailure.nodes.undoCodeApply.disabled,false);
+const bulk=makeReviewContext();bulk.accept();assert.equal(bulk.files[0].content,'after-one');assert.equal(bulk.files[1].content,'after-two');assert.equal(bulk.readState().pendingFileEdits.length,0);assert.equal(bulk.nodes.dlgFileEdits.closed,true);
+const bulkReject=makeReviewContext();bulk.rejectAll=bulk.runFunction('rejectAllFileEdits');bulk.rejectAll();assert.equal(bulk.readState().pendingFileEdits.length,0);assert.equal(bulk.nodes.insertCode.disabled,true);assert.equal(bulk.nodes.dlgFileEdits.closed,true);
+const bulkRejectFail=makeReviewContext({persistOk:false});bulkRejectFail.rejectAll=bulkRejectFail.runFunction('rejectAllFileEdits');bulkRejectFail.rejectAll();assert.equal(bulkRejectFail.readState().pendingFileEdits.length,2);assert.equal(bulkRejectFail.reviewRenders,1);
+const staleUndo=makeReviewContext();staleUndo.files[0].content='changed';staleUndo.lastCodeApply={changes:[{fileId:'f1',before:'before-one',after:'after-one'}]};staleUndo.nodes.undoCodeApply.disabled=false;staleUndo.undo=staleUndo.runFunction('undoReviewedCode');staleUndo.undo();assert.equal(staleUndo.files[0].content,'changed');assert.equal(staleUndo.readState().lastCodeApply,null);assert.equal(staleUndo.nodes.undoCodeApply.disabled,true);
+
 
 
 
