@@ -686,3 +686,51 @@ body.cc .reference-preview-count{font-size:11px;color:var(--cc-text-muted,#91a3b
 .project-task{gap:8px;}
 .project-task .task-title{min-width:0;flex:1;overflow-wrap:anywhere;}
 @media(max-width:480px){.project-task-priority{max-width:82px;min-width:70px;}}
+
+/* 6.0 visual refresh — richer hierarchy, calmer contrast, and clearer interactive states */
+body.cc{background:#0a0e14;color:#e7edf5}
+.act{background:linear-gradient(180deg,#101722 0%,#0b1017 100%);border-right-color:#202b39}
+.actbtn{transition:background .16s ease,color .16s ease,transform .16s ease}
+.actbtn:hover{transform:translateY(-1px)}
+.actbtn.on{background:linear-gradient(135deg,#1c3540,#1d2a35);color:#9be5cb;box-shadow:inset 2px 0 #71d6b2}
+.side{background:#101720;border-right-color:#202b39}
+.sidehead{color:#93a5ba}
+.filerow{border:1px solid transparent;transition:background .14s ease,border-color .14s ease}
+.filerow:hover{background:#18212d;border-color:#243344}
+.filerow.on{background:#1b2a38;border-color:#2d4354;color:#f2f7fb}
+.tabs,.panelhead{background:#101720;border-color:#202b39}
+.tab{background:#1a2430;color:#e7edf5;border:1px solid #263748}
+.main,.panel{background:#0c1118}
+.editor{background:#0c1118;color:#e2eaf3}
+.chatlog{padding:14px 16px;gap:10px}
+.msg{border-radius:13px;padding:10px 14px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.msg.me{background:linear-gradient(135deg,#1c2937,#202f3e);border:1px solid #2c4053}
+.msg.ai{background:#131c26;border-color:#263647}
+.chatrow{background:#101720;border-color:#202b39;padding:10px 14px}
+.chatrow textarea,.chatrow input{background:#151e29;border-color:#2b3b4d;transition:border-color .16s ease,box-shadow .16s ease}
+.chatrow textarea:focus,.chatrow input:focus,.workspace-input:focus,.workspace-panel input:focus,.workspace-panel textarea:focus,.workspace-panel select:focus{border-color:#66cda9;box-shadow:0 0 0 2px rgba(102,205,169,.13)}
+.primary{background:linear-gradient(135deg,#49b58f,#329b80);border-color:#49b58f;color:#07130f;box-shadow:0 2px 8px rgba(38,145,115,.18)}
+.primary:hover{filter:brightness(1.08)}
+button.mini,button.ghost{border-color:#2a3b4d;background:#151e29;color:#c9d5e3}
+button.mini:hover,button.ghost:hover{background:#202d3a;border-color:#39536a;color:#f0f6fb}
+.workspace-head{background:#101720;border-bottom-color:#253344}
+.workspace-panel{color:#dce6f1}
+.workspace-panel h2,.workspace-panel h3{letter-spacing:-.015em}
+.project-box,.workspace-card,.project-stat,.workspace-actions,.team-progress{border-radius:12px;border-color:#293849;background:linear-gradient(180deg,#151f2b,#121a24);box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.workspace-card{padding:13px 15px}
+.workspace-card h3{color:#f1f6fb;font-size:14px}
+.workspace-card a{color:#91dfc3}
+.workspace-scene{background:#141e29;border-color:#2a3a4b;border-radius:10px}
+.workspace-output{gap:10px}
+.workspace-input,.workspace-panel input,.workspace-panel textarea,.workspace-panel select{background:#121b25;border-color:#293a4c;color:#e2eaf3;border-radius:8px}
+.workspace-panel button,.workspace-actions button{border-radius:8px}
+.status{color:#9babc0}
+.status.err{color:#ffad9c}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid #76d6b4;outline-offset:2px}
+@media(max-width:820px){
+  body.cc{background:#0a0e14}
+  body.workspace-open #workspaceExtra{padding:12px 12px 22px}
+  body.workspace-open .workspace-head{padding:12px 0}
+  .chatlog{padding:10px}
+  .msg{max-width:96%}
+}
