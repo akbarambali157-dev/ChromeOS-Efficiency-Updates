@@ -92,15 +92,14 @@
   }
   function snapshotProject() {
     projectData[activeProjectId]=projectData[activeProjectId]||{};
-    var previous=projectData[activeProjectId];projectData[activeProjectId]=Object.assign({},previous||{}, {files:files.map(function(f){return {id:f.id,name:f.name,content:f.content,attached:f.attached!==false};}),logs:logs.slice(0,MAX_LOGS).map(function(l){return {id:l.id,title:l.title,when:l.when,messages:l.messages.slice(-40)};})});
+    var previous=projectData[activeProjectId];projectData[activeProjectId]=Object.assign({},previous||{}, {files:files.map(function(f){return {id:f.id,name:f.name,content:f.content,attached:f.attached!==false};}),pendingFileEdits:pendingFileEdits.map(function(e){return {fileId:e.fileId,file:e.file,before:e.before,after:e.after};}),logs:logs.slice(0,MAX_LOGS).map(function(l){return {id:l.id,title:l.title,when:l.when,messages:l.messages.slice(-40)};})});
     if(projectDataBytes()>MAX_PROJECT_DATA_BYTES){projectData[activeProjectId]=previous;say('chatStatus','Project storage limit reached. Current data was not saved.',true);return;}
     chrome.storage.local.set({ccProjectData:projectData,ccActiveProject:activeProjectId},function(){if(chrome.runtime.lastError)say('chatStatus','Could not save project data. Storage may be full.',true);});
   }
   function loadProject(id) {
     if(window.CCWorkspaces&&window.CCWorkspaces.flushProjectNotes)window.CCWorkspaces.flushProjectNotes();
     activeProjectId=id;var data=projectData[id]||{};
-    files=Array.isArray(data.files)?data.files.filter(function(f){return f&&typeof f.id==='string'&&typeof f.name==='string'&&typeof f.content==='string';}).slice(0,MAX_FILES):[];
-    logs=Array.isArray(data.logs)?data.logs.slice(0,MAX_LOGS):[];
+    files=Array.isArray(data.files)?data.files.filter(function(f){return f&&typeof f.id==='string'&&typeof f.name==='string'&&typeof f.content==='string';}).slice(0,MAX_FILES):[];    pendingFileEdits=Array.isArray(data.pendingFileEdits)?data.pendingFileEdits.filter(function(e){return e&&typeof e.fileId==='string'&&typeof e.file==='string'&&typeof e.before==='string'&&typeof e.after==='string'&&e.before.length<=1048576&&e.after.length<=1048576;}).slice(0,5):[];    logs=Array.isArray(data.logs)?data.logs.slice(0,MAX_LOGS):[];
     activeFile=files[0]||null;activeLog=logs[0]||null;
     if(typeof restoreDraft==='function')restoreDraft();
     renderProjects();renderFiles();loadEditor();renderLogs();renderChat();
@@ -124,7 +123,7 @@
     if(!name){say('chatStatus','Project name is required.',true);$('projectName').focus();return;}
     if(projectModalMode==='create'){
       if(projects.length>=12){say('chatStatus','Project limit reached (12). Delete a project first.',true);return;}
-      var id='p-'+uid();projects.push({id:id,name:name,instructions:instructions,tasks:[],notes:'',createdAt:Date.now(),updatedAt:Date.now()});projectData[id]={files:[],logs:[]};
+      var id='p-'+uid();projects.push({id:id,name:name,instructions:instructions,tasks:[],notes:'',createdAt:Date.now(),updatedAt:Date.now()});projectData[id]={files:[],logs:[],pendingFileEdits:[]};
       chrome.storage.local.set({ccProjects:projects,ccProjectData:projectData},function(){if(chrome.runtime.lastError){say('chatStatus','Could not save project. Storage may be full.',true);return;}$('dlgProject').close();loadProject(id);say('chatStatus','Project created.');});
     } else {
       var p=projects.filter(function(x){return x.id===activeProjectId;})[0];if(!p)return;
@@ -148,7 +147,7 @@
     var out = files.map(function (f) {
       return { id: f.id, name: f.name, content: f.content, attached: f.attached !== false };
     });
-    var previous=projectData[activeProjectId];projectData[activeProjectId]=Object.assign({},previous||{},{files:out});
+    var previous=projectData[activeProjectId];projectData[activeProjectId]=Object.assign({},previous||{},{files:out,pendingFileEdits:pendingFileEdits.map(function(e){return {fileId:e.fileId,file:e.file,before:e.before,after:e.after};})});
     if(projectDataBytes()>MAX_PROJECT_DATA_BYTES){projectData[activeProjectId]=previous;say('chatStatus','Project storage limit reached (4.3 MiB across projects). Remove or shorten files before saving.',true);if(callback)callback(false);return;}
     chrome.storage.local.set({ ccProjectData: projectData }, function () {if(callback)callback(!chrome.runtime.lastError);});
   }
