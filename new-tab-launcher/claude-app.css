@@ -734,3 +734,41 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
   .chatlog{padding:10px}
   .msg{max-width:96%}
 }
+
+/* 6.1 dashboard polish: stronger surface hierarchy and touch-friendly feedback */
+body.workspace-open #workspaceExtra{background:radial-gradient(ellipse at 12% 0%,rgba(54,126,111,.12),transparent 38%),#0b1017}
+body.workspace-open .workspace-head{border-bottom:1px solid #2b3a4a}
+body.workspace-open .workspace-head strong{font-size:18px;letter-spacing:-.025em;color:#eef5fb}
+body.workspace-open .workspace-head p{color:#90a4b8}
+.project-dashboard-head{background:radial-gradient(ellipse at right top,rgba(63,141,125,.14),transparent 45%),linear-gradient(145deg,#17212c,#111922);border-color:#2b3a4a;box-shadow:0 8px 24px rgba(0,0,0,.14)}
+.project-dashboard-head strong{font-size:17px;letter-spacing:-.02em}
+.project-overview{gap:10px}
+.project-stat{background:linear-gradient(145deg,#17212d,#111922);border-color:#2a3b4d;position:relative;overflow:hidden}
+.project-stat:after{content:"";position:absolute;inset:auto -30px -30px auto;width:90px;height:90px;border-radius:50%;background:rgba(78,169,137,.07);pointer-events:none}
+.project-stat strong{font-size:20px;letter-spacing:-.02em}
+.project-stat small{color:#8da4b8}
+.project-box{background:linear-gradient(155deg,#161f2a,#111821);border-color:#2a394a;box-shadow:0 8px 22px rgba(0,0,0,.12)}
+.project-box h3{font-size:14px;color:#edf4fa}
+.project-task{transition:border-color .14s ease,background .14s ease}
+.project-task:hover{background:#1a2532;border-color:#304457}
+.workspace-card{background:linear-gradient(155deg,#18222e,#121a24);border-color:#2b3c4f}
+.workspace-card h3{letter-spacing:-.02em}
+.workspace-scene{background:linear-gradient(145deg,#18222d,#111923)}
+.workspace-panel button,.workspace-actions button{min-height:34px}
+.workspace-input,.workspace-panel input,.workspace-panel textarea,.workspace-panel select{border-color:#2a3a4c}
+#chatLog .chat-folder-proposal{border-color:#4c8c79;background:linear-gradient(145deg,#1b2b2d,#141e26)}
+#chatLog .chat-folder-proposal pre{font-size:11px;line-height:1.45;white-space:pre-wrap;word-break:break-word;background:#0d131a;border:1px solid #263748;border-radius:8px;padding:10px}
+#chatLog .chat-folder-proposal strong{display:block;margin:8px 0 4px;color:#a9d9c6;font-size:12px}
+#chatLog .chat-folder-proposal .workspace-actions{margin-top:10px}
+@media(max-width:600px){
+  body.workspace-open #workspaceExtra{padding:10px}
+  .project-overview{gap:6px}
+  .project-stat{padding:10px}
+  .project-stat strong{font-size:17px}
+  .project-dashboard-head{padding:12px}
+  .project-dashboard-open{max-width:none;min-width:100%}
+  .workspace-head strong{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){
+  .actbtn,.filerow,.project-task{transition:none!important}
+}
