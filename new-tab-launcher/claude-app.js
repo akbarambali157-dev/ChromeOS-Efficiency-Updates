@@ -211,8 +211,9 @@
     }
     var name = prompt('File name', 'untitled.js');
     if (!name) return;
-    name = name.trim().slice(0, 60);
-    if (!name) return;
+    name = safeWorkspacePath(name);
+    if (!name) { window.alert('Use a relative file path with safe folder names. Paths cannot be absolute or contain . / .. segments.'); return; }
+    name = uniqueWorkspaceName(name);
     var f = { id: uid(), name: name, content: '' };
     files.unshift(f);
     activeFile = f;
@@ -714,6 +715,21 @@
     return false;
   }
 
+  function safeWorkspacePath(raw) {
+    raw=String(raw||'').trim().replace(/\\/g,'/');
+    if(!raw||raw.charAt(0)==='/'||raw.indexOf(':')>=0)return null;
+    var parts=raw.split('/');
+    if(parts.length>6||parts.some(function(part){return invalidPathSegment(part)||part.length>60;}))return null;
+    return parts.join('/');
+  }
+  function uniqueWorkspaceName(path) {
+    var used={};files.forEach(function(f){used[String(f.name||'').toLowerCase()]=true;});
+    if(!used[path.toLowerCase()])return path;
+    var parts=path.split('/'),file=parts.pop(),dot=file.lastIndexOf('.'),base=dot>0?file.slice(0,dot):file,ext=dot>0?file.slice(dot):'',dir=parts.join('/'),candidate='',n=2;
+    do{candidate=(dir?dir+'/':'')+base+' ('+n+')'+ext;n++;}while(used[candidate.toLowerCase()]);
+    return candidate;
+  }
+
   var pending = null, reviewSeq = 0;
 
   function invalidateReview() {
@@ -1116,8 +1132,11 @@
       getSearchKey: function () { return pcKey; },
       importFile: function (name, content) {
         if (files.length >= MAX_FILES) return false;
-        var f={id:uid(),name:String(name||'remote-file').slice(0,60),content:String(content||'').slice(0,1048576),attached:true};
-        files.unshift(f);activeFile=f;persistFiles(function(ok){if(ok){renderFiles();loadEditor();$('contextStatus').textContent=files.filter(function(x){return x.attached!==false;}).length+' files in context';}});
+        var safeName=safeWorkspacePath(name||'remote-file');
+        if(!safeName||typeof content!=='string'||content.length>1048576)return false;
+        var previousFiles=files.slice(),previousActive=activeFile,f={id:uid(),name:uniqueWorkspaceName(safeName),content:content,attached:true};
+        files.unshift(f);activeFile=f;
+        persistFiles(function(ok){if(ok){renderFiles();loadEditor();$('contextStatus').textContent=files.filter(function(x){return x.attached!==false;}).length+' files in context';}else{files=previousFiles;activeFile=previousActive;renderFiles();loadEditor();say('chatStatus','Import failed to persist; the project was restored.',true);}});
         return true;
       },
       getCreativeAnalysisTarget: function () {
