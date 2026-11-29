@@ -14,6 +14,7 @@ function createHarness(outputs,toolResult='ok',toolError=null){
   requestAssistantWithResearch:async()=>outputs.shift(),
   renderChatFolderProposal:id=>rendered.push(id),
   cstat:()=>{},
+  CCActivity:{phase:()=>{} },
  };
  sandbox.window={CCProjectTools:{definitions:[{name:'project_read_file'},{name:'project_propose_file'}],execute:async(app,name,args)=>{calls.push({name,args});if(toolError)throw toolError;return toolResult;}},
  CCActivity:{phase:()=>{}},CCApp:{}};
