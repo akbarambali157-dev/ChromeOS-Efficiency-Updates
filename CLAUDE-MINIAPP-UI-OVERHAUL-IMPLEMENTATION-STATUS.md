@@ -1,11 +1,11 @@
 # Claude Mini App UI Overhaul — Implementation Checkpoint
 
 **Base:** `main`
-**Current stage:** Original features 1–5, features 30–32, and Phase 6 follow-up enhancements (Research safeguards, Creative Library sorting, Reference Lab) are implemented and merged; full 33-feature scope remains active.
-**Latest merged feature PRs:** #32 Focus Mode, #33 Workspace Presets, #34 Safe File Preview, #36 Research safeguards, #37 Creative Library sorting, #38 Reference Lab. PR #29 (original 1–5) is merged.
+**Current stage:** Original features 1–5, features 30–32, Phase 6 follow-up enhancements (Research safeguards, Creative Library sorting, Reference Lab), and project task priorities are implemented and merged; full 33-feature scope remains active.
+**Latest merged feature PRs:** #32 Focus Mode, #33 Workspace Presets, #34 Safe File Preview, #36 Research safeguards, #37 Creative Library sorting, #38 Reference Lab, #40 Project task priorities. PR #29 (original 1–5) is merged.
 
 ## Master feature tally (33 checklist items)
-- **Completed (implementation): 12 / 33** — Foundation/design system, chat experience, composer, Ida activity experience, coding/file workspace, Focus Mode (#30), Workspace Presets (#31), File Preview (#32), Research workspace safeguards, Creative Library sorting, and Reference Lab local context.
+- **Completed (implementation): 12 / 33** — Foundation/design system, chat experience, composer, Ida activity experience, coding/file workspace, Focus Mode (#30), Workspace Presets (#31), File Preview (#32), Research workspace safeguards, Creative Library sorting, Reference Lab local context, and project task priorities (#40).
 - **In progress: 0 / 33** — The 12 completed capabilities are merged; continuing with remaining scope.
 - **Not started: 21 / 33.**
 - **Visual QA:** User previously checked the original five-feature pass. New work has automated tests, but browser/device visual inspection of these additions remains pending; no screenshots or Chromebook/mobile QA are claimed.
