@@ -30,7 +30,7 @@ const continuation=await continuationBox.window.CCResponse.request('brewkeg','te
 assert.equal(continuation,'First part of the answer. Second part completes it.');
 assert.equal(continuationCalls,2);
 assert.equal(continuationMessages[1].some(m=>m.role==='assistant'&&m.content==='First part of the answer.'),true);
-assert.equal(continuationMessages[1].some(m=>m.role==='user'&&/Continue directly from its exact final character/.test(m.content)),true);
+assert.equal(continuationMessages[1].some(m=>m.role==='user'&&/previous response was cut off by the output limit/.test(m.content)),true);
 assert.equal(progressEvents.length,1);
 assert.equal(progressEvents[0].stage,'continuing');
 // Repeated truncation is bounded and returns the accumulated partial response.
