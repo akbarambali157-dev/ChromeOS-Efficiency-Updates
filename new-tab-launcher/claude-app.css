@@ -797,3 +797,10 @@ body.cc .recent-file-list{display:flex;flex-direction:column;gap:2px;padding:2px
 body.cc .recent-file{display:block;width:100%;min-height:28px;padding:4px 7px;text-align:left;border:1px solid transparent;border-radius:5px;background:transparent;color:var(--cc-text-muted,#a6b5c7);font-family:inherit;font-size:11px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
 body.cc .recent-file:hover,body.cc .recent-file:focus-visible{background:var(--cc-surface-2,#18212b);border-color:var(--cc-border,#2c3d50);color:var(--cc-text,#e8f0f8)}
 body.cc .recent-empty{padding:5px 8px;font-size:10px;color:var(--cc-text-dim,#778a9e)}
+
+/* Batch 4 bounded activity history */
+body.cc .activity-steps{display:flex;flex:1 1 100%;flex-direction:column;gap:4px;max-height:150px;overflow:auto;padding:4px 0}
+body.cc .activity-step{display:flex;gap:8px;align-items:baseline;min-width:0;border-left:2px solid var(--cc-accent,#7fd1b9);padding:3px 8px}
+body.cc .activity-step strong{font-size:10px;color:var(--cc-text,#c7e9df);font-weight:600;flex:0 0 auto}
+body.cc .activity-step small{font-size:10px;color:var(--cc-text-muted,#91a3b7);min-width:0;overflow-wrap:anywhere}
+@media(max-width:600px){body.cc .activity-step{flex-direction:column;gap:1px}}
