@@ -37,6 +37,8 @@ assert.match(main,/invalidPathSegment\(part\)/,'imports must reject unsafe path 
 assert.match(main,/file\.size>1048576/,'imports must be file-size bounded');
 assert.match(main,/total\+file\.size>4194304/,'imports must be aggregate-size bounded');
 assert.match(main,/reserved\[candidate\.toLowerCase\(\)\]/,'import collisions must be resolved deterministically');
+assert.match(main,/total\+=file\.size;var safeName=uniqueName\(path\)/,'import collision names must be assigned before asynchronous reads');
+assert.match(main,/name:safeName,content:content,attached:true/,'import results must retain their preassigned safe names');
 assert.match(html,/Reject remaining/,'dialog must label bulk rejection as remaining proposals');
 assert.match(html,/Apply remaining/,'dialog must label bulk application as remaining proposals');
 assert.match(css,/\.file-edit-action/,'review actions must have compact touch styles');
