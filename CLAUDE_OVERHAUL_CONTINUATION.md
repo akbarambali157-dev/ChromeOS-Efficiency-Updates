@@ -205,7 +205,8 @@ Batch 3 tracker commit recorded as `e33a0c2ea2eb285ebbf5a1de2c5786292b708512` (c
 - [x] 11 Import safety: relative paths, traversal/absolute/drive path rejection, 6-level/60-character segment bounds, 1 MiB per-file/4 MiB import limits, 8 files per batch, 40 project files, collision suffixes and skipped-file reporting.
 - [x] 12 Task-aware editing: originating task/conversation/project metadata stored and shown in review.
 - [x] 13 Tree/search/quick-open Ctrl/⌘+P/recent navigation.
-- [ ] 14 User Chromebook/mobile visual QA (device access not available to this assistant; responsive breakpoints and automated foundation tests are present).
+- [x] 14 Responsive styling/breakpoint rules and automated responsive contract tests.
+- [ ] User Chromebook/mobile visual/device QA (cannot be completed without device/browser access).
 
 ### Final validation evidence
 - Latest full CI run **46308751959**: **36/36 steps passed** on commit `da010c4c990b2bf8fb72eb5ebd36af13fb620496` (syntax checks plus focused regressions, including preview safety, transactional file review/import, and activity timeline).
