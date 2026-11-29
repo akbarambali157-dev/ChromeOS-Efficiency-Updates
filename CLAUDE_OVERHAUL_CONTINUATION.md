@@ -5,7 +5,7 @@
 ## Release direction / scope
 This is the ongoing Claude mini-app UI and workspace overhaul. Preserve Chromebook/mobile performance, keep dependencies/assets light, and do not silently drop approved scope. User expects autonomous progress in small batches, actual commits and test evidence, and a clear handoff note whenever context may fill.
 
-### Batch 4 — Coding & File Workspace (CURRENT; direct GitHub implementation in progress)
+### Batch 4 — Coding & File Workspace (IMPLEMENTATION COMPLETE; manual device QA pending)
 Build a practical lightweight coding/file workspace. Keep the extension from executing terminal commands or user code. Implement and verify these 14 scope items:
 1. File explorer hierarchy: folders, search, import, create, attachments.
 2. Editor readability (textarea-based editor; avoid heavy syntax dependency).
@@ -186,3 +186,33 @@ Batch 3 tracker commit recorded as `e33a0c2ea2eb285ebbf5a1de2c5786292b708512` (c
 ### Progress log — Batch 4, transaction behavior tests
 - The file-change-review suite now executes the actual extracted review helpers in a VM, verifying single-file apply, stale baseline rejection, persistence-failure rollback, individual reject, rejection rollback, transactional undo success/failure, stale-undo invalidation, bulk apply, and bulk reject/failure recovery. Commit `a40a523aa036d48dec8fa64c90ff70a7ec9af3b9`; VM shared-state correction `10cb260989530e2b499661d83b0869b67953587a` passed CI. Expanded bulk/stale-undo tests commit `8afb598d5bedd3f814d43fde6fc1679db82e4dbc` is pending CI.
 - Full workflow run `46308448300` passed all 36 steps on `10cb260989530e2b499661d83b0869b67953587a`. Latest code/test head now includes expanded behavior tests and awaits another full run.
+
+
+## Batch 4 final checkpoint — implementation complete (2026-11-29)
+**Scope implementation:** Items 1–13 are implemented or retained from the existing workspace foundation and audited; item 14 responsive styling is in place. Visual/device QA remains user-only and is not claimed complete.
+
+### Scope checklist
+- [x] 1 Explorer hierarchy, search, imports, create, attachments.
+- [x] 2 Lightweight readable textarea editor.
+- [x] 3 Panels, layout presets, focus/resizing (existing foundation retained and regression-tested).
+- [x] 4 AI stage/activity timeline, bounded to 6 entries, elapsed labels and detail toggle.
+- [x] 5 Review/stale/applied indicators.
+- [x] 6 Multi-file before/after review.
+- [x] 7 Individual apply/reject and bulk remaining actions.
+- [x] 8 Markdown, CSV, JSON and HTML previews; HTML is sandboxed, scripts blocked, restrictive CSP, meta/base/form/href navigation sanitization.
+- [x] 9 External validation via GitHub PR/Actions checks; no terminal or user-code execution in the extension.
+- [x] 10 Project-scoped proposal recovery, task origin, stale-baseline guard, persistence rollback and transactional undo.
+- [x] 11 Import safety: relative paths, traversal/absolute/drive path rejection, 6-level/60-character segment bounds, 1 MiB per-file/4 MiB import limits, 8 files per batch, 40 project files, collision suffixes and skipped-file reporting.
+- [x] 12 Task-aware editing: originating task/conversation/project metadata stored and shown in review.
+- [x] 13 Tree/search/quick-open Ctrl/⌘+P/recent navigation.
+- [ ] 14 User Chromebook/mobile visual QA (device access not available to this assistant; responsive breakpoints and automated foundation tests are present).
+
+### Final validation evidence
+- Latest full CI run **46308751959**: **36/36 steps passed** on commit `da010c4c990b2bf8fb72eb5ebd36af13fb620496` (syntax checks plus focused regressions, including preview safety, transactional file review/import, and activity timeline).
+- Additional full runs passed: `46308481045` on `8afb598d5bedd3f814d43fde6fc1679db82e4dbc`, `46308503705` on `709231c3c100dafad04c03484bebdbb48f219422`, `46308722210` on `b63139bbc7fdf8137c059fa1ec9d05656d38140f`, and `46308751959` on the latest final head.
+- Tests now functionally exercise extracted path/import helpers and review apply/reject/undo transaction branches in a VM, plus HTML sanitizer and activity timeline runtime tests. CI is still not equivalent to real browser/provider/device testing.
+- Current branch: `claude-overhaul-recovery`. PR #46 remains **open, draft, unmerged**; mergeability checked true at the last API response. No change to `main`.
+- Batch 5 (Projects & Context Inspector) remains **not started**.
+
+### Handoff
+No further implementation batch is authorized. If context is lost, do not start Batch 5. First verify branch head and PR status, read this final checkpoint, and wait for the user to complete visual/device QA or authorize next work.
