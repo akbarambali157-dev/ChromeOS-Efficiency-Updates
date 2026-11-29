@@ -230,7 +230,7 @@
     var f = { id: uid(), name: name, content: '' };
     files.unshift(f);
     activeFile = f;
-    rememberRecentFile(f);
+    var recentData=projectData[activeProjectId]||{};recentData.recentFiles=[f.id].concat((Array.isArray(recentData.recentFiles)?recentData.recentFiles:[]).filter(function(id){return id!==f.id;})).slice(0,5);projectData[activeProjectId]=recentData;saveFiles();renderRecentFiles();
     renderProjects();
     renderFiles();
     loadEditor();
