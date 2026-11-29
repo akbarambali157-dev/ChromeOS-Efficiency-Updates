@@ -63,6 +63,8 @@ assert.ok(preserved.some(m=>m.role==='user'&&m.content==='Earlier user task'),'C
 assert.ok(preserved.some(m=>m.role==='assistant'&&m.content==='Earlier assistant answer'),'Compaction must preserve assistant history');
 assert.ok(preserved.some(m=>m.role==='assistant'&&m.content==='partial tail'),'Compaction must preserve captured partial response as assistant text');
 assert.ok(preserved.at(-1).content.includes('exact final character'),'Continuation prompt should explicitly preserve the cut point');
+const budgeted=api.compactMessages([{role:'user',content:'Older task context'},{role:'assistant',content:'x'.repeat(24000)},{role:'user',content:'Newest user request must survive'}],'partial output',false);
+assert.ok(budgeted.some(m=>m.role==='user'&&m.content==='Newest user request must survive'),'Compaction must reserve budget for the newest user request even after large earlier messages');
 const restart=api.compactMessages([{role:'system',content:'Rules'},{role:'user',content:'Long task context'}],'',true);
 assert.ok(restart.at(-1).content.includes('restart'),'Empty-cut recovery should use a restart prompt without fabricating partial content');
 
