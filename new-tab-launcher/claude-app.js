@@ -349,7 +349,7 @@
       heading.appendChild(el('span','file-edit-name',edit.file+' · '+edit.before.split('\n').length+' → '+edit.after.split('\n').length+' lines'));
       var applyOne=el('button','ghost file-edit-action','Apply this file');applyOne.type='button';applyOne.addEventListener('click',function(){acceptFileEdits([index]);});
       var rejectOne=el('button','ghost file-edit-action','Reject this file');rejectOne.type='button';rejectOne.addEventListener('click',function(){rejectFileEdit(index);});
-      heading.appendChild(applyOne);heading.appendChild(rejectOne);box.appendChild(heading);if(edit.originTask)box.appendChild(el('div','file-edit-task','From task: '+edit.originTask.slice(0,320));
+      heading.appendChild(applyOne);heading.appendChild(rejectOne);box.appendChild(heading);if(edit.originTask)box.appendChild(el('div','file-edit-task','From task: '+edit.originTask.slice(0,320)));
       var a=edit.before.split('\n'),b=edit.after.split('\n'),n=a.length,m=b.length;
       if(n*m<=180000){var dp=new Array(n+1);for(var i=0;i<=n;i++)dp[i]=new Uint32Array(m+1);for(var i=n-1;i>=0;i--)for(var j=m-1;j>=0;j--)dp[i][j]=a[i]===b[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
         var i=0,j=0;while(i<n||j<m){var row;if(i<n&&j<m&&a[i]===b[j]){row=el('div','code-diff-line context','  '+(i+1)+'  '+a[i]);i++;j++;}else if(j<m&&(i===n||dp[i][j+1]>=dp[i+1][j])){row=el('div','code-diff-line add','+ '+(j+1)+'  '+b[j]);j++;}else{row=el('div','code-diff-line del','- '+(i+1)+'  '+a[i]);i++;}box.appendChild(row);}
