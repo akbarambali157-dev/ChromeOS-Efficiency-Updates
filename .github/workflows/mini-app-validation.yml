@@ -69,6 +69,8 @@ jobs:
         run: node scripts/test-claude-workspace-presets.mjs
       - name: Validate Claude file preview
         run: node scripts/test-claude-file-preview.mjs
+      - name: Validate Claude file change review and import safety
+        run: node scripts/test-claude-file-change-review.mjs
       - name: Validate Claude research workspace
         run: node scripts/test-claude-research-workspace.mjs
       - name: Validate Claude Reference Lab
