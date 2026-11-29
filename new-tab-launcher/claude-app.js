@@ -160,7 +160,7 @@
     });
     var previous=projectData[activeProjectId];projectData[activeProjectId]=Object.assign({},previous||{},{files:out,recentFiles:Array.isArray(previous&&previous.recentFiles)?previous.recentFiles.slice(0,5):[],pendingFileEdits:pendingFileEdits.map(function(e){return {fileId:e.fileId,file:e.file,before:e.before,after:e.after,projectId:e.projectId,originLogId:e.originLogId,originTask:e.originTask,createdAt:e.createdAt};})});
     if(projectDataBytes()>MAX_PROJECT_DATA_BYTES){projectData[activeProjectId]=previous;say('chatStatus','Project storage limit reached (4.3 MiB across projects). Remove or shorten files before saving.',true);if(callback)callback(false);return;}
-    chrome.storage.local.set({ ccProjectData: projectData }, function () {if(callback)callback(!chrome.runtime.lastError);});
+    chrome.storage.local.set({ ccProjectData: projectData }, function () {if(chrome.runtime.lastError){projectData[activeProjectId]=previous;say('chatStatus','Could not save workspace files or proposals. Stored state was restored.',true);if(callback)callback(false);return;}if(callback)callback(true);});
   }
 
   function saveFiles() {
