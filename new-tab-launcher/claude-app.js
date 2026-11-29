@@ -313,13 +313,58 @@
     $('fileEditInfo').textContent='Green lines are additions; red lines are removals. Accept applies the complete proposed contents to the local project files.';
     $('dlgFileEdits').showModal();
   }
-  function acceptFileEdits() {
+  function acceptFileEdits(indices) {
     if(!pendingFileEdits.length)return;
-    var changes=pendingFileEdits.map(function(e){return {fileId:e.fileId,before:e.before,after:e.after};});
-    for(var i=0;i<pendingFileEdits.length;i++){var e=pendingFileEdits[i],f=files.filter(function(x){return x.id===e.fileId;})[0];if(!f||f.content!==e.before){say('chatStatus','A file changed after the proposal was generated. Generate a fresh proposal before applying.',true);return;}}
-    pendingFileEdits.forEach(function(e){var f=files.filter(function(x){return x.id===e.fileId;})[0];f.content=e.after;if(activeFile&&activeFile.id===f.id){$('editor').value=e.after;setDirty(true);}});
-    lastCodeApply={changes:changes,appliedAt:Date.now()};$('undoCodeApply').disabled=false;$('undoCodeApply').title='Undo the last accepted file changes';
-    var count=pendingFileEdits.length;pendingFileEdits=[];$('insertCode').disabled=true;$('insertCode').textContent='Review code';$('dlgFileEdits').close();renderFiles();saveFiles();pushMessage('assistant','Accepted and applied '+count+' file edit'+(count===1?'':'s')+' locally. Review the files and run tests before publishing.');
+    var selected=Array.isArray(indices)?indices.slice():pendingFileEdits.map(function(_,i){return i;});
+    selected=selected.filter(function(i){return Number.isInteger(i)&&i>=0&&i<pendingFileEdits.length;});
+    if(!selected.length)return;
+    var edits=selected.map(function(i){return pendingFileEdits[i];});
+    for(var i=0;i<edits.length;i++){
+      var e=edits[i],f=files.filter(function(x){return x.id===e.fileId;})[0];
+      if(!f||f.content!==e.before){
+        say('chatStatus','A file changed after its proposal was generated. Stale proposal blocked; generate a fresh proposal before applying.',true);
+        return;
+      }
+    }
+    var changes=edits.map(function(e){return {fileId:e.fileId,before:e.before,after:e.after};});
+    edits.forEach(function(e){var f=files.filter(function(x){return x.id===e.fileId;})[0];f.content=e.after;if(activeFile&&activeFile.id===f.id)$('editor').value=e.after;});
+    persistFiles(function(ok){
+      if(!ok){
+        changes.forEach(function(c){var f=files.filter(function(x){return x.id===c.fileId;})[0];if(f&&f.content===c.after)f.content=c.before;if(activeFile&&activeFile.id===c.fileId)$('editor').value=c.before;});
+        renderFiles();
+        say('chatStatus','Saving accepted edits failed. Changes were rolled back in memory; proposals remain available for retry.',true);
+        renderFileEditReview();
+        return;
+      }
+      pendingFileEdits=pendingFileEdits.filter(function(_,i){return selected.indexOf(i)<0;});
+      lastCodeApply={changes:changes,appliedAt:Date.now()};
+      $('undoCodeApply').disabled=false;$('undoCodeApply').title='Undo the last accepted file changes';
+      renderFiles();
+      if(!pendingFileEdits.length){
+        $('insertCode').disabled=true;$('insertCode').textContent='Review code';
+        $('dlgFileEdits').close();
+        pushMessage('assistant','Accepted and saved '+changes.length+' file edit'+(changes.length===1?'':'s')+' locally. Review the files and run your own tests before publishing.');
+      }else{
+        renderFileEditReview();
+        say('chatStatus','Applied '+changes.length+' file edit'+(changes.length===1?'':'s')+'. Remaining proposals are still awaiting review.');
+      }
+    });
+  }
+  function rejectFileEdit(index){
+    if(!Number.isInteger(index)||index<0||index>=pendingFileEdits.length)return;
+    var name=pendingFileEdits[index].file;
+    pendingFileEdits.splice(index,1);
+    if(!pendingFileEdits.length){
+      $('insertCode').disabled=true;$('insertCode').textContent='Review code';
+      $('dlgFileEdits').close();
+      say('chatStatus','Rejected proposal for '+name+'. No files were changed.');
+    }else{
+      renderFileEditReview();
+      say('chatStatus','Rejected proposal for '+name+'. Other proposals remain pending.');
+    }
+  }
+  function rejectAllFileEdits(){
+    pendingFileEdits=[];$('dlgFileEdits').close();$('insertCode').disabled=true;$('insertCode').textContent='Review code';say('chatStatus','All proposed file edits rejected. No files were changed.');
   }
   function pushMessage(role, content) {
     if (!activeLog) newLog();
