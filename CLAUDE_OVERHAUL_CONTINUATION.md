@@ -3,7 +3,7 @@
 **Purpose:** This document is the persistent handoff/checkpoint for the overhaul. Read it before continuing after context loss. Update it after each batch and commit. Do not rely on chat history alone.
 
 ## Batch sequence
-- **Batch 1 — Recovery & checkpoint foundation (CURRENT):** recover the interrupted recovery branch, add this tracker, ensure the missing project-tool runtime test is present, repair CI wiring, and run what can be verified. No merge until validation is trustworthy.
+- **Batch 1 — Recovery & checkpoint foundation (COMPLETED):** tracker, runtime adapter test restored, corrected and verified by CI run 338. **Batch 2 — Main-chat project-folder tool loop (CURRENT):** behavioral test harness and edge-case coverage, validate through CI, then repair any loop defects.
 - **Batch 2 — Main-chat project-folder tool loop:** validate proposal flow end-to-end with mocked provider and project-tool adapter; cover approval-only writes, rejection, unknown tools, loop cap, unavailable adapter, and safe handling of tool output.
 - **Batch 3 — AI Teams reliability:** per-agent status lifecycle, partial-failure preservation, retry/continue, cancellation checkpoints, duplicate-run prevention, cleanup and tests.
 - **Batch 4 — Video Studio capability/UX:** audit current implementation first; implement only controls that actually work (scene duration/timing, functional transitions, motion/camera options where feasible); make limitations explicit; strengthen project persistence/import/export and tests.
