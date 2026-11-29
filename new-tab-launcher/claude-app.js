@@ -1154,9 +1154,9 @@
         if (files.length >= MAX_FILES) return false;
         var safeName=safeWorkspacePath(name||'remote-file');
         if(!safeName||typeof content!=='string'||content.length>1048576)return false;
-        var previousFiles=files.slice(),previousActive=activeFile,f={id:uid(),name:uniqueWorkspaceName(safeName),content:content,attached:true};
+        var targetProjectId=activeProjectId,previousFiles=files.slice(),previousActive=activeFile,f={id:uid(),name:uniqueWorkspaceName(safeName),content:content,attached:true};
         files.unshift(f);activeFile=f;
-        persistFiles(function(ok){if(ok){renderFiles();loadEditor();$('contextStatus').textContent=files.filter(function(x){return x.attached!==false;}).length+' files in context';}else{files=previousFiles;activeFile=previousActive;renderFiles();loadEditor();say('chatStatus','Import failed to persist; the project was restored.',true);}});
+        persistFiles(function(ok){if(activeProjectId!==targetProjectId)return;if(ok){renderFiles();loadEditor();$('contextStatus').textContent=files.filter(function(x){return x.attached!==false;}).length+' files in context';}else{files=previousFiles;activeFile=previousActive;renderFiles();loadEditor();say('chatStatus','Import failed to persist; the project was restored.',true);}});
         return true;
       },
       getCreativeAnalysisTarget: function () {
