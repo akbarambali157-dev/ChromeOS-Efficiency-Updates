@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import vm from 'node:vm';
 
 const main=fs.readFileSync('new-tab-launcher/claude-app.js','utf8');
 const html=fs.readFileSync('new-tab-launcher/claude-app.html','utf8');
@@ -40,4 +41,24 @@ assert.match(html,/Reject remaining/,'dialog must label bulk rejection as remain
 assert.match(html,/Apply remaining/,'dialog must label bulk application as remaining proposals');
 assert.match(css,/\.file-edit-action/,'review actions must have compact touch styles');
 assert.match(css,/\.file-state\.stale/,'stale state must be visibly distinguished');
+function extractFunction(name){
+  const start=main.indexOf('function '+name+'(');assert.ok(start>=0,'missing function '+name);
+  const brace=main.indexOf('{',start);let depth=0;
+  for(let i=brace;i<main.length;i++){if(main[i]==='{')depth++;else if(main[i]==='}'&&--depth===0)return main.slice(start,i+1);}
+  throw new Error('unclosed function '+name);
+}
+const helperContext={files:[{name:'src/main.js'},{name:'src/main (2).js'}]};
+const helpers=vm.runInNewContext('var files=arguments[0];'+extractFunction('invalidPathSegment')+extractFunction('safeWorkspacePath')+extractFunction('uniqueWorkspaceName')+';({safeWorkspacePath,uniqueWorkspaceName})',helperContext);
+assert.equal(helpers.safeWorkspacePath('src/main.js'),'src/main.js');
+assert.equal(helpers.safeWorkspacePath('folder/nested/file.txt'),'folder/nested/file.txt');
+assert.equal(helpers.safeWorkspacePath('/root/file.js'),null);
+assert.equal(helpers.safeWorkspacePath('C:/root/file.js'),null);
+assert.equal(helpers.safeWorkspacePath('src/../escape.js'),null);
+assert.equal(helpers.safeWorkspacePath('src//empty.js'),null);
+assert.equal(helpers.safeWorkspacePath(Array(7).fill('d').join('/')+'/x.js'),null);
+assert.equal(helpers.safeWorkspacePath('x'.repeat(61)+'.js'),null);
+assert.equal(helpers.uniqueWorkspaceName('src/main.js'),'src/main (3).js');
+helperContext.files.push({name:'src/main (3).js'});
+assert.equal(helpers.uniqueWorkspaceName('src/main.js'),'src/main (4).js');
+
 console.log('Batch 4 file-change review/import safety contracts passed.');
