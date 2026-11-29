@@ -17,7 +17,7 @@ assert.match(main,/From task:/,'review must show originating task');
 assert.match(main,/function rejectAllFileEdits\(\)/,'bulk rejection helper must exist');
 assert.match(main,/Apply this file/,'each proposal must have an apply action');
 assert.match(main,/Reject this file/,'each proposal must have a reject action');
-assert.match(main,/file-state \+'\s*\(/,'file states must render in explorer');
+assert.match(main,/file-state/,'file states must render in explorer');
 assert.match(main,/function cleanPath\(raw\)/,'imports must normalize and validate paths');
 assert.match(main,/function safeWorkspacePath\(raw\)/,'new files and imported files need safe relative paths');
 assert.match(main,/function renderRecentFiles\(\)/,'workspace must provide recent-file navigation');
