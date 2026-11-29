@@ -8,7 +8,7 @@ const appDeclaration = main.indexOf('window.CCApp = {');
 assert.ok(appDeclaration >= 0, 'CCApp controller must be defined');
 assert.ok(initCall > appDeclaration, 'workspace init must happen after CCApp controller is constructed');
 assert.match(workspaces, /\['paneTeam','paneResearch','paneReference','paneGitHub','paneSupabase','paneVideo','paneCreative','paneRecreation'\]/, 'workspace navigation list must include AI Team and Video Studio');
-assert.match(workspaces, /\$\('runTeam'\)\.addEventListener\('click',runTeam'/, 'AI Team run button must be wired');
+assert.ok(workspaces.includes("$('runTeam').addEventListener('click',runTeam);"), 'AI Team run button must be wired');
 assert.match(workspaces, /CCVideoStudio&&g\.CCVideoStudio\.init/, 'Video Studio initialization must be included in workspace init');
 assert.match(main, /CCWorkspaces\.init\(\)/, 'workspace initialization must be called');
 console.log('AI workspace initialization order and navigation wiring contracts passed.');
