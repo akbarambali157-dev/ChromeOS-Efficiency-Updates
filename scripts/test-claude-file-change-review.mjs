@@ -48,7 +48,7 @@ function extractFunction(name){
   throw new Error('unclosed function '+name);
 }
 const helperContext={files:[{name:'src/main.js'},{name:'src/main (2).js'}]};
-const helpers=vm.runInNewContext('var files='+JSON.stringify(helperContext.files)+';'+extractFunction('invalidPathSegment')+extractFunction('safeWorkspacePath')+extractFunction('uniqueWorkspaceName')+';({safeWorkspacePath,uniqueWorkspaceName})');
+const helpers=vm.runInNewContext('var files='+JSON.stringify(helperContext.files)+';'+extractFunction('invalidPathSegment')+extractFunction('safeWorkspacePath')+extractFunction('uniqueWorkspaceName')+';({safeWorkspacePath,uniqueWorkspaceName,files})');
 assert.equal(helpers.safeWorkspacePath('src/main.js'),'src/main.js');
 assert.equal(helpers.safeWorkspacePath('folder/nested/file.txt'),'folder/nested/file.txt');
 assert.equal(helpers.safeWorkspacePath('/root/file.js'),null);
@@ -58,7 +58,7 @@ assert.equal(helpers.safeWorkspacePath('src//empty.js'),null);
 assert.equal(helpers.safeWorkspacePath(Array(7).fill('d').join('/')+'/x.js'),null);
 assert.equal(helpers.safeWorkspacePath('x'.repeat(61)+'.js'),null);
 assert.equal(helpers.uniqueWorkspaceName('src/main.js'),'src/main (3).js');
-helperContext.files.push({name:'src/main (3).js'});
+helpers.files.push({name:'src/main (3).js'});
 assert.equal(helpers.uniqueWorkspaceName('src/main.js'),'src/main (4).js');
 
 console.log('Batch 4 file-change review/import safety contracts passed.');
