@@ -75,4 +75,5 @@ assert.ok(budgeted.some(m=>m.role==='user'&&m.content==='Newest user request mus
 const restart=api.compactMessages([{role:'system',content:'Rules'},{role:'user',content:'Long task context'}],'',true);
 assert.ok(restart.at(-1).content.includes('restart'),'Empty-cut recovery should use a restart prompt without fabricating partial content');
 
+const diagBox={window:{CCProviders:{request:()=>Promise.reject(Object.assign(new Error('relay timeout'),{status:0,code:'TIMEOUT'}))}}};vm.runInNewContext(source,diagBox);await assert.rejects(diagBox.window.CCResponse.request('brewkeg','test-model',[{role:'user',content:'task'}],512,{},'test'),e=>{assert.equal(e.requestStage,'relay/network');assert.ok(typeof e.elapsedMs==='number'&&e.elapsedMs>=0);assert.match(e.diagnostic,/Request stage:/);return true;},'failed provider requests must include elapsed-stage diagnostics');
 console.log('AI response normalization and continuation tests passed.');
