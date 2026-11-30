@@ -69,6 +69,10 @@ jobs:
         run: node scripts/test-claude-workspace-presets.mjs
       - name: Validate Claude file preview
         run: node scripts/test-claude-file-preview.mjs
+      - name: Validate Claude file change review and import safety
+        run: node scripts/test-claude-file-change-review.mjs
+      - name: Test Claude activity timeline
+        run: node scripts/test-claude-activity-stream.mjs
       - name: Validate Claude research workspace
         run: node scripts/test-claude-research-workspace.mjs
       - name: Validate Claude Reference Lab
@@ -77,6 +81,14 @@ jobs:
         run: node scripts/test-claude-project-task-priority.mjs
       - name: Validate AI workspace initialization order
         run: node scripts/test-claude-workspace-init-order.mjs
+      - name: Validate main chat project-tool integration
+        run: node scripts/test-claude-main-chat-tools.mjs
+      - name: Test main-chat project-tool loop behavior
+        run: node scripts/test-claude-main-chat-tool-loop.mjs
+      - name: Validate AI Team run guard and design
+        run: node scripts/test-claude-ai-team-guard-and-design.mjs
+      - name: Test project-folder tool adapter runtime
+        run: node scripts/test-claude-project-tool-runtime.mjs
       - name: Validate Claude settings null guard
         run: node scripts/test-claude-settings-null-guard.mjs
       - name: Test in-tab mini-app shell

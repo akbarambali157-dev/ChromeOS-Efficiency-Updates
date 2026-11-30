@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const app=fs.readFileSync('new-tab-launcher/claude-app.js','utf8');
+const adapter=fs.readFileSync('new-tab-launcher/claude-app-project-tools.js','utf8');
+assert.match(app,/function requestAssistantWithTools\(messages,toolCount\)/,'Main chat must implement bounded project-tool loop');
+assert.match(app,/requestAssistantWithTools\(msgs,0\)/,'Main chat must route requests through tool loop');
+assert.match(app,/PROJECT FOLDER TOOLS:/,'Main chat system prompt must describe available tools');
+assert.match(app,/renderChatFolderProposal/,'Main chat must surface project-file proposal review');
+assert.match(app,/toolCount>=4/,'Tool calls must have a bounded limit');
+assert.match(app,/applyProposal\(proposalId\)/,'File proposals must require explicit user approval');
+assert.match(adapter,/approvalRequired:true/,'Project tool write proposals must be approval-gated');
+assert.match(adapter,/project_propose_file/,'Adapter must include a write-proposal tool');
+console.log('Main chat project-tool integration contracts passed.');

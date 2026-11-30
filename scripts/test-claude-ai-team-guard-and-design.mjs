@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const workspace=fs.readFileSync('new-tab-launcher/claude-app-workspaces.js','utf8');
+const css=fs.readFileSync('new-tab-launcher/claude-app.css','utf8');
+assert.match(workspace,/teamBusy\s*=\s*false/, 'AI Team should have an explicit in-flight state');
+assert.match(workspace,/function runTeam\(\)\s*\{\s*if\(teamBusy\)return;/,'AI Team duplicate run must be guarded before processing');
+assert.match(workspace,/teamBusy=true;cancelRun=false;/,'AI Team busy state must be set before starting');
+assert.match(workspace,/teamBusy=false;\$\('runTeam'\)\.disabled=false;/,'AI Team busy state must reset in the finalizer');
+assert.match(css,/\.workspace-card\{padding:13px 15px\}/,'workspace cards should have refreshed spacing');
+assert.match(css,/\.actbtn\.on\{background:linear-gradient/,'workspace navigation should have refreshed active states');
+assert.match(css,/\.chatrow textarea:focus/,'chat composer focus feedback should be visible');
+assert.match(workspace,/attemptAgent\(attempt\)/,'AI Team should have a bounded agent retry wrapper');
+assert.match(workspace,/e\.retryable/,'Retries must only be for explicitly transient failures');
+assert.match(workspace,/Retry is bounded to one additional attempt/,'Retries must have a strict attempt cap');
+assert.match(workspace,/e\.partialText\?\'Failed · incomplete output retained in recovery card/,'Partial failed outputs must be surfaced without pretending success');
+assert.match(workspace,/try\{if\(window\.CCActivity\)CCActivity\.end\(\);\}finally\{teamBusy=false/,'AI Team cleanup must reset busy state even if activity cleanup throws');
+assert.match(workspace,/cancellation requested after completion/,'A completed stage should be retained if cancellation arrives while it was running');
+console.log('AI Team duplicate-run guard, recovery, and visual refresh contracts passed.');

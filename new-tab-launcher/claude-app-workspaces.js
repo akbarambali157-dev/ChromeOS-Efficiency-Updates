@@ -2,7 +2,7 @@
    read-only Supabase REST browsing and lightweight storyboard rendering. */
 (function (g) {
   'use strict';
-  var $ = function (id) { return document.getElementById(id); }, app = null, current = 'project', cancelRun = false, creativeLoadPromise = null, recreationLoadPromise = null, initialized = false;
+  var $ = function (id) { return document.getElementById(id); }, app = null, current = 'project', cancelRun = false, teamBusy = false, creativeLoadPromise = null, recreationLoadPromise = null, initialized = false;
   var scenes = [], anim = 0, recorder = null, chunks = [], videoNotes = '', videoProductionNotes = '', videoProjectId = '', videoStream = null, videoTimer = null, videoCancelled = false, researchContext = '', supabaseRowsContext = '', supabaseQueryContext = '', projectNotesTimer = null;
   var referenceAssets=[], referenceSelected=[], referenceContext='', referenceLoaded=false, referenceLoading=false;
   function node(tag, text, cls) { var e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; }
@@ -153,8 +153,9 @@
     stages.forEach(function(s){var li=node('li',undefined,'team-progress-item '+s.state);li.setAttribute('aria-current',s.state==='active'?'step':'false');li.appendChild(node('span',s.state==='done'?'✓':s.state==='active'?'●':s.state==='failed'?'!':'○','team-progress-mark'));var body=node('div',undefined,'team-progress-body');body.appendChild(node('strong',s.title));if(s.detail)body.appendChild(node('small',s.detail));li.appendChild(body);list.appendChild(li);});
   }
   function runTeam() {
+    if(teamBusy)return;
     var task=$('teamTask').value.trim();if(!task)return status('teamStatus','Enter a task first.',true);
-    cancelRun=false; $('runTeam').disabled=true; $('cancelTeam').disabled=false; $('teamOutput').textContent='';
+    teamBusy=true;cancelRun=false; $('runTeam').disabled=true; $('cancelTeam').disabled=false; $('teamOutput').textContent='';
     var progress=[{title:'Lead analysis',detail:'Prepare the first response',state:'pending'},{title:'Independent review',detail:'Check the proposal or audit independently',state:'pending'},{title:'Final synthesis / worker',detail:'Finish the workflow',state:'pending'}];renderTeamProgress(progress);status('teamStatus','Starting the AI Team workflow…');
     if(window.CCActivity)CCActivity.begin('AI Team',task.slice(0,90));
     settings().then(function(s){
@@ -167,7 +168,9 @@
         if(cancelRun)return Promise.reject(new Error('Cancellation requested.'));
         progress.forEach(function(s){if(s.state==='active')s.state='pending';});if(progress[stageIndex]){progress[stageIndex].state='active';progress[stageIndex].detail=title+' is running';}renderTeamProgress(progress);
         status('teamStatus',title+' is working.');if(window.CCActivity)CCActivity.agent(title,task.slice(0,90));
-        return reqText(providerName,modelName,buildMessages(role,task,ctx,extra),tokens,keys).then(function(answer){if(cancelRun)throw new Error('Cancellation requested.');if(progress[stageIndex]){progress[stageIndex].state='done';progress[stageIndex].detail='Completed · '+answer.length.toLocaleString()+' characters';}renderTeamProgress(progress);out.appendChild(card(title,answer));return answer;}).catch(function(e){if(progress[stageIndex]){progress[stageIndex].state=cancelRun?'cancelled':'failed';progress[stageIndex].detail=cancelRun?'Cancelled':e.message||'Failed';}renderTeamProgress(progress);throw e;});
+        var agentMessages=buildMessages(role,task,ctx,extra);
+        function attemptAgent(attempt){return reqText(providerName,modelName,agentMessages,tokens,keys).catch(function(e){if(!cancelRun&&attempt===0&&e&&e.retryable){status('teamStatus',title+' failed temporarily; retrying once…');if(window.CCActivity)CCActivity.phase('Retrying '+title,'A transient provider error occurred. Retry is bounded to one additional attempt.');return attemptAgent(1);}throw e;});}
+        return attemptAgent(0).then(function(answer){if(progress[stageIndex]){progress[stageIndex].state='done';progress[stageIndex].detail='Completed · '+answer.length.toLocaleString()+' characters'+(cancelRun?' · cancellation requested after completion':'');}renderTeamProgress(progress);out.appendChild(card(title,answer));return answer;}).catch(function(e){if(progress[stageIndex]){progress[stageIndex].state=cancelRun?'cancelled':'failed';progress[stageIndex].detail=cancelRun?'Cancelled':(e.partialText?'Failed · incomplete output retained in recovery card. ':'Failed · ')+(e.message||'Unknown error');}renderTeamProgress(progress);throw e;});
       }
       if(mode==='parallel'||mode==='audit'){
         /* Single-agent concurrency limit: independent roles run sequentially. */
@@ -184,7 +187,7 @@
         if(cancelRun)throw new Error('Cancellation requested.');
         return runAgent('Agent 1 · Final synthesis','Lead developer. Reconcile the review with your original proposal. Address valid concerns, reject unsupported objections with reasons, and give a final actionable recommendation.',leadProvider,lead,4096,'Proposal:\n'+first+'\n\nReview:\n'+review,2);
       }).then(function(){status('teamStatus','Sequential AI Team review completed. No files were changed.');});
-    }).catch(function(e){if(e&&e.partialText)$('teamOutput').appendChild(card('Incomplete output · not accepted',e.partialText));if(e&&e.diagnostic)$('teamOutput').appendChild(card('Model response diagnostics',e.diagnostic));progress.forEach(function(stage){if(stage.state==='active'){stage.state=cancelRun?'cancelled':'failed';stage.detail=cancelRun?'Cancelled':e.message||'Failed';}else if(cancelRun&&stage.state==='pending'){stage.state='cancelled';}});renderTeamProgress(progress);if(cancelRun){status('teamStatus','Workflow cancelled. Completed outputs are retained.',true);}else{status('teamStatus',e.message||'Agent task failed.',true);}}).then(function(){if(window.CCActivity)CCActivity.end();$('runTeam').disabled=false;$('cancelTeam').disabled=true;});
+    }).catch(function(e){if(e&&e.partialText)$('teamOutput').appendChild(card('Incomplete output · not accepted',e.partialText));if(e&&e.diagnostic)$('teamOutput').appendChild(card('Model response diagnostics',e.diagnostic));progress.forEach(function(stage){if(stage.state==='active'){stage.state=cancelRun?'cancelled':'failed';stage.detail=cancelRun?'Cancelled':e.message||'Failed';}else if(cancelRun&&stage.state==='pending'){stage.state='cancelled';}});renderTeamProgress(progress);if(cancelRun){status('teamStatus','Workflow cancelled. Completed outputs are retained.',true);}else{status('teamStatus',e.message||'Agent task failed.',true);}}).then(function(){try{if(window.CCActivity)CCActivity.end();}finally{teamBusy=false;$('runTeam').disabled=false;$('cancelTeam').disabled=true;}});
   }
   function search(q) {
     var raw=String(q||'').trim().slice(0,900),words=raw.toLowerCase().replace(/[^a-z0-9\s.+#/_-]/g,' ').split(/\s+/).filter(function(x){return x.length>1;});
@@ -374,7 +377,7 @@
     $('reviewProvider').addEventListener('change',function(){settings().then(function(s){modelOpts($('reviewModel'),$('reviewProvider').value,s.model);});});
     $('workerProvider').addEventListener('change',function(){settings().then(function(s){modelOpts($('workerModel'),$('workerProvider').value,$('workerProvider').value==='brewkeg'?'claude-haiku-5-5':s.model);});});
     $('paneFiles').addEventListener('click',editorWorkspace);$('workspaceBack').addEventListener('click',function(){setWorkspace('project');refreshProject();});
-    $('runTeam').addEventListener('click',runTeam);$('cancelTeam').addEventListener('click',function(){cancelRun=true;status('teamStatus','Cancellation requested.');});
+    $('runTeam').addEventListener('click',runTeam);$('cancelTeam').addEventListener('click',function(){cancelRun=true;status('teamStatus','Cancellation requested; the current provider call will finish, then the workflow will stop at its next checkpoint.');});
     $('teamTestLead').addEventListener('click',function(){testTeamRole('lead');});$('teamTestReviewer').addEventListener('click',function(){testTeamRole('reviewer');});$('teamTestWorker').addEventListener('click',function(){testTeamRole('worker');});
     $('runResearch').addEventListener('click',runResearch);$('paneReference').addEventListener('click',function(){loadReferenceLibrary(false);});$('referenceSearch').addEventListener('input',renderReferenceLab);$('referenceRefresh').addEventListener('click',function(){loadReferenceLibrary(true);});$('referenceClear').addEventListener('click',clearReferences);$('referenceAttach').addEventListener('click',attachReferences);$('researchClear').addEventListener('click',clearResearch);$('ghLoad').addEventListener('click',loadGithub);$('ghSearch').addEventListener('click',searchGithub);$('ghCreateBranch').addEventListener('click',createGithubBranch);$('ghCreatePR').addEventListener('click',createGithubPR);
     $('sbBrowse').addEventListener('click',browseSupabase);$('sbSave').addEventListener('click',saveSupabase);$('sbPAT').addEventListener('change',saveSupabaseManagementToken);$('sbListProjects').addEventListener('click',listSupabaseProjects);$('sbProjectDetails').addEventListener('click',getSupabaseProjectDetails);$('sbRunQuery').addEventListener('click',runSupabaseReadOnlyQuery);$('sbFunctions').addEventListener('click',listSupabaseFunctions);$('sbBuckets').addEventListener('click',listSupabaseBuckets);$('sbLogs').addEventListener('click',querySupabaseLogs);

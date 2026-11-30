@@ -27,10 +27,10 @@ let continuationCalls=0,continuationMessages=[],progressEvents=[];
 const continuationBox={window:{CCProviders:{request:(provider,model,messages,tokens)=>{continuationCalls++;continuationMessages.push(messages);return Promise.resolve({status:200,text:JSON.stringify(continuationCalls===1?{choices:[{finish_reason:'length',message:{content:'First part of the answer.'}}]}:{choices:[{finish_reason:'stop',message:{content:' Second part completes it.'}}]})});}}}};
 vm.runInNewContext(source,continuationBox);
 const continuation=await continuationBox.window.CCResponse.request('brewkeg','test-model',[{role:'system',content:'Be precise.'},{role:'user',content:'Explain the task.'}],2048,{},'test',e=>progressEvents.push(e));
-assert.equal(continuation,'First part of the answer.\nSecond part completes it.');
+assert.equal(continuation,'First part of the answer. Second part completes it.');
 assert.equal(continuationCalls,2);
 assert.equal(continuationMessages[1].some(m=>m.role==='assistant'&&m.content==='First part of the answer.'),true);
-assert.equal(continuationMessages[1].some(m=>m.role==='user'&&/Continue directly from its exact final character/.test(m.content)),true);
+assert.equal(continuationMessages[1].some(m=>m.role==='user'&&/previous response was cut off by the output limit/.test(m.content)),true);
 assert.equal(progressEvents.length,1);
 assert.equal(progressEvents[0].stage,'continuing');
 // Repeated truncation is bounded and returns the accumulated partial response.
@@ -50,5 +50,29 @@ assert.equal(emptyRecovered,'Recovered after empty cutoff');
 assert.equal(emptyRetry,3);
 assert.ok(emptyBudgets[1]>emptyBudgets[0]&&emptyBudgets[2]>emptyBudgets[1]);
 assert.ok(emptyProgress.every(e=>e.retryingEmpty));
+
+
+assert.equal(api.appendText('Hello **world','** world again'),'Hello **world** world again');
+assert.equal(api.appendText('A sentence ends.','Next sentence begins.'),'A sentence ends. Next sentence begins.');
+assert.equal(api.appendText('```js\\nx=1;','y=2;'),'```js\\nx=1;y=2;');
+assert.equal(api.appendText('A complete phrase repeated here.','A complete phrase repeated here. And more.'),'A complete phrase repeated here. And more.');
+assert.equal(api.appendText('const x = {\n  a: 1,','\n  b: 2\n};'),'const x = {\n  a: 1,\n  b: 2\n};');
+const preserved=api.compactMessages([{role:'system',content:'System rules'},{role:'user',content:'Earlier user task'},{role:'assistant',content:'Earlier assistant answer'},{role:'user',content:'Latest question'}],'partial tail',false);
+assert.equal(preserved[0].role,'system');
+assert.ok(preserved.some(m=>m.role==='user'&&m.content==='Earlier user task'),'Compaction must preserve earlier user context');
+assert.ok(preserved.some(m=>m.role==='assistant'&&m.content==='Earlier assistant answer'),'Compaction must preserve assistant history');
+assert.ok(preserved.some(m=>m.role==='assistant'&&m.content==='partial tail'),'Compaction must preserve captured partial response as assistant text');
+assert.ok(preserved.at(-1).content.includes('exact final character'),'Continuation prompt should explicitly preserve the cut point');
+assert.equal(api.appendText('{\"title\":\"demo\",','\"scenes\":[]}'),'{\"title\":\"demo\",\"scenes\":[]}','JSON chunk seams must reconstruct without injected formatting');
+let restartSequence=0;
+const restartSequenceBox={window:{CCProviders:{request:()=>{restartSequence++;return Promise.resolve({status:200,text:JSON.stringify(restartSequence===1?{choices:[{finish_reason:'length',message:{content:'Initial partial segment.'}}]}:restartSequence===2?{choices:[{finish_reason:'length',message:{content:''}}]}:{choices:[{finish_reason:'stop',message:{content:'Complete restart response.'}}]})});}}}};
+vm.runInNewContext(source,restartSequenceBox);
+const restarted=await restartSequenceBox.window.CCResponse.request('brewkeg','test-model',[{role:'user',content:'Long task'}],1024,{},'test');
+assert.equal(restarted,'Complete restart response.','A fresh restart must replace old partial output instead of duplicating it');
+assert.equal(restartSequence,3);
+const budgeted=api.compactMessages([{role:'user',content:'Older task context'},{role:'assistant',content:'x'.repeat(24000)},{role:'user',content:'Newest user request must survive'}],'partial output',false);
+assert.ok(budgeted.some(m=>m.role==='user'&&m.content==='Newest user request must survive'),'Compaction must reserve budget for the newest user request even after large earlier messages');
+const restart=api.compactMessages([{role:'system',content:'Rules'},{role:'user',content:'Long task context'}],'',true);
+assert.ok(restart.at(-1).content.includes('restart'),'Empty-cut recovery should use a restart prompt without fabricating partial content');
 
 console.log('AI response normalization and continuation tests passed.');
