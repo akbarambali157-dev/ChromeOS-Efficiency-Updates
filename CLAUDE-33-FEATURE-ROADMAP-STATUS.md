@@ -39,7 +39,7 @@
 | 25 | Observable work timeline | Merged evidence | PR #46 bounded activity timeline; verify runtime display. |
 | 26 | Smart workspace suggestions | Implemented and merged PR #60 | Source audit confirmed project dashboard had stats/tasks/notes but no contextual next-step suggestions. New deterministic suggestions use file count, conversation count, and task completion/priority; buttons route to existing controls. Runtime contract test is in CI. |
 | 27 | Interactive task plans | Partial / re-audit | Plan mode and task-priority features exist; verify approval/step execution semantics and UX. |
-| 28 | Intelligent output layouts | Audit required | No clear feature-specific evidence in retrieved checkpoint; inspect current code before design/implementation. |
+| 28 | Intelligent output layouts | Partial / re-audit | PR #61 adds safe structured Markdown rendering for assistant chat (headings, paragraphs, lists, blockquotes, fenced code, inline emphasis/links) with a 24k display cap. Broader adaptive layouts (tables, task/artifact cards, structured data) remain to audit/implement. |
 | 29 | Quality/review panel | Partial / re-audit | PR #46 file-change review, P2 quality contract and P7 preflight; assess remaining quality panel scope. |
 | 30 | Focus mode | Merged evidence | PR #32; confirm responsive and state restore. |
 | 31 | Workspace presets | Merged evidence | PR #33; confirm presets and persistence. |
@@ -76,4 +76,12 @@
 - CI run `46508616820` succeeded on head `020aff6d32723e65541d8930fc167490dff70b6e` (full workflow).
 - Assistant messages now reuse the safe DOM-based Markdown parser from File Preview; rendering is bounded to 24,000 characters. User messages and fallback remain text-only. Links are limited by the existing parser to HTTP(S), created as DOM anchors, and no `innerHTML` is used for this path.
 - This is a partial feature 28 implementation, not the full intelligent output-layout scope. Tables, data cards, artifacts and adaptive response layouts remain open.
+- Manual Chromebook/mobile QA remains pending.
+
+
+## Feature 28 — structured chat rendering checkpoint
+- PR #61 merged at `b491496824d9181939a81cf27d32619d1f0d5016`.
+- CI run `46508616820` succeeded on head `020aff6d32723e65541d8930fc167490dff70b6e` (full workflow).
+- Assistant messages now reuse the safe DOM-based Markdown parser from File Preview; rendering is bounded to 24,000 characters. User messages and fallback remain text-only. The existing parser permits HTTP(S) links and creates DOM anchors; no `innerHTML` is used for this rendering path.
+- This is a partial feature 28 implementation, not the full intelligent output-layout scope. Tables, data cards, artifacts and adaptive response layouts remain to audit/implement.
 - Manual Chromebook/mobile QA remains pending.
