@@ -240,3 +240,8 @@ The older checkpoint above stating that Batch 5 is not authorized is superseded 
 - **Priority 4 — response/context reliability slice:** attached-file context packing now reports coverage, names partially included files, names omitted files when the 48,000-character shared budget is exhausted, and explicitly tells the model not to claim inspection of omitted files. The coding assistant system instruction adds a final completeness/format check.
 - Added regression contract test `scripts/test-claude-priority3-4-quality.mjs` and wired it into `.github/workflows/mini-app-validation.yml`.
 - **Still pending verification:** CI and PR diff review; no provider/live-response or Chromebook/browser visual QA performed. Branch commits so far: `f141c85286cc0d14858c9e5a7b8323c7e4d6e58a` (context packing/prompt), `9704f7aa7b8864bfe7f17a343b9b0c991c7f3cd9` (UI polish), `b9457d6d41c0476b141266a60a1e4fccc3352d91` (CSS syntax fix), `8cb75e6925344ddce9777f4279d12bfb7f51ed65` (test), `27d7e4d3325606d0cae4cd3af95cd463881df327` (CI wiring).
+
+### Priority 3/4 completion confirmation
+- PR #50 merged after CI run **46495696280 (run #503) succeeded**. The initial CI run #502 failed only because the new test's declaration-string assertion did not match the actual combined variable declaration; corrected and rerun successfully.
+- Squash merge SHA: `c24e9ce5016f2a66230ab1067257fffd31da10c4`.
+- Priority 3/4 implementation and regression checks are merged to main. Provider/live answer tests and Chromebook/browser visual QA remain manual and unverified.
