@@ -8,7 +8,7 @@ assert.match(preview,/max=24000/);
 assert.match(preview,/markdown\(root,text\)/);
 assert.match(preview,/markdownTo:markdownTo/);
 assert.match(preview,/node=document\.createElement\('a'\)/);
-assert.match(preview,/https?:/);
+assert.ok(preview.includes('https?:')); 
 assert.doesNotMatch(preview,/\.innerHTML\s*=/);
 assert.match(chat,/m\.role==='assistant'&&window\.CCFilePreview&&window\.CCFilePreview\.markdownTo/);
 assert.match(chat,/window\.CCFilePreview\.markdownTo\(message,m\.content\)/);
