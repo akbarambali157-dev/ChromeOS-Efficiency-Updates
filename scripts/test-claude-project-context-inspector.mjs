@@ -11,6 +11,6 @@ assert.ok(app.includes('estimatedTokens') && app.includes('Attached files:') && 
 assert.ok(app.includes('Project metadata:') && app.includes('Current conversation:'), 'Inspector must separate metadata and history estimates');
 assert.ok(app.includes('d.files.filter(function(f){return f.attached;})'), 'File inclusion toggles and counts must remain');
 assert.ok(html.includes('id="dlgContext"') && html.includes('Project Context Inspector'), 'Context inspector dialog should be discoverable and labeled');
-assert.ok(html.includes('Project instructions, notes, and task list are always included'), 'Always-included context sources must be explained');
+assert.ok(html.includes('project instructions, notes and task list are always included'), 'Always-included context sources must be explained');
 assert.ok(css.includes('#dlgContext{width:min(760px') && css.includes('@media(max-width:500px){#dlgContext .context-summary'), 'Inspector should be responsive');
 console.log('Batch 5 context-inspector contract checks passed.');
