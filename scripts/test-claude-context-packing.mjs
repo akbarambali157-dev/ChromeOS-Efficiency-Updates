@@ -31,7 +31,7 @@ assert.equal(report.excludedCount,1);
 assert.equal(report.emptyCount,1);
 assert.ok(report.usedCharacters<=report.budget,'Packing including truncation markers must stay within budget');
 const toggled=analyze(input.map(x=>x.id==='open'?{...x,attached:false}:x),'other',80);
-assert.equal(toggled.items.find(x=>x.id==='other').status,'included','Active file priority should change with editor selection');
+assert.equal(toggled.items.find(x=>x.id==='other').status,'partial','Selected active file should consume the budget before other files');
 assert.ok(toggled.items.find(x=>x.id==='open').status==='excluded','Detached file should not be included');
 const zero=analyze([{id:'a',name:'a.txt',content:'abc',attached:true}],'a',0);
 assert.equal(zero.items[0].status,'omitted','Zero budget should safely omit content');
