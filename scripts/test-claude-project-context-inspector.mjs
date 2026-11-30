@@ -14,3 +14,9 @@ assert.ok(html.includes('id="dlgContext"') && html.includes('Project Context Ins
 assert.ok(html.includes('project instructions, notes, and task list are always included'), 'Always-included context sources must be explained');
 assert.ok(css.includes('#dlgContext{width:min(760px') && css.includes('@media(max-width:500px){#dlgContext .context-summary'), 'Inspector should be responsive');
 console.log('Batch 5 context-inspector contract checks passed.');
+
+assert.ok(app.includes('analyzeContextPacking(files,activeFile&&activeFile.id,FILE_BUDGET)'), 'Inspector should use the same file packing calculation as the prompt');
+assert.ok(app.includes('conversation:{id:activeLog&&activeLog.id||\'\',title:activeLog&&activeLog.title||\'No conversation selected\''), 'Inspector exposes conversation identity');
+assert.ok(app.includes('metadataIncluded:{instructionCharacters:instructions.length,notesCharacters:notes.length,taskCount:tasks.length,taskTitleCharacters:taskChars'), 'Metadata inclusion counts are reported accurately');
+assert.ok(app.includes('windowMessages:windowMessages.length,windowCharacters:windowChars'), 'Inspector exposes bounded history window details');
+assert.ok(app.includes('Fully included') && app.includes('Omitted — budget exhausted') && app.includes('Partially included'), 'File packing states are readable');
