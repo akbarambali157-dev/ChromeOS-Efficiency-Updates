@@ -109,6 +109,7 @@
     chrome.storage.local.set({ccProjectData:projectData,ccActiveProject:activeProjectId},function(){if(chrome.runtime.lastError)say('chatStatus','Could not save project data. Storage may be full.',true);});
   }
   function loadProject(id) {
+    if(typeof flushDraftForContext==='function')flushDraftForContext();
     if(window.CCWorkspaces&&window.CCWorkspaces.flushProjectNotes)window.CCWorkspaces.flushProjectNotes();
     activeProjectId=id;var data=projectData[id]||{};
     files=Array.isArray(data.files)?data.files.filter(function(f){return f&&typeof f.id==='string'&&typeof f.name==='string'&&typeof f.content==='string'&&safeWorkspacePath(f.name);}).slice(0,MAX_FILES):[];
@@ -285,6 +286,7 @@
   }
 
   function newLog() {
+    flushDraftForContext();
     var l = { id: uid(), title: 'New conversation', when: Date.now(), messages: [] };
     logs.unshift(l);
     if (logs.length > MAX_LOGS) logs = logs.slice(0, MAX_LOGS);
@@ -861,6 +863,7 @@
     renderChat();
   });
   $('logSel').addEventListener('change', function () {
+    flushDraftForContext();
     var id = $('logSel').value;
     activeLog = logs.filter(function (l) { return l.id === id; })[0] || null;
     restoreDraft();
@@ -889,7 +892,7 @@
   function renderContextManager() {
     if(!window.CCApp||!CCApp.getContextDetails)return;
     var d=CCApp.getContextDetails(),summary=$('contextSummary'),items=$('contextItems');summary.textContent='';items.textContent='';
-    [[d.name,'Project'],[d.files.filter(function(f){return f.attached;}).length+' / '+d.files.length,'Files included'],[d.files.filter(function(f){return f.attached;}).reduce(function(n,f){return n+f.characters;},0).toLocaleString()+' chars','Attached file size'],[(d.conversation&&d.conversation.messageCount||0)+' messages','Current conversation']].forEach(function(x){var box=el('div','project-stat');box.appendChild(el('strong','',x[0]));box.appendChild(el('small','',x[1]));summary.appendChild(box);});
+    [[d.name,'Active project'],[d.id||'—','Project ID'],[(d.projectCount||1)+' projects available','Workspace projects'],[d.files.filter(function(f){return f.attached;}).length+' / '+d.files.length,'Files included'],[d.files.filter(function(f){return f.attached;}).reduce(function(n,f){return n+f.characters;},0).toLocaleString()+' chars','Attached file size'],[(d.conversation&&d.conversation.messageCount||0)+' messages','Current conversation']].forEach(function(x){var box=el('div','project-stat');box.appendChild(el('strong','',x[0]));box.appendChild(el('small','',x[1]));summary.appendChild(box);});
     function item(title,meta,check,change){var row=el('div','context-item'),main=el('div','context-item-main'),t=el('div','context-item-title',title),m=el('div','context-item-meta',meta);main.appendChild(t);main.appendChild(m);if(check!==null){var input=document.createElement('input');input.type='checkbox';input.checked=check;input.addEventListener('change',change);row.appendChild(input);}row.appendChild(main);items.appendChild(row);}
     item('Project instructions',d.instructions?d.instructions:'No project instructions set.',true,function(){});
     if(d.instructions){items.lastChild.querySelector('input').disabled=true;items.lastChild.querySelector('input').title='Project instructions are always included';}
@@ -926,17 +929,25 @@
     $('chatIn').value=(draftStore[key]||'');updateChatInputCount();
     $('chatDraftStatus').textContent=draftStore[key]?'Draft restored':'Drafts save automatically';
   }
-  function saveDraftNow(){
-    var key=currentDraftKey(),value=$('chatIn').value;
+  function saveDraftNow(key,value){
+    key=typeof key==='string'?key:currentDraftKey();
+    value=typeof value==='string'?value:$('chatIn').value;
     draftStore[key]=value;
     chrome.storage.local.set({ccChatDrafts:draftStore},function(){
-      $('chatDraftStatus').textContent=chrome.runtime.lastError?'Draft save unavailable':'Draft saved';
+      // Do not let an older context's callback overwrite the current status.
+      if(draftKey===key)$('chatDraftStatus').textContent=chrome.runtime.lastError?'Draft save unavailable':'Draft saved';
     });
+  }
+  function flushDraftForContext(){
+    if(draftTimer){clearTimeout(draftTimer);draftTimer=null;}
+    saveDraftNow(draftKey||currentDraftKey(),$('chatIn').value);
   }
   function scheduleDraftSave(){
     if(draftTimer)clearTimeout(draftTimer);
+    var key=currentDraftKey(),value=$('chatIn').value;
+    draftKey=key;
     $('chatDraftStatus').textContent='Saving draft…';
-    draftTimer=setTimeout(function(){draftTimer=null;saveDraftNow();},400);
+    draftTimer=setTimeout(function(){draftTimer=null;saveDraftNow(key,value);},400);
   }
   chrome.storage.local.get('ccChatDrafts',function(d){draftStore=d.ccChatDrafts&&typeof d.ccChatDrafts==='object'?d.ccChatDrafts:{};restoreDraft();});
   $('chatIn').addEventListener('input',function(){scheduleDraftSave();});
@@ -1140,7 +1151,7 @@
       readWorkspaceFile: function (path) { var safe=safeWorkspacePath(path);if(!safe)return null;var f=files.filter(function(x){return x.name===safe;})[0];return f?{name:f.name,content:f.content,active:!!(activeFile&&activeFile.id===f.id),attached:f.attached!==false}:null; },
       getContextDetails: function () {
         var p=projects.filter(function(x){return x.id===activeProjectId;})[0]||{};
-        var messages=activeLog&&Array.isArray(activeLog.messages)?activeLog.messages:[],historyChars=messages.reduce(function(n,m){return n+String(m&&m.content||'').length;},0);return {name:p.name||'General',instructions:p.instructions||'',notes:p.notes||'',tasks:Array.isArray(p.tasks)?p.tasks.slice():[],files:files.map(function(f){return {id:f.id,name:f.name,attached:f.attached!==false,characters:(f.content||'').length,active:!!(activeFile&&activeFile.id===f.id)};}),conversation:{messageCount:messages.length,characters:historyChars,estimatedTokens:Math.ceil(historyChars/4),maxMessages:HISTORY,maxCharacters:HISTORY_CHARS}};
+        var messages=activeLog&&Array.isArray(activeLog.messages)?activeLog.messages:[],historyChars=messages.reduce(function(n,m){return n+String(m&&m.content||'').length;},0);return {id:p.id||activeProjectId,name:p.name||'General',projectCount:projects.length,instructions:p.instructions||'',notes:p.notes||'',tasks:Array.isArray(p.tasks)?p.tasks.slice():[],files:files.map(function(f){return {id:f.id,name:f.name,attached:f.attached!==false,characters:(f.content||'').length,active:!!(activeFile&&activeFile.id===f.id)};}),conversation:{messageCount:messages.length,characters:historyChars,estimatedTokens:Math.ceil(historyChars/4),maxMessages:HISTORY,maxCharacters:HISTORY_CHARS}};
       },
       setFileAttached: function (id,on) {
         var f=files.filter(function(x){return x.id===id;})[0];if(!f)return false;f.attached=!!on;saveFiles();renderFiles();if($('contextStatus'))$('contextStatus').textContent=files.filter(function(x){return x.attached!==false;}).length+' files in context';return true;
