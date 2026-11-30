@@ -353,3 +353,10 @@ Device/provider/browser QA remains user-only and must be listed separately.
 - PR #56 merged at 50067ccfec4cb0ce377a8f1f96ad4e8885af64e9. CI run 46505801579 succeeded on its head 0965708fa56177d98030526a8ec521677d3caf20.
 - Final C4 audit checkpoint documentation is being committed separately with CI. No Chromebook/mobile/provider QA was performed.
 - Next stage: audit the 33-feature roadmap against current merged code and CI; create an evidence-based status matrix and prioritize the next feature batch. Preserve all 33 items and use incremental checkpoints before context saturation.
+
+
+## 33-feature roadmap audit checkpoint (2026-11-30)
+- Batch 5 implementation completed for the current scope. PR #56 and #57 merged; PR #58 final audit checkpoint merged.
+- Started a conservative evidence-based inventory of all 33 features, avoiding the stale 12/33 completion count. Statuses distinguish merged evidence from partial/re-audit and audit-required.
+- Roadmap audit document: CLAUDE-33-FEATURE-ROADMAP-STATUS.md.
+- Next: source-level re-audit of partial/audit-required features; choose the next small implementation batch based on confirmed gaps. Preserve full 33 items and checkpoint after each batch.
