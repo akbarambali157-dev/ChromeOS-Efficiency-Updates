@@ -329,3 +329,11 @@ Device/provider/browser QA remains user-only and must be listed separately.
 - Audit: existing Inspector shows project identity, attached file count/characters, metadata and conversation message/character/token estimates. Actual packing prioritizes active editor file, partially truncates and omits files at the shared 48,000-character budget, but Inspector does not preview exact packing outcomes.
 - Next implementation: centralize packing calculation so the prompt builder and Inspector share the same file status results; expose conversation title/id and history bounds; add regression coverage.
 - Detailed re-entry instructions: CLAUDE-BATCH5-CONTEXT-INSPECTOR-AUDIT.md.
+
+
+### Batch 5 checkpoint update — shared packing preview implemented (CI currently needs follow-up)
+- Shared `analyzeContextPacking` helper added for active-file-first ordering, budgeted truncation-marker accounting, full/partial/omitted/excluded/empty status and per-file inclusion counts. Prompt packing now uses the helper so inspector and request construction share a source of truth.
+- Context Inspector expanded to display packing totals and per-file status; project metadata limits/counts; conversation title/ID, message counts and current bounded-history character/token estimates.
+- Added runtime test `scripts/test-claude-context-packing.mjs` and expanded `scripts/test-claude-project-context-inspector.mjs`; wired both to CI.
+- CI failures during this branch exposed stale, brittle source-contract assertions in the existing Priority 3/4 test and some quoting issues in newly added contract assertions. These are being corrected incrementally; **Batch 5 is not merged or complete yet**. Most recent branch commits update the P3/4 contract to the shared helper, but no passing run has yet been confirmed on the latest commit.
+- Re-entry: inspect latest branch head and Actions runs; continue fixing tests against actual behavior; verify helper/runtime tests; do not merge until CI green. After Batch 5 completion, return to the remaining 33-feature roadmap in the approved order, creating checkpoints after every coherent batch and before context saturation.
