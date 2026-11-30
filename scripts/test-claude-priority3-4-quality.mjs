@@ -14,7 +14,7 @@ for(const phrase of [
 ]) assert.ok(app.includes(phrase),'Missing response/context visibility contract: '+phrase);
 
 assert.ok(app.includes('analyzeContextPacking(files,activeFile&&activeFile.id,FILE_BUDGET)') && app.includes("status='partial'") && app.includes("status='omitted'"),'Shared context packer should track partial and omitted files for the inspector and prompt');
-assert.ok(app.includes('var cut = f.content.length > room;'),'Context packer should detect partial file inclusion');
+assert.ok(app.includes('if(body.length>room){') && app.includes('status=\'partial\';'),'Context packer should detect and label partial file inclusion');
 assert.ok(app.includes('Do not claim to have inspected these files; ask for a focused follow-up'),'Omitted files must be clearly identified to the model');
 
 for(const rule of [
