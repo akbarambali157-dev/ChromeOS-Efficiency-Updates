@@ -85,6 +85,8 @@ jobs:
         run: node scripts/test-claude-project-task-priority.mjs
       - name: Validate smart workspace suggestions
         run: node scripts/test-claude-smart-workspace-suggestions.mjs
+      - name: Validate intelligent chat output layouts
+        run: node scripts/test-claude-intelligent-output-layouts.mjs
       - name: Validate AI workspace initialization order
         run: node scripts/test-claude-workspace-init-order.mjs
       - name: Validate main chat project-tool integration

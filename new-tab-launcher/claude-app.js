@@ -293,7 +293,11 @@
       return;
     }
     activeLog.messages.forEach(function (m) {
-      box.appendChild(el('div', 'msg ' + (m.role === 'user' ? 'me' : 'ai'), m.content));
+      var message=el('div','msg '+(m.role==='user'?'me':'ai'));
+      if(m.role==='assistant'&&window.CCFilePreview&&window.CCFilePreview.markdownTo){
+        window.CCFilePreview.markdownTo(message,m.content);
+      }else message.textContent=m.content;
+      box.appendChild(message);
     });
     var latest=activeLog.messages.slice().reverse().filter(function(m){return m.role==='assistant';})[0];
     $('insertCode').disabled=!(pendingFileEdits.length||(latest&&extractCodeBlock(latest.content)));

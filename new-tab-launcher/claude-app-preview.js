@@ -43,5 +43,13 @@
   editor.addEventListener('input',refresh);
   window.addEventListener('claude-file-changed',function(event){currentName=(event.detail&&event.detail.name)||'untitled';if(tabName)tabName.textContent=currentName;refresh();});
   if(tabName)currentName=tabName.textContent||currentName;
-  window.CCFilePreview={parseCsv:parseCsv,render:render};
+  function markdownTo(root,content){
+    if(!root)return false;
+    root.textContent='';
+    var text=String(content||''),max=24000;
+    if(text.length>max)text=text.slice(0,max)+'\n\n[Output truncated for display.]';
+    markdown(root,text);
+    return true;
+  }
+  window.CCFilePreview={parseCsv:parseCsv,render:render,markdownTo:markdownTo};
 })();
