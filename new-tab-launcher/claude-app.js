@@ -669,6 +669,7 @@
     }).catch(function (e) {
       var m = e.message || 'Something went wrong.';
       if (m.indexOf('net:') === 0) m = 'Could not reach the model. Check your internet connection.';
+      if(e&&e.requestStage&&typeof e.elapsedMs==='number')m+='\\n\\nRequest diagnostics: '+e.requestStage+' · '+Math.round(e.elapsedMs/1000)+'s elapsed'+(e.status?' · HTTP '+e.status:'');
       if(e&&e.partialText){
         pushMessage('assistant',e.partialText+'\n\n[The response was cut off. Automatic continuation could not finish it.]');
         cstat('Continuation stopped: '+m,true);
