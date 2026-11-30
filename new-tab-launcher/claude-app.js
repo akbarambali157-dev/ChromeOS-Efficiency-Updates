@@ -1128,6 +1128,8 @@
         var a = files.filter(function (f) { return f.attached !== false && f.content; });
         return (instruction+notes+taskContext+a.map(function (f) { return '--- ' + f.name + (activeFile && f.id === activeFile.id ? ' (active editor)' : '') + ' ---\n' + f.content; }).join('\n\n')).slice(0, FILE_BUDGET);
       },
+      getWorkspaceFiles: function () { return files.map(function(f){return {id:f.id,name:f.name,attached:f.attached!==false,active:!!(activeFile&&activeFile.id===f.id),characters:(f.content||'').length};}); },
+      readWorkspaceFile: function (path) { var safe=safeWorkspacePath(path);if(!safe)return null;var f=files.filter(function(x){return x.name===safe;})[0];return f?{name:f.name,content:f.content,active:!!(activeFile&&activeFile.id===f.id),attached:f.attached!==false}:null; },
       getContextDetails: function () {
         var p=projects.filter(function(x){return x.id===activeProjectId;})[0]||{};
         return {name:p.name||'General',instructions:p.instructions||'',notes:p.notes||'',tasks:Array.isArray(p.tasks)?p.tasks.slice():[],files:files.map(function(f){return {id:f.id,name:f.name,attached:f.attached!==false,characters:(f.content||'').length,active:!!(activeFile&&activeFile.id===f.id)};})};
