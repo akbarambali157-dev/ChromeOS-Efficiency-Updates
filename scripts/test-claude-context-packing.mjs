@@ -11,7 +11,7 @@ vm.runInNewContext(source.slice(start,end)+';this.analyze=analyzeContextPacking;
 const analyze=sandbox.analyze;
 
 const input=[
- {id:'other',name:'other.js',content:'A'.repeat(60),attached:true},
+ {id:'other',name:'other.js',content:'A'.repeat(90),attached:true},
  {id:'open',name:'open.js',content:'OPEN-FILE',attached:true},
  {id:'last',name:'last.md',content:'last',attached:true},
  {id:'off',name:'off.md',content:'excluded',attached:false},
