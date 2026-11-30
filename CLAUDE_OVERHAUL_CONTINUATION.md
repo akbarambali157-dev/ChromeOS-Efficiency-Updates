@@ -337,3 +337,12 @@ Device/provider/browser QA remains user-only and must be listed separately.
 - Added runtime test `scripts/test-claude-context-packing.mjs` and expanded `scripts/test-claude-project-context-inspector.mjs`; wired both to CI.
 - CI failures during this branch exposed stale, brittle source-contract assertions in the existing Priority 3/4 test and some quoting issues in newly added contract assertions. These are being corrected incrementally; **Batch 5 is not merged or complete yet**. Most recent branch commits update the P3/4 contract to the shared helper, but no passing run has yet been confirmed on the latest commit.
 - Re-entry: inspect latest branch head and Actions runs; continue fixing tests against actual behavior; verify helper/runtime tests; do not merge until CI green. After Batch 5 completion, return to the remaining 33-feature roadmap in the approved order, creating checkpoints after every coherent batch and before context saturation.
+
+
+### Batch 5 — C1/C2/C3 implementation checkpoint (merged code; C4 audit pending)
+- Shared context packing helper now drives prompt assembly and Inspector reporting, eliminating the prior duplicated packing rules.
+- Inspector shows per-file status (fully included, partial, omitted, excluded, empty), active-file priority, budget usage including truncation marker, included project metadata counts/limits, conversation title and stable ID, and history-window counts/character/token estimates.
+- Added runtime regression test for active-file priority, partial/omitted behavior, excluded/empty files, and budget bounds; expanded Inspector contracts; updated P3/P4 static contract to match helper.
+- CI run **46505801579** succeeded on commit 0965708fa56177d98030526a8ec521677d3caf20.
+- PR #56 merged at 50067ccfec4cb0ce377a8f1f96ad4e8885af64e9.
+- Next: final Batch 5 audit/checkpoint, then proceed through remaining 33-feature list in tracked chunks. Device/provider QA remains pending.
