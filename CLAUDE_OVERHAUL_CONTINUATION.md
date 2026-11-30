@@ -258,3 +258,12 @@ The older checkpoint above stating that Batch 5 is not authorized is superseded 
 - Squash merge commit: `5da345b35b4d0a252b75695eb1a9f79d78104e43`.
 - Implemented and tested draft-context capture/flush around project and conversation switches; context inspector now exposes active project ID and workspace project count.
 - Browser/Chromebook visual QA remains pending. Priority 5 is a focused lifecycle-isolation fix, not proof of every isolation path.
+
+
+## Priority 6 — diagnostics error privacy and troubleshooting (in progress)
+- Hardened independent Claude workspace diagnostics: captured runtime errors are capped to the latest 20; error messages are capped at 600 characters; common bearer/API key/password/token patterns are redacted; error source URLs omit query and fragment; generated report is capped at 20,000 characters.
+- Report now includes concise recovery guidance (reload once; if recurring, copy the redacted report) and clearly states diagnostics are structural, not browser/provider/Chromebook proof.
+- Added runtime regression test `scripts/test-claude-priority6-diagnostics.mjs` and wired it into mini-app CI.
+- Updated dialog privacy/troubleshooting explanation.
+- Branch: `priority6-diagnostics-safe-report`; implementation CI pending. No browser/device QA.
+- Next: review diff, run PR CI, correct failures, merge only if green, then update this checkpoint with exact merge and CI evidence.
