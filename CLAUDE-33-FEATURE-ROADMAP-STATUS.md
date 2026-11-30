@@ -37,7 +37,7 @@
 | 23 | Adaptive workspace | Partial / re-audit | PR #33 workspace presets, PR #32 focus mode; verify adaptivity/preset behavior end-to-end. |
 | 24 | Task Center | Partial / re-audit | PR #40 task priorities; verify persistence, state transitions and integration. |
 | 25 | Observable work timeline | Merged evidence | PR #46 bounded activity timeline; verify runtime display. |
-| 26 | Smart workspace suggestions | Implemented on PR #60 (CI pending) | Source audit confirmed project dashboard had stats/tasks/notes but no contextual next-step suggestions. New deterministic suggestions use file count, conversation count, and task completion/priority; buttons route to existing controls. PR #60 adds runtime contract tests; merge only after CI green. |
+| 26 | Smart workspace suggestions | Implemented and merged PR #60 | Source audit confirmed project dashboard had stats/tasks/notes but no contextual next-step suggestions. New deterministic suggestions use file count, conversation count, and task completion/priority; buttons route to existing controls. Runtime contract test is in CI. |
 | 27 | Interactive task plans | Partial / re-audit | Plan mode and task-priority features exist; verify approval/step execution semantics and UX. |
 | 28 | Intelligent output layouts | Audit required | No clear feature-specific evidence in retrieved checkpoint; inspect current code before design/implementation. |
 | 29 | Quality/review panel | Partial / re-audit | PR #46 file-change review, P2 quality contract and P7 preflight; assess remaining quality panel scope. |
@@ -63,3 +63,9 @@
 - Suggestions use existing navigation/task controls, are text-rendered, responsive, and keyboard focus-visible; no project file contents are read for suggestions.
 - Test: `scripts/test-claude-smart-workspace-suggestions.mjs`, wired to CI. Validation pending at checkpoint update.
 - Manual Chromebook/mobile QA not performed.
+
+
+## Feature 26 — completed
+- PR #60 merged to main at `4539aa6acb73b7dac2521e7db31b0e937e7dfbf4`.
+- CI run `46507533890` passed on source head `ffc2080ff44fd09044df38cd9f61178b422c6915`; follow-up docs/checkpoint CI `46507693801` passed on `31a6f67eff57c94693b08d12ee45823c501b8b91` (45 steps successful).
+- Manual Chromebook/mobile visual QA is still pending.
