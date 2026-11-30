@@ -831,4 +831,4 @@ body.cc :focus-visible{outline:2px solid #83dec0;outline-offset:2px}
   body.cc .chatrow{padding:8px}
   body.cc .chatrow textarea{min-height:78px}
 }
-@media(prefers-reduced-motion:reduce){body.cc *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
+@media(prefers-reduced-motion:reduce){body.cc *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
