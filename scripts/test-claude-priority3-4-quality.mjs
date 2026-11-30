@@ -13,7 +13,7 @@ for(const phrase of [
   'Before finalizing, check that every requested part is addressed'
 ]) assert.ok(app.includes(phrase),'Missing response/context visibility contract: '+phrase);
 
-assert.ok(app.includes('var omitted = [], truncated = [];'),'Context packer should track omitted and truncated files');
+assert.ok(app.includes('var parts = [], used = 0, omitted = [], truncated = [];'),'Context packer should track omitted and truncated files');
 assert.ok(app.includes('var cut = f.content.length > room;'),'Context packer should detect partial file inclusion');
 assert.ok(app.includes('Do not claim to have inspected these files; ask for a focused follow-up'),'Omitted files must be clearly identified to the model');
 
