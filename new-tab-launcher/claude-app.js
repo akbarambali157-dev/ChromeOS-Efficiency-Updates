@@ -1205,6 +1205,14 @@
     CCWorkspaces.setApp(window.CCApp);CCWorkspaces.init();CCWorkspaces.setWorkspace('project');CCWorkspaces.refreshProject();
     if(window.CCProjectFolders&&window.CCProjectFolders.init)window.CCProjectFolders.init(window.CCApp);
     $('contextStatus').textContent = files.filter(function (f) { return f.attached !== false; }).length + ' files in context';
+    if($('filePreflightRun'))$('filePreflightRun').addEventListener('click',function(){
+      var panel=$('filePreflightPanel'),report=window.CCPreflight&&window.CCPreflight.analyze(files,activeFile&&activeFile.id);
+      if(!panel||!report)return;panel.textContent='';panel.hidden=false;
+      var title=document.createElement('h3');title.textContent='Project preflight · static checks only';panel.appendChild(title);
+      var summary=document.createElement('p');summary.className='file-preflight-summary';summary.textContent=report.summary+' · '+report.checkedFiles+' file(s) checked · '+report.attachedChars.toLocaleString()+' attached characters. These checks do not run code and cannot replace a real parser, tests, or browser QA.';panel.appendChild(summary);
+      if(!report.results.length){var clean=document.createElement('p');clean.textContent='No issues found by the available lightweight checks.';panel.appendChild(clean);}
+      report.results.forEach(function(item){var card=document.createElement('div');card.className='preflight-item '+item.level;var head=document.createElement('strong');head.textContent=item.level.toUpperCase()+(item.file?' · '+item.file:'');card.appendChild(head);var message=document.createElement('p');message.textContent=item.message;card.appendChild(message);if(item.fix){var fix=document.createElement('p');fix.textContent='Suggested next step: '+item.fix;card.appendChild(fix);}panel.appendChild(card);});
+    });
     if($('projectSel'))$('projectSel').addEventListener('change',function(){snapshotProject();loadProject(this.value);});
     if($('newProject'))$('newProject').addEventListener('click',function(){openProjectSettings(true);});
     if($('projectManage'))$('projectManage').addEventListener('click',function(){openProjectSettings(false);});
