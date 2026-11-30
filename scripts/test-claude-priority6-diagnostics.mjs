@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+
+const source=fs.readFileSync('new-tab-launcher/claude-app-diagnostics.js','utf8');
+const handlers={};
+const window={addEventListener:(name,fn)=>{handlers[name]=fn;}};
+const document={readyState:'loading',addEventListener(){},getElementById(){return null;},querySelector(){return null;}};
+const context={window,document,location:{href:'chrome-extension://abc/claude-app.html'},URL,Date,navigator:{},chrome:{},console};
+vm.runInNewContext(source,context);
+const diag=window.CCWorkspaceDiagnostics;
+assert.ok(diag,'Diagnostics API should initialize independently');
+assert.equal(diag.redactText('Authorization: Bearer abc.def.ghi').includes('abc.def.ghi'),false,'Bearer credential text must be redacted');
+assert.equal(diag.redactText('api_key=SECRET123').includes('SECRET123'),false,'Inline key fields must be redacted');
+assert.equal(diag.safeSource('https://example.test/app.js?token=secret#hash'),'https://example.test/app.js','Error source must omit query and fragment');
+
+handlers.error({message:'Oops token=SECRET https://host.test/path?key=abc',filename:'https://host.test/app.js?token=abc',lineno:4,colno:8});
+handlers.unhandledrejection({reason:{message:'password: hiddenvalue'}});
+let captured=diag.getErrors();
+assert.equal(captured.length,2);
+assert.ok(captured.every(e=>!e.message.includes('SECRET')&&!e.message.includes('abc')&&!e.message.includes('hiddenvalue')),'Captured errors must redact credentials and query strings');
+for(let i=0;i<30;i++)handlers.error({message:'error '+i,filename:'chrome-extension://abc/app.js',lineno:i,colno:0});
+captured=diag.getErrors();
+assert.equal(captured.length,20,'Runtime error history must be bounded to the newest 20');
+assert.ok(captured[0].message.includes('error 10')&&captured[19].message.includes('error 29'),'Bounded buffer must retain newest errors');
+const report=diag.report(diag.run());
+assert.ok(report.length<=20000,'Diagnostic report must have a hard output limit');
+assert.ok(report.includes('Troubleshooting:')&&report.includes('Privacy:'),'Report should provide remediation guidance and privacy reminder');
+assert.ok(report.includes('redacted, most recent 20'),'Report should describe bounded captured errors');
+console.log('Priority 6 diagnostics privacy, truncation, bounded-capture and report-guidance tests passed.');
