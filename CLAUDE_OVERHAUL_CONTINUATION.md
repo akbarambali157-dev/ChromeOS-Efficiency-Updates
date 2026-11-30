@@ -287,3 +287,13 @@ The older checkpoint above stating that Batch 5 is not authorized is superseded 
 - CI run **46499304128 (#513)** succeeded on head `c086d580ba47171d08ae661f883bab6c0f3a548d`; the Priority 7 test step passed. Full validation workflow concluded successful.
 - Earlier runs failed during syntax validation while the analyzer was being corrected; these failures were fixed before the successful run.
 - No browser, provider, or Chromebook/mobile QA was performed. Preflight is static and heuristic.
+
+
+## Priority 8 — Regression, release & handoff (checkpoint)
+- Priority 8 is the final regression/release/handoff pass from the accepted eight-batch plan. It is completed as a documentation and verification checkpoint; it does not claim end-to-end browser/device validation.
+- Confirmed merged PR history: #46 (Batches 1–4), #49 (initial Batch 5 slice), #50 (P3/P4), #51 (P5), #52 (P6), #53 (P7).
+- Main head at the start of P8: 4c0ede27391658634a590e6ba4760ed853d43fb6.
+- CI source of truth is .github/workflows/mini-app-validation.yml; it covers JS syntax, Project Atlas diagnostics, AI response/model effort, project tools/search, Creative/Recreation Labs, Stage D UI, workspace foundation, focus/presets/previews/review, activity stream, research/reference/task priorities, initialization/main-chat tool integration, P2–P7 contracts, AI Team guard, project tool runtime, settings guard, inline mini-apps and 40-app contracts.
+- P8 added a release/handoff checklist separating confirmed merged work, automated evidence, and manual QA. The 33-feature list is preserved; no feature is silently removed or marked done without evidence.
+- Manual blockers remain: Chromebook/mobile visual and interaction QA, real-provider behavior, persistence/recovery smoke checks in-browser, performance measurements on target device, accessibility review with assistive technology, and user release acceptance.
+- Next: return to Batch 5 Projects & Context Inspector. PR #49 is only an initial slice; complete lifecycle/context visibility and project isolation, with small CI checkpoints. After Batch 5, continue the remaining 33-feature roadmap in feature-sized batches, updating checkpoints whenever context may fill.
