@@ -37,6 +37,30 @@
     s.textContent = msg || '';
     s.className = 'status' + (err ? ' err' : '');
   }
+  function analyzeContextPacking(fileList, activeId, budget) {
+    budget=Number.isFinite(budget)?Math.max(0,budget):FILE_BUDGET;
+    var all=Array.isArray(fileList)?fileList:[],eligible=all.filter(function(f){return f&&f.attached!==false&&f.content;});
+    eligible=eligible.map(function(f,index){return {file:f,index:index};}).sort(function(a,b){return (a.file.id===activeId?0:1)-(b.file.id===activeId?0:1)||a.index-b.index;});
+    var used=0,parts=[],items=all.map(function(f){return {id:f&&f.id,name:f&&f.name||'Unnamed',status:f&&f.attached!==false?(f.content?'pending':'empty'):'excluded',attached:!!(f&&f.attached!==false),characters:String(f&&f.content||'').length,includedCharacters:0};});
+    eligible.forEach(function(entry){
+      var f=entry.file,room=Math.max(0,budget-used),idx=items.findIndex(function(x){return x.id===f.id;});
+      if(room<=0){if(idx>=0)items[idx].status='omitted';return;}
+      var body=f.content,status='included',included=body.length;
+      if(body.length>room){
+        status='partial';var marker='\n… (file content truncated)',take=Math.max(0,room-marker.length);
+        marker='\n… (file content truncated; included '+take+' characters)';
+        take=Math.max(0,room-marker.length);
+        marker='\n… (file content truncated; included '+take+' characters)';
+        while(take+marker.length>room&&take>0){take--;marker='\n… (file content truncated; included '+take+' characters)';}
+        if(marker.length>room)marker=marker.slice(0,room);
+        body=f.content.slice(0,take)+marker;included=take;
+      }
+      used+=body.length;
+      parts.push('--- '+f.name+(f.id===activeId?' (open in the editor)':'')+' ---\n'+body);
+      if(idx>=0){items[idx].status=status;items[idx].includedCharacters=included;items[idx].packedCharacters=body.length;}
+    });
+    return {items:items,parts:parts,usedCharacters:used,budget:budget,eligibleCount:eligible.length,fullCount:items.filter(function(x){return x.status==='included';}).length,partialCount:items.filter(function(x){return x.status==='partial';}).length,omittedCount:items.filter(function(x){return x.status==='omitted';}).length,excludedCount:items.filter(function(x){return x.status==='excluded';}).length,emptyCount:items.filter(function(x){return x.status==='empty';}).length};
+  }
   function b64(str) {
     var bytes = new TextEncoder().encode(str), bin = '';
     for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
@@ -627,29 +651,16 @@
 
     var projectInfo=projects.filter(function(p){return p.id===activeProjectId;})[0]||{};
     var projectMeta=[];if(projectInfo.notes)projectMeta.push('--- Project notes ---\n'+String(projectInfo.notes).slice(0,4000));if(Array.isArray(projectInfo.tasks)&&projectInfo.tasks.length)projectMeta.push('--- Project tasks ---\n'+projectInfo.tasks.slice(0,50).map(function(t){return (t.done?'[x] ':'[ ] ')+String(t.title||'').slice(0,200);}).join('\n'));if(projectMeta.length)msgs.push({role:'system',content:projectMeta.join('\n\n')});
-    /* Attached files share one budget. Prioritize the open file and explicitly
-       tell the model which files were cut or omitted instead of silently hiding them. */
-    var attached = files.filter(function (f) { return f.attached !== false && f.content; });
-    if (attached.length) {
-      var parts = [], used = 0, omitted = [], truncated = [];
-      attached.sort(function (a, b) {
-        return (activeFile && a.id === activeFile.id ? 0 : 1) - (activeFile && b.id === activeFile.id ? 0 : 1);
-      });
-      attached.forEach(function (f) {
-        var room = FILE_BUDGET - used;
-        if (room <= 0) { omitted.push(f.name); return; }
-        var cut = f.content.length > room;
-        var body = cut ? f.content.slice(0, room) + '\n… (file content truncated; included ' + room + ' characters)' : f.content;
-        if (cut) truncated.push(f.name);
-        used += body.length;
-        parts.push('--- ' + f.name + (activeFile && f.id === activeFile.id ? ' (open in the editor)' : '') + ' ---\n' + body);
-      });
-      if (parts.length) {
-        var visibility = 'Context coverage: ' + parts.length + ' of ' + attached.length + ' attached files included. Shared file-content budget: ' + FILE_BUDGET + ' characters.';
-        if (truncated.length) visibility += '\nFiles partially included: ' + truncated.join(', ') + '. Review the relevant file in full if the cut section may matter.';
-        if (omitted.length) visibility += '\nFiles not included because the budget was exhausted: ' + omitted.join(', ') + '. Do not claim to have inspected these files; ask for a focused follow-up or the user to attach/select relevant files.';
-        msgs.push({role: 'system', content: visibility + '\n\n' + parts.join('\n\n')});
-      }
+    /* Shared file packing calculation is also exposed to the Context Inspector. */
+    var packing=analyzeContextPacking(files,activeFile&&activeFile.id,FILE_BUDGET);
+    if(packing.parts.length){
+      var included=packing.fullCount+packing.partialCount;
+      var partialNames=packing.items.filter(function(x){return x.status==='partial';}).map(function(x){return x.name;});
+      var omittedNames=packing.items.filter(function(x){return x.status==='omitted';}).map(function(x){return x.name;});
+      var visibility='Context coverage: '+included+' of '+packing.eligibleCount+' attached files included. Shared file-content budget: '+FILE_BUDGET+' characters (marker text is budgeted).';
+      if(partialNames.length)visibility+='\nFiles partially included: '+partialNames.join(', ')+'. Review relevant file sections if the omitted tail may matter.';
+      if(omittedNames.length)visibility+='\nFiles not included because the budget was exhausted: '+omittedNames.join(', ')+'. Do not claim to have inspected these files; ask for a focused follow-up or the user to attach/select relevant files.';
+      msgs.push({role:'system',content:visibility+'\n\n'+packing.parts.join('\n\n')});
     }
 
     var history = activeLog.messages.slice(-HISTORY);
