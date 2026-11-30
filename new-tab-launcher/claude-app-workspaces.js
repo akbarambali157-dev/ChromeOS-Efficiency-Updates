@@ -83,10 +83,32 @@
     var button={team:'paneTeam',research:'paneResearch',github:'paneGitHub',supabase:'paneSupabase',video:'paneVideo',creative:'paneCreative',recreation:'paneRecreation',project:'paneProject'}[name]; if(button)$(button).classList.add('on');
     if(name==='team') initTeam(); if(name==='video'&&g.CCVideoStudio&&g.CCVideoStudio.open)g.CCVideoStudio.open(); if(name==='creative')loadCreativeLibrary(); if(name==='recreation')loadRecreationLab();
   }
+  function renderProjectSuggestions(project) {
+    var box=$('projectSuggestions');if(!box)return;box.textContent='';
+    var api=g.CCWorkspaceSuggestions;
+    var items=api&&typeof api.build==='function'?api.build(project):[];
+    if(!items.length){box.hidden=true;return;}
+    box.hidden=false;
+    var heading=node('h3','Suggested next steps','suggestions-heading');box.appendChild(heading);
+    items.forEach(function(item){
+      var card=node('article',undefined,'project-suggestion');
+      card.appendChild(node('strong',item.title,'suggestion-title'));
+      card.appendChild(node('p',item.detail,'suggestion-detail'));
+      var button=node('button',item.label,'suggestion-action');button.type='button';
+      button.addEventListener('click',function(){
+        if(item.action==='files'){$('paneFiles').click();return;}
+        if(item.action==='chat'){$('paneChat').click();return;}
+        if(item.action==='tasks'){var target=$('projectTaskList');if(target)target.scrollIntoView({behavior:'smooth',block:'nearest'});return;}
+        if(item.action==='task-input'){$('projectTaskInput').focus();return;}
+      });
+      card.appendChild(button);box.appendChild(card);
+    });
+  }
   function refreshProject() {
     if(!app||!app.getProjectInfo)return;
     renderProjectChooser();
     var p=app.getProjectInfo(),overview=$('projectOverview');if(!overview)return;
+    renderProjectSuggestions(p);
     overview.textContent='';
     [[p.name||'Untitled project','Current project'],[String(p.fileCount||0),'Local files'],[String(p.conversationCount||0),'Conversations']].forEach(function(x){var box=node('div',undefined,'project-stat');box.appendChild(node('strong',x[0]));box.appendChild(node('small',x[1]));overview.appendChild(box);});
     var list=$('projectTaskList');list.textContent='';
