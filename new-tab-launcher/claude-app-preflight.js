@@ -1,6 +1,6 @@
 /* Lightweight project preflight. Static checks only: never executes workspace files. */
 (function(){
-  function strip(text){return String(text||'').replace(/"[^"\\\\]*(?:\\\\.[^"\\\\]*)*"/g,'').replace(/'[^'\\\\]*(?:\\\\.[^'\\\\]*)*'/g,'').replace(/\\/\\*[\\s\\S]*?\\*\\//g,'').replace(/\\/\\/[^\\n]*/g,'');}
+  function strip(text){return String(text||'').replace(/\"[^\"]*\"/g,'').replace(/'[^']*'/g,'').replace(/\/\*[\s\S]*?\*\//g,'').replace(/\/\/[^\n]*/g,'');}
   function balance(text,pairs){var opens={},closes={},stack=[];for(var i=0;i<pairs.length;i+=2){opens[pairs[i]]=pairs[i+1];closes[pairs[i+1]]=pairs[i];}for(var n=0;n<text.length;n++){var c=text[n];if(opens[c])stack.push({c:c,n:n});else if(closes[c]){var x=stack.pop();if(!x||x.c!==closes[c])return {ok:false,message:'unexpected '+c+' near character '+n};}}if(stack.length)return {ok:false,message:'unclosed '+stack[stack.length-1].c+' near character '+stack[stack.length-1].n};return {ok:true};}
   function analyze(files,activeId){files=Array.isArray(files)?files:[];var results=[],names={},attached=files.filter(function(f){return f&&f.attached!==false;});
     function add(level,file,message,fix){results.push({level:level,file:file||'',message:message,fix:fix||''});}
