@@ -221,3 +221,16 @@ No further implementation batch is authorized. If context is lost, do not start 
 
 ### Final CI confirmation
 - Final checkpoint documentation commit `6eccb9a4490e08a8f7d9a2a55533965f60c72a58` was also validated: run **46308870483**, `validate`, **36/36 steps succeeded**. Branch head at this final checkpoint is this SHA. PR #46 is still draft/open/unmerged and mergeable. This is the last Batch 4 implementation checkpoint; remaining work is user visual/device QA only.
+
+
+## Authoritative override — Batch 5 started after user authorization (2026-11-30)
+
+The older checkpoint above stating that Batch 5 is not authorized is superseded by the user's explicit instruction to continue and complete remaining priorities.
+
+- Batch 5 initial Project Context Inspector slice was implemented directly on GitHub and merged via PR #49.
+- Main merge SHA: `7c3c01a181a5dfca9aae735545c4cbd66e7e86d7`.
+- PR #49 CI: run `46494473186`, `validate`, passed. The two earlier failures were test assertion copy mismatches, not app syntax/runtime failures; the corrected final CI run passed.
+- Implemented: inspector labeling, project/attached-file/conversation summaries, approximate character-to-token estimates, current conversation bounds, always-included project context explanation, responsive layout, and CI contract.
+- This is a first Batch 5 slice, not all of Batch 5 / Stage E complete. No real browser or Chromebook QA was done.
+- Next priorities: audit and complete project/context lifecycle visibility and project isolation; add truthful workspace preview/validation improvements without executing arbitrary code or introducing dependencies; then continue the remaining approved 33-feature UI overhaul in discrete batches with CI and device checkpoints.
+- User has authorized continued autonomous work. Continue the next coherent priority without pausing for authorization, but keep device QA claims explicit and do not merge failing CI.
