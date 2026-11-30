@@ -303,3 +303,37 @@ The older checkpoint above stating that Batch 5 is not authorized is superseded 
 - Fresh full mini-app validation workflow run 46503892883 on PR head 32c2ae976e236d33cc33d5044d75a88fd2f6be36 succeeded.
 - Documentation path filters were added so future overhaul checkpoint/handoff docs trigger the mini-app regression workflow. The latest workflow run succeeded after this filter update.
 - Priority 8 complete. Next authorized task is Batch 5, Projects & Context Inspector, starting with a fresh audit and finishing the remaining scope beyond PR #49's initial slice. Maintain incremental checkpoint commits and a handoff file whenever context nears its limit.
+
+
+## Batch 5 — Project Context Inspector completion (active; audit checkpoint)
+**Baseline main SHA:** 506dc1e1fd4bb9a7dade765a3e8ba101aeecaff5 (Priority 8 checkpoint merged).
+**Branch:** batch5-context-inspector-completion
+
+### Audit findings
+- Existing Inspector already displays active project name/id/count, attached file counts/characters, conversation message count, project instructions/notes/tasks, per-file attached toggles, a 48,000-character file budget, and approximate token counts.
+- Actual prompt packing prioritizes the active editor file, then other attached files; files can be partially included or omitted when the shared budget is exhausted. Prompt output states included/partial/omitted coverage, but Inspector does not currently preview that exact packing result.
+- Conversation Inspector summary currently omits stable conversation ID/title and the user-facing budget caps; it displays message/character/token estimates only.
+- Batch 5 goal: improve truthful context lifecycle visibility without loading extra file contents, duplicating packer rules, executing user code, or increasing Chromebook cost.
+### Batch 5 checkpoint plan
+1. **B5-C0 audit** (this note): baseline and gap list established.
+2. **B5-C1 actual context packing report**: make the inspector show which attached files would be fully included, partially included, or omitted under the same active-file-first budget as the request packer; share the calculation to avoid drift.
+3. **B5-C2 conversation/project identity and metadata**: expose stable conversation ID/title (where present), project instructions/notes/task counts and their inclusion semantics, and bounded history information.
+4. **B5-C3 tests and CI**: runtime/contract tests for active-file prioritization, truncation, omitted files, context metadata and project switch isolation; full CI.
+5. **B5-C4 audit and checkpoint**: review changes, document exact merge/CI evidence and remaining manual QA.
+Device/provider/browser QA remains user-only and must be listed separately.
+
+
+### Batch 5 — C0 audit checkpoint (2026-11-30)
+- Batch 5 resumed after Priority 8 completion and PR #54/#55 checkpoint merge.
+- Branch: batch5-context-inspector-completion.
+- Audit: existing Inspector shows project identity, attached file count/characters, metadata and conversation message/character/token estimates. Actual packing prioritizes active editor file, partially truncates and omits files at the shared 48,000-character budget, but Inspector does not preview exact packing outcomes.
+- Next implementation: centralize packing calculation so the prompt builder and Inspector share the same file status results; expose conversation title/id and history bounds; add regression coverage.
+- Detailed re-entry instructions: CLAUDE-BATCH5-CONTEXT-INSPECTOR-AUDIT.md.
+
+
+### Batch 5 checkpoint update — shared packing preview implemented (CI currently needs follow-up)
+- Shared `analyzeContextPacking` helper added for active-file-first ordering, budgeted truncation-marker accounting, full/partial/omitted/excluded/empty status and per-file inclusion counts. Prompt packing now uses the helper so inspector and request construction share a source of truth.
+- Context Inspector expanded to display packing totals and per-file status; project metadata limits/counts; conversation title/ID, message counts and current bounded-history character/token estimates.
+- Added runtime test `scripts/test-claude-context-packing.mjs` and expanded `scripts/test-claude-project-context-inspector.mjs`; wired both to CI.
+- CI failures during this branch exposed stale, brittle source-contract assertions in the existing Priority 3/4 test and some quoting issues in newly added contract assertions. These are being corrected incrementally; **Batch 5 is not merged or complete yet**. Most recent branch commits update the P3/4 contract to the shared helper, but no passing run has yet been confirmed on the latest commit.
+- Re-entry: inspect latest branch head and Actions runs; continue fixing tests against actual behavior; verify helper/runtime tests; do not merge until CI green. After Batch 5 completion, return to the remaining 33-feature roadmap in the approved order, creating checkpoints after every coherent batch and before context saturation.

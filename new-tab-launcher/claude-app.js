@@ -37,6 +37,30 @@
     s.textContent = msg || '';
     s.className = 'status' + (err ? ' err' : '');
   }
+  function analyzeContextPacking(fileList, activeId, budget) {
+    budget=Number.isFinite(budget)?Math.max(0,budget):FILE_BUDGET;
+    var all=Array.isArray(fileList)?fileList:[],eligible=all.filter(function(f){return f&&f.attached!==false&&f.content;});
+    eligible=eligible.map(function(f,index){return {file:f,index:index};}).sort(function(a,b){return (a.file.id===activeId?0:1)-(b.file.id===activeId?0:1)||a.index-b.index;});
+    var used=0,parts=[],items=all.map(function(f){return {id:f&&f.id,name:f&&f.name||'Unnamed',status:f&&f.attached!==false?(f.content?'pending':'empty'):'excluded',attached:!!(f&&f.attached!==false),characters:String(f&&f.content||'').length,includedCharacters:0};});
+    eligible.forEach(function(entry){
+      var f=entry.file,room=Math.max(0,budget-used),idx=items.findIndex(function(x){return x.id===f.id;});
+      if(room<=0){if(idx>=0)items[idx].status='omitted';return;}
+      var body=f.content,status='included',included=body.length;
+      if(body.length>room){
+        status='partial';var marker='\n… (file content truncated)',take=Math.max(0,room-marker.length);
+        marker='\n… (file content truncated; included '+take+' characters)';
+        take=Math.max(0,room-marker.length);
+        marker='\n… (file content truncated; included '+take+' characters)';
+        while(take+marker.length>room&&take>0){take--;marker='\n… (file content truncated; included '+take+' characters)';}
+        if(marker.length>room)marker=marker.slice(0,room);
+        body=f.content.slice(0,take)+marker;included=take;
+      }
+      used+=body.length;
+      parts.push('--- '+f.name+(f.id===activeId?' (open in the editor)':'')+' ---\n'+body);
+      if(idx>=0){items[idx].status=status;items[idx].includedCharacters=included;items[idx].packedCharacters=body.length;}
+    });
+    return {items:items,parts:parts,usedCharacters:used,budget:budget,eligibleCount:eligible.length,fullCount:items.filter(function(x){return x.status==='included';}).length,partialCount:items.filter(function(x){return x.status==='partial';}).length,omittedCount:items.filter(function(x){return x.status==='omitted';}).length,excludedCount:items.filter(function(x){return x.status==='excluded';}).length,emptyCount:items.filter(function(x){return x.status==='empty';}).length};
+  }
   function b64(str) {
     var bytes = new TextEncoder().encode(str), bin = '';
     for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
@@ -627,29 +651,16 @@
 
     var projectInfo=projects.filter(function(p){return p.id===activeProjectId;})[0]||{};
     var projectMeta=[];if(projectInfo.notes)projectMeta.push('--- Project notes ---\n'+String(projectInfo.notes).slice(0,4000));if(Array.isArray(projectInfo.tasks)&&projectInfo.tasks.length)projectMeta.push('--- Project tasks ---\n'+projectInfo.tasks.slice(0,50).map(function(t){return (t.done?'[x] ':'[ ] ')+String(t.title||'').slice(0,200);}).join('\n'));if(projectMeta.length)msgs.push({role:'system',content:projectMeta.join('\n\n')});
-    /* Attached files share one budget. Prioritize the open file and explicitly
-       tell the model which files were cut or omitted instead of silently hiding them. */
-    var attached = files.filter(function (f) { return f.attached !== false && f.content; });
-    if (attached.length) {
-      var parts = [], used = 0, omitted = [], truncated = [];
-      attached.sort(function (a, b) {
-        return (activeFile && a.id === activeFile.id ? 0 : 1) - (activeFile && b.id === activeFile.id ? 0 : 1);
-      });
-      attached.forEach(function (f) {
-        var room = FILE_BUDGET - used;
-        if (room <= 0) { omitted.push(f.name); return; }
-        var cut = f.content.length > room;
-        var body = cut ? f.content.slice(0, room) + '\n… (file content truncated; included ' + room + ' characters)' : f.content;
-        if (cut) truncated.push(f.name);
-        used += body.length;
-        parts.push('--- ' + f.name + (activeFile && f.id === activeFile.id ? ' (open in the editor)' : '') + ' ---\n' + body);
-      });
-      if (parts.length) {
-        var visibility = 'Context coverage: ' + parts.length + ' of ' + attached.length + ' attached files included. Shared file-content budget: ' + FILE_BUDGET + ' characters.';
-        if (truncated.length) visibility += '\nFiles partially included: ' + truncated.join(', ') + '. Review the relevant file in full if the cut section may matter.';
-        if (omitted.length) visibility += '\nFiles not included because the budget was exhausted: ' + omitted.join(', ') + '. Do not claim to have inspected these files; ask for a focused follow-up or the user to attach/select relevant files.';
-        msgs.push({role: 'system', content: visibility + '\n\n' + parts.join('\n\n')});
-      }
+    /* Shared file packing calculation is also exposed to the Context Inspector. */
+    var packing=analyzeContextPacking(files,activeFile&&activeFile.id,FILE_BUDGET);
+    if(packing.parts.length){
+      var included=packing.fullCount+packing.partialCount;
+      var partialNames=packing.items.filter(function(x){return x.status==='partial';}).map(function(x){return x.name;});
+      var omittedNames=packing.items.filter(function(x){return x.status==='omitted';}).map(function(x){return x.name;});
+      var visibility='Context coverage: '+included+' of '+packing.eligibleCount+' attached files included. Shared file-content budget: '+FILE_BUDGET+' characters (marker text is budgeted).';
+      if(partialNames.length)visibility+='\nFiles partially included: '+partialNames.join(', ')+'. Review relevant file sections if the omitted tail may matter.';
+      if(omittedNames.length)visibility+='\nFiles not included because the budget was exhausted: '+omittedNames.join(', ')+'. Do not claim to have inspected these files; ask for a focused follow-up or the user to attach/select relevant files.';
+      msgs.push({role:'system',content:visibility+'\n\n'+packing.parts.join('\n\n')});
     }
 
     var history = activeLog.messages.slice(-HISTORY);
@@ -892,15 +903,13 @@
   function renderContextManager() {
     if(!window.CCApp||!CCApp.getContextDetails)return;
     var d=CCApp.getContextDetails(),summary=$('contextSummary'),items=$('contextItems');summary.textContent='';items.textContent='';
-    [[d.name,'Active project'],[d.id||'—','Project ID'],[(d.projectCount||1)+' projects available','Workspace projects'],[d.files.filter(function(f){return f.attached;}).length+' / '+d.files.length,'Files included'],[d.files.filter(function(f){return f.attached;}).reduce(function(n,f){return n+f.characters;},0).toLocaleString()+' chars','Attached file size'],[(d.conversation&&d.conversation.messageCount||0)+' messages','Current conversation']].forEach(function(x){var box=el('div','project-stat');box.appendChild(el('strong','',x[0]));box.appendChild(el('small','',x[1]));summary.appendChild(box);});
+    [[d.name,'Active project'],[d.id||'—','Project ID'],[(d.projectCount||1)+' projects available','Workspace projects'],[d.packing.fullCount+' full · '+d.packing.partialCount+' partial · '+d.packing.omittedCount+' omitted','Attached files packed'],[(d.packing.usedCharacters||0).toLocaleString()+' / '+d.packing.budget.toLocaleString()+' chars','File context used'],[d.conversation.title||'—','Current conversation'],[d.conversation.id||'—','Conversation ID'],[(d.conversation.windowMessages||0)+' of '+d.conversation.messageCount+' messages','History window']].forEach(function(x){var box=el('div','project-stat');box.appendChild(el('strong','',x[0]));box.appendChild(el('small','',x[1]));summary.appendChild(box);});
     function item(title,meta,check,change){var row=el('div','context-item'),main=el('div','context-item-main'),t=el('div','context-item-title',title),m=el('div','context-item-meta',meta);main.appendChild(t);main.appendChild(m);if(check!==null){var input=document.createElement('input');input.type='checkbox';input.checked=check;input.addEventListener('change',change);row.appendChild(input);}row.appendChild(main);items.appendChild(row);}
-    item('Project instructions',d.instructions?d.instructions:'No project instructions set.',true,function(){});
-    if(d.instructions){items.lastChild.querySelector('input').disabled=true;items.lastChild.querySelector('input').title='Project instructions are always included';}
-    item('Project notes',d.notes?d.notes:'No project notes.',true,function(){});
-    items.lastChild.querySelector('input').disabled=true;items.lastChild.querySelector('input').title='Project notes are included automatically';
-    item('Task list',d.tasks.length?d.tasks.map(function(t){return (t.done?'✓ ':'○ ')+t.title;}).join('\\n'):'No tasks.',true,function(){});items.lastChild.querySelector('input').disabled=true;
-    d.files.forEach(function(f){item((f.active?'● ':'')+f.name,(f.active?'Open in editor · ':'')+f.characters.toLocaleString()+' characters · '+(f.attached?'Included':'Excluded'),f.attached,function(){CCApp.setFileAttached(f.id,this.checked);renderContextManager();});});
-    var attachedChars=d.files.reduce(function(n,f){return n+(f.attached?f.characters:0);},0),metadataChars=String(d.instructions||'').length+String(d.notes||'').length+(d.tasks||[]).reduce(function(n,t){return n+String(t.title||'').length;},0),totalContextChars=attachedChars+metadataChars,approxTokens=Math.ceil(totalContextChars/4),conversation=d.conversation||{};$('contextBudget').textContent='Attached files: '+attachedChars.toLocaleString()+' / 48,000 chars · Project metadata: '+metadataChars.toLocaleString()+' chars · Estimated context tokens: ~'+approxTokens.toLocaleString()+' (rough chars ÷ 4). Current conversation: '+(conversation.messageCount||0)+' messages, '+(conversation.characters||0).toLocaleString()+' chars (~'+(conversation.estimatedTokens||0).toLocaleString()+' tokens), bounded to '+conversation.maxMessages+' messages / '+conversation.maxCharacters.toLocaleString()+' chars.';
+    item('Project instructions',d.instructions?'Always included · '+d.metadataIncluded.instructionCharacters+' characters included (limit 3,000).':'No project instructions set.',null,null);
+    item('Project notes',d.notes?'Always included · '+d.metadataIncluded.notesCharacters+' characters included (limit 4,000).':'No project notes.',null,null);
+    item('Project tasks',d.tasks.length?d.metadataIncluded.taskCount+' task titles included · '+d.metadataIncluded.taskTitleCharacters+' characters (first 50, each capped at 200).':'No tasks.',null,null);
+    d.files.forEach(function(f){var statusText={included:'Fully included',partial:'Partially included',omitted:'Omitted — budget exhausted',excluded:'Excluded by user',empty:'Attached but empty'}[f.status]||f.status;item((f.active?'● ':'')+f.name,(f.active?'Open file prioritized · ':'')+f.characters.toLocaleString()+' source chars · '+statusText+(f.status==='partial'?' · '+f.includedCharacters.toLocaleString()+' content chars included':''),f.attached,function(){CCApp.setFileAttached(f.id,this.checked);renderContextManager();});});
+    var metadata=d.metadataIncluded||{},conversation=d.conversation||{};$('contextBudget').textContent='File packing: '+d.packing.usedCharacters.toLocaleString()+' / '+d.packing.budget.toLocaleString()+' chars · '+d.packing.fullCount+' full, '+d.packing.partialCount+' partial, '+d.packing.omittedCount+' omitted, '+d.packing.excludedCount+' excluded, '+d.packing.emptyCount+' empty. Project metadata included: '+metadata.totalCharacters.toLocaleString()+' chars (instructions '+metadata.instructionCharacters+', notes '+metadata.notesCharacters+', task titles '+metadata.taskTitleCharacters+'). Current history: '+conversation.windowMessages+' of '+conversation.messageCount+' messages · '+conversation.windowCharacters.toLocaleString()+' chars (~'+conversation.windowEstimatedTokens+' tokens). History window max '+conversation.maxMessages+' messages; older messages individually capped at '+conversation.perMessageCharacterCap.toLocaleString()+' chars. Token estimates are approximate (chars ÷ 4).';
   }
   $('contextManager').addEventListener('click',function(){renderContextManager();$('dlgContext').showModal();});
   $('contextClose').addEventListener('click',function(){$('dlgContext').close();});
@@ -1151,7 +1160,8 @@
       readWorkspaceFile: function (path) { var safe=safeWorkspacePath(path);if(!safe)return null;var f=files.filter(function(x){return x.name===safe;})[0];return f?{name:f.name,content:f.content,active:!!(activeFile&&activeFile.id===f.id),attached:f.attached!==false}:null; },
       getContextDetails: function () {
         var p=projects.filter(function(x){return x.id===activeProjectId;})[0]||{};
-        var messages=activeLog&&Array.isArray(activeLog.messages)?activeLog.messages:[],historyChars=messages.reduce(function(n,m){return n+String(m&&m.content||'').length;},0);return {id:p.id||activeProjectId,name:p.name||'General',projectCount:projects.length,instructions:p.instructions||'',notes:p.notes||'',tasks:Array.isArray(p.tasks)?p.tasks.slice():[],files:files.map(function(f){return {id:f.id,name:f.name,attached:f.attached!==false,characters:(f.content||'').length,active:!!(activeFile&&activeFile.id===f.id)};}),conversation:{messageCount:messages.length,characters:historyChars,estimatedTokens:Math.ceil(historyChars/4),maxMessages:HISTORY,maxCharacters:HISTORY_CHARS}};
+        var messages=activeLog&&Array.isArray(activeLog.messages)?activeLog.messages:[],historyChars=messages.reduce(function(n,m){return n+String(m&&m.content||'').length;},0),windowMessages=messages.slice(-HISTORY),windowChars=windowMessages.reduce(function(n,m){return n+String(m&&m.content||'').length;},0),instructions=String(p.instructions||'').slice(0,3000),notes=String(p.notes||'').slice(0,4000),tasks=Array.isArray(p.tasks)?p.tasks.slice(0,50):[],taskChars=tasks.reduce(function(n,t){return n+String(t.title||'').slice(0,200).length;},0),packing=analyzeContextPacking(files,activeFile&&activeFile.id,FILE_BUDGET);
+        return {id:p.id||activeProjectId,name:p.name||'General',projectCount:projects.length,instructions:p.instructions||'',notes:p.notes||'',tasks:Array.isArray(p.tasks)?p.tasks.slice():[],metadataIncluded:{instructionCharacters:instructions.length,notesCharacters:notes.length,taskCount:tasks.length,taskTitleCharacters:taskChars,totalCharacters:instructions.length+notes.length+taskChars},files:packing.items.map(function(x){var f=files.filter(function(z){return z.id===x.id;})[0];return {id:x.id,name:x.name,attached:x.attached,characters:x.characters,active:!!(activeFile&&f&&f.id===activeFile.id),status:x.status,includedCharacters:x.includedCharacters||0};}),packing:{budget:packing.budget,usedCharacters:packing.usedCharacters,fullCount:packing.fullCount,partialCount:packing.partialCount,omittedCount:packing.omittedCount,excludedCount:packing.excludedCount,emptyCount:packing.emptyCount,eligibleCount:packing.eligibleCount},conversation:{id:activeLog&&activeLog.id||'',title:activeLog&&activeLog.title||'No conversation selected',messageCount:messages.length,characters:historyChars,estimatedTokens:Math.ceil(historyChars/4),windowMessages:windowMessages.length,windowCharacters:windowChars,windowEstimatedTokens:Math.ceil(windowChars/4),maxMessages:HISTORY,perMessageCharacterCap:HISTORY_CHARS}};
       },
       setFileAttached: function (id,on) {
         var f=files.filter(function(x){return x.id===id;})[0];if(!f)return false;f.attached=!!on;saveFiles();renderFiles();if($('contextStatus'))$('contextStatus').textContent=files.filter(function(x){return x.attached!==false;}).length+' files in context';return true;
