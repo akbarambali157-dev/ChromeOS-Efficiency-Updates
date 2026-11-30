@@ -69,3 +69,11 @@
 - PR #60 merged to main at `4539aa6acb73b7dac2521e7db31b0e937e7dfbf4`.
 - CI run `46507533890` passed on source head `ffc2080ff44fd09044df38cd9f61178b422c6915`; follow-up docs/checkpoint CI `46507693801` passed on `31a6f67eff57c94693b08d12ee45823c501b8b91` (45 steps successful).
 - Manual Chromebook/mobile visual QA is still pending.
+
+
+## Feature 28 — structured chat rendering checkpoint
+- PR #61 merged at `b491496824d9181939a81cf27d32619d1f0d5016`.
+- CI run `46508616820` succeeded on head `020aff6d32723e65541d8930fc167490dff70b6e` (full workflow).
+- Assistant messages now reuse the safe DOM-based Markdown parser from File Preview; rendering is bounded to 24,000 characters. User messages and fallback remain text-only. Links are limited by the existing parser to HTTP(S), created as DOM anchors, and no `innerHTML` is used for this path.
+- This is a partial feature 28 implementation, not the full intelligent output-layout scope. Tables, data cards, artifacts and adaptive response layouts remain open.
+- Manual Chromebook/mobile QA remains pending.
