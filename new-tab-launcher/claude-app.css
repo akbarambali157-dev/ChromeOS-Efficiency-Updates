@@ -832,3 +832,13 @@ body.cc :focus-visible{outline:2px solid #83dec0;outline-offset:2px}
   body.cc .chatrow textarea{min-height:78px}
 }
 @media(prefers-reduced-motion:reduce){body.cc *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+/* Priority 7: static project/file preflight feedback */
+body.cc .file-preflight{margin:8px 10px;padding:10px;border:1px solid var(--cc-border,#2b3a4b);border-radius:9px;background:var(--cc-surface-2,#17212b);max-height:35vh;overflow:auto;font-size:12px;line-height:1.45}
+body.cc .file-preflight h3{margin:0 0 5px;font-size:13px}
+body.cc .file-preflight-summary{margin:0 0 8px;color:var(--cc-text-muted,#a8bacb)}
+body.cc .preflight-item{padding:7px 0;border-top:1px solid var(--cc-border-soft,#263545);overflow-wrap:anywhere}
+body.cc .preflight-item strong{display:block;color:var(--cc-text,#e5eef7);font-size:11px;margin-bottom:2px}
+body.cc .preflight-item.error strong{color:#f1a7ac}
+body.cc .preflight-item.warning strong{color:#e5c18e}
+body.cc .preflight-item.info strong{color:#9ebbd7}
+body.cc .preflight-item p{margin:2px 0;color:var(--cc-text-muted,#a8bacb)}
