@@ -280,4 +280,10 @@ The older checkpoint above stating that Batch 5 is not authorized is superseded 
 - Added a lightweight Preflight action for the active project, with project-level duplicate-path, attached-context budget and file-count checks plus file-level empty-file, JSON syntax, CSS brace, HTML duplicate-id/basic-markup and JS/TS delimiter heuristics.
 - Findings show severity, affected file, and suggested next steps. All findings are rendered as text (not HTML) to avoid treating file content as markup.
 - Checks are deliberately heuristic and labeled as such: they do not execute workspace files, do not substitute for full language parsers, real tests, provider checks, or browser/device QA.
-- Added standalone analyzer and regression test; CI wiring is planned in this priority branch, with no run yet.
+- Added standalone analyzer and regression test, wired into mini-app CI.
+
+
+### Priority 7 verification
+- CI run **46499304128 (#513)** succeeded on head `c086d580ba47171d08ae661f883bab6c0f3a548d`; the Priority 7 test step passed. Full validation workflow concluded successful.
+- Earlier runs failed during syntax validation while the analyzer was being corrected; these failures were fixed before the successful run.
+- No browser, provider, or Chromebook/mobile QA was performed. Preflight is static and heuristic.
