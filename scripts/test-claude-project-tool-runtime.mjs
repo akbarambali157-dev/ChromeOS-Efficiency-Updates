@@ -13,7 +13,7 @@ const folderApi={
  proposeWrite:async (id,path,content)=>(calls.push(['propose',id,path,content]),proposals),
  applyProposal:async p=>(calls.push(['apply',p]),{applied:true,path:p.path})
 };
-const app={getProjectInfo:()=>({id:'project-abc',name:'Demo',fileCount:files.length}),getWorkspaceFiles:()=>files.map(f=>({id:f.id,name:f.name,active:f.active,attached:f.attached,characters:f.content.length})),readWorkspaceFile:path=>files.find(f=>f.name===path)||null,getWorkspaceFolders:()=>['docs'],createWorkspaceFolder:path=>{if(!path||path.includes('..'))return false;return true;},importFile:(path,content)=>{files.push({id:'c',name:path,content,active:false,attached:true});return true;}};
+const app={getProjectInfo:()=>({id:'project-abc',name:'Demo',fileCount:files.length}),getWorkspaceFiles:()=>files.map(f=>({id:f.id,name:f.name,active:f.active,attached:f.attached,characters:f.content.length})),readWorkspaceFile:path=>files.find(f=>f.name===path)||null,getWorkspaceFolders:()=>['docs'],writeWorkspaceFile:(path,content)=>{const f=files.find(f=>f.name===path);if(!f)return false;f.content=content;return true;},createWorkspaceFolder:path=>{if(!path||path.includes('..'))return false;return true;},importFile:(path,content)=>{files.push({id:'c',name:path,content,active:false,attached:true});return true;}};
 const sandbox={window:{CCProjectFolders:folderApi},Date,Promise,Error,JSON,String,Math};
 vm.runInNewContext(adapterSource,sandbox);
 const tools=sandbox.window.CCProjectTools;
@@ -32,7 +32,7 @@ assert.ok(tools.getProposal(proposal.proposalId));
 assert.equal(await tools.rejectProposal(proposal.proposalId),true);assert.equal(tools.getProposal(proposal.proposalId),null);
 const proposal2=JSON.parse(await tools.execute(app,'workspace_propose_file',{path:'src/new.js',content:'new file content'}));
 assert.equal((await tools.applyProposal(proposal2.proposalId)).applied,true);
-assert.equal(files.find(f=>f.name==='src/new.js').content,'new file content');
+assert.equal(files.find(f=>f.name==='src/new.js').content,'new file content');const edit=JSON.parse(await tools.execute(app,'workspace_propose_file',{path:'instructions.md',content:'Updated instructions'}));assert.equal(edit.kind,'edit');assert.equal(edit.beforePreview,'Follow the instructions.');assert.equal((await tools.applyProposal(edit.proposalId)).applied,true);assert.equal(files.find(f=>f.name==='instructions.md').content,'Updated instructions');
 assert.equal(tools.getProposal(proposal2.proposalId),null);
 assert.throws(()=>tools.execute(app,'workspace_propose_file',{path:'../escape.js',content:'x'}),/Invalid relative file path/);
 assert.throws(()=>tools.execute(app,'workspace_propose_file',{path:'src/open.js',content:'overwrite'}),/already exists/);
