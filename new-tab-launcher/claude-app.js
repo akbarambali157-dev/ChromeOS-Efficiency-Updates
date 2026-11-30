@@ -65,8 +65,11 @@
     var query=($('fileTreeSearch')&&$('fileTreeSearch').value||'').trim().toLowerCase();
     var visible=files.filter(function(f){return !query||f.name.toLowerCase().indexOf(query)>=0;});
     if($('fileTreeCount'))$('fileTreeCount').textContent=visible.length+' / '+files.length;
-    if(!visible.length){list.appendChild(el('p','empty',files.length?'No matching files.':'No files yet. Press + to make one.'));return;}
+    if(!visible.length&&!savedFolders.length){list.appendChild(el('p','empty',files.length?'No matching files.':'No files yet. Press + to make one.'));return;}
     var root={dirs:{},files:[]};
+    var savedFolders=Array.isArray((projectData[activeProjectId]||{}).workspaceFolders)?projectData[activeProjectId].workspaceFolders:[];
+    savedFolders.forEach(function(folder){if(query&&String(folder).toLowerCase().indexOf(query)<0)return;var parts=String(folder).split('/'),cur=root;parts.forEach(function(p){if(!cur.dirs[p])cur.dirs[p]={dirs:{},files:[]};cur=cur.dirs[p;});});
+
     visible.forEach(function(f){var parts=String(f.name||'').split('/').filter(Boolean),cur=root;for(var i=0;i<parts.length-1;i++){var p=parts[i];if(!cur.dirs[p])cur.dirs[p]={dirs:{},files:[]};cur=cur.dirs[p];}cur.files.push({file:f,label:parts[parts.length-1]||f.name});});
     function fileRow(item,depth){
       var f=item.file,row=el('div','filerow'+(activeFile&&f.id===activeFile.id?' on':''));row.style.paddingLeft=(8+depth*13)+'px';row.title=f.name;
