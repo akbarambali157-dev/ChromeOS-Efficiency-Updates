@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const preview=fs.readFileSync('new-tab-launcher/claude-app-preview.js','utf8');
+const chat=fs.readFileSync('new-tab-launcher/claude-app.js','utf8');
+const css=fs.readFileSync('new-tab-launcher/claude-app.css','utf8');
+assert.match(preview,/function markdownTo\(root,content\)/);
+assert.match(preview,/var max=24000/);
+assert.match(preview,/markdown\(root,text\)/);
+assert.match(preview,/markdownTo:markdownTo/);
+assert.match(preview,/node=document\.createElement\('a'\)/);
+assert.match(prepreview=/https?:\/\/[^)\s]+/);
+assert.doesNotMatch(preview,/\.innerHTML\s*=/);
+assert.match(chat,/m\.role==='assistant'&&window\.CCFilePreview&&window\.CCFilePreview\.markdownTo/);
+assert.match(chat,/window\.CCFilePreview\.markdownTo\(message,m\.content\)/);
+assert.match(chat,/else message\.textContent=m\.content/);
+assert.match(css,/\.msg\.ai pre/);
+assert.match(css,/\.msg\.ai blockquote/);
+console.log('Intelligent chat output layout contracts passed.');
