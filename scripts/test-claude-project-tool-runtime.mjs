@@ -35,7 +35,7 @@ assert.equal((await tools.applyProposal(proposal2.proposalId)).applied,true);
 assert.equal(files.find(f=>f.name==='src/new.js').content,'new file content');const edit=JSON.parse(await tools.execute(app,'workspace_propose_file',{path:'instructions.md',content:'Updated instructions'}));assert.equal(edit.kind,'edit');assert.equal(edit.beforePreview,'Follow the instructions.');assert.equal((await tools.applyProposal(edit.proposalId)).applied,true);assert.equal(files.find(f=>f.name==='instructions.md').content,'Updated instructions');
 assert.equal(tools.getProposal(proposal2.proposalId),null);
 assert.throws(()=>tools.execute(app,'workspace_propose_file',{path:'../escape.js',content:'x'}),/Invalid relative file path/);
-assert.throws(()=>tools.execute(app,'workspace_propose_file',{path:'src/open.js',content:'overwrite'}),/already exists/);
+const overwrite=JSON.parse(await tools.execute(app,'workspace_propose_file',{path:'src/open.js',content:'overwrite'}));assert.equal(overwrite.kind,'edit','existing files must be proposed as edits, not rejected');
 assert.throws(()=>tools.execute(app,'workspace_propose_file',{path:'x.js',content:'x'.repeat(1048577)}),/1 MiB/);
 assert.deepEqual(JSON.parse(await tools.execute(app,'project_folder_status',{})),{connected:true,permission:'granted'});
 assert.deepEqual(JSON.parse(await tools.execute(app,'project_list_files',{})),[{path:'notes.md'}]);
