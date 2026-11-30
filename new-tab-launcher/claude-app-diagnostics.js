@@ -44,7 +44,7 @@
   }
   function report(results){
     var lines=['Claude Mini-App Diagnostics','Time: '+new Date().toLocaleString(),'','Checks:'];
-    results.forEach(function(r){lines.push((r.ok?'PASS':'FAIL')+' — '+r.name+': '+redactText(r.detail);});
+    results.forEach(function(r){lines.push((r.ok?'PASS':'FAIL')+' — '+r.name+': '+redactText(r.detail));});
     if(errors.length){lines.push('','Captured errors (redacted, most recent '+errors.length+'):');errors.forEach(function(e){lines.push('- '+e.type+': '+redactText(e.message)+' ('+safeSource(e.source)+':'+e.line+':'+e.column+')');});}
     lines.push('','Troubleshooting: If checks fail, reload once. If the same failure returns, copy this report and share it without adding credentials or file contents. This is a structural check, not live provider, browser, or Chromebook testing.','Privacy: report is bounded and excludes saved file contents and keys; review it before sharing.');
     return lines.join('\n').slice(0,20000);
