@@ -804,3 +804,12 @@ body.cc .activity-step{display:flex;gap:8px;align-items:baseline;min-width:0;bor
 body.cc .activity-step strong{font-size:10px;color:var(--cc-text,#c7e9df);font-weight:600;flex:0 0 auto}
 body.cc .activity-step small{font-size:10px;color:var(--cc-text-muted,#91a3b7);min-width:0;overflow-wrap:anywhere}
 @media(max-width:600px){body.cc .activity-step{flex-direction:column;gap:1px}}
+
+/* Batch 5: context inspector readability */
+#dlgContext{width:min(760px,calc(100vw - 24px));max-height:88vh;padding:0;border:1px solid #2b3a4b;border-radius:14px;background:#101720;color:#dce8f3;box-shadow:0 20px 70px #0009}
+#dlgContext::backdrop{background:#05080cbb}
+#dlgContext .context-summary{padding:12px 18px 8px}
+#dlgContext .context-items{max-height:42vh}
+#dlgContext .context-dialog-foot{gap:12px;flex-wrap:wrap}
+#contextBudget{display:block;line-height:1.5;flex:1;min-width:180px}
+@media(max-width:500px){#dlgContext .context-summary{grid-template-columns:1fr 1fr}#dlgContext .context-summary .project-stat:first-child{grid-column:1/-1}#dlgContext .context-dialog-foot{align-items:stretch;flex-direction:column}}
