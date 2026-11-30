@@ -20,7 +20,7 @@ const tools=sandbox.window.CCProjectTools;
 assert.ok(tools,'adapter should install API');
 assert.ok(tools.definitions.some(d=>d.name==='workspace_read_file'),'internal workspace read tool exists');assert.ok(tools.definitions.some(d=>d.name==='workspace_create_folder'),'internal folder creation tool exists');
 assert.ok(tools.definitions.some(d=>d.name==='project_read_file'),'external folder read tool remains');
-assert.equal(JSON.parse(await tools.execute(app,'workspace_status',{})).externalFolderRequired,false);assert.deepEqual(JSON.parse(await tools.execute(app,'workspace_create_folder',{path:'new/nested'})),{created:true,path:'new/nested'});await assert.rejects(tools.execute(app,'workspace_create_folder',{path:'../bad'}),/Invalid relative folder path/);
+assert.equal(JSON.parse(await tools.execute(app,'workspace_status',{})).externalFolderRequired,false);assert.deepEqual(JSON.parse(await tools.execute(app,'workspace_create_folder',{path:'new/nested'})),{created:true,path:'new/nested'});assert.throws(()=>tools.execute(app,'workspace_create_folder',{path:'../bad'}),/Invalid relative folder path/);
 assert.deepEqual(JSON.parse(await tools.execute(app,'workspace_list_files',{})).map(f=>f.name),['instructions.md','src/open.js']);
 assert.equal(JSON.parse(await tools.execute(app,'workspace_read_file',{path:'src/open.js'})).content,'open file content');
 assert.equal(JSON.parse(await tools.execute(app,'workspace_read_file',{path:'instructions.md'})).content,'Follow the instructions.');
