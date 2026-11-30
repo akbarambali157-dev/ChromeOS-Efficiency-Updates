@@ -4,7 +4,7 @@ const preview=fs.readFileSync('new-tab-launcher/claude-app-preview.js','utf8');
 const chat=fs.readFileSync('new-tab-launcher/claude-app.js','utf8');
 const css=fs.readFileSync('new-tab-launcher/claude-app.css','utf8');
 assert.match(preview,/function markdownTo\(root,content\)/);
-assert.match(preview,/var max=24000/);
+assert.match(preview,/max=24000/);
 assert.match(preview,/markdown\(root,text\)/);
 assert.match(preview,/markdownTo:markdownTo/);
 assert.match(preview,/node=document\.createElement\('a'\)/);
