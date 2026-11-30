@@ -68,7 +68,7 @@
     if(!visible.length&&!savedFolders.length){list.appendChild(el('p','empty',files.length?'No matching files.':'No files yet. Press + to make one.'));return;}
     var root={dirs:{},files:[]};
     var savedFolders=Array.isArray((projectData[activeProjectId]||{}).workspaceFolders)?projectData[activeProjectId].workspaceFolders:[];
-    savedFolders.forEach(function(folder){if(query&&String(folder).toLowerCase().indexOf(query)<0)return;var parts=String(folder).split('/'),cur=root;parts.forEach(function(p){if(!cur.dirs[p])cur.dirs[p]={dirs:{},files:[]};cur=cur.dirs[p;});});
+    savedFolders.forEach(function(folder){if(query&&String(folder).toLowerCase().indexOf(query)<0)return;var parts=String(folder).split('/'),cur=root;parts.forEach(function(p){if(!cur.dirs[p])cur.dirs[p]={dirs:{},files:[]};cur=cur.dirs[p];});});
 
     visible.forEach(function(f){var parts=String(f.name||'').split('/').filter(Boolean),cur=root;for(var i=0;i<parts.length-1;i++){var p=parts[i];if(!cur.dirs[p])cur.dirs[p]={dirs:{},files:[]};cur=cur.dirs[p];}cur.files.push({file:f,label:parts[parts.length-1]||f.name});});
     function fileRow(item,depth){
