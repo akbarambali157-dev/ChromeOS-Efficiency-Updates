@@ -53,3 +53,9 @@ Resume **Batch 5 — Projects & Context Inspector**. PR #49 is a first slice, no
 - These are checkpoint-specific CI results; the list is not a single fresh full-suite run against the present main SHA. The upcoming PR will trigger CI again.
 
 **Release status: implementation checkpoints merged, but final release acceptance remains blocked on the manual/device QA items above.**
+
+## Priority 8 completion confirmation
+- PR #54 merged: ca77073ea6e67204732db7670a8b598cfeba39c0.
+- Fresh full workflow run **46503892883** succeeded on PR head **32c2ae976e236d33cc33d5044d75a88fd2f6be36**.
+- Workflow path filters were expanded to trigger on the overhaul continuation/handoff documents, so checkpoint documentation now runs regression CI.
+- Priority 8 is complete. Proceed to Batch 5 with fresh source audit and incremental commits/checkpoints.
