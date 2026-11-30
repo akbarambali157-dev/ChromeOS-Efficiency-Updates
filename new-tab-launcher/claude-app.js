@@ -843,6 +843,7 @@
   $('filePicker').addEventListener('change', function(){importLocalFiles('filePicker');});
   $('folderPicker').addEventListener('change', function(){importLocalFiles('folderPicker');});
   $('newFile').addEventListener('click', newFile);
+  $('newFolder').addEventListener('click',function(){var path=prompt('Folder path (relative to this project):');if(!path)return;if(!createWorkspaceFolder(path)){say('chatStatus','Folder path is invalid or already exists. Use a safe relative path.',true);return;}say('chatStatus','Created workspace folder '+path+'.');});
   if($('fileTreeSearch'))$('fileTreeSearch').addEventListener('input',renderFiles);
   document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='p'&&!e.shiftKey){e.preventDefault();$('fileTreeSearch').focus();$('fileTreeSearch').select();}else if(e.key==='Escape'&&document.activeElement===$('fileTreeSearch')){$('fileTreeSearch').value='';renderFiles();}});
   $('newLog').addEventListener('click', newLog);
