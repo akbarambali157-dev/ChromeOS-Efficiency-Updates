@@ -8,6 +8,8 @@ on:
       - 'marketplace/catalogue/**'
       - 'scripts/**'
       - 'README.md'
+      - 'CLAUDE_OVERHAUL-*.md'
+      - 'CLAUDE_OVERHAUL_CONTINUATION.md'
       - '.github/workflows/mini-app-validation.yml'
   pull_request:
     paths:
