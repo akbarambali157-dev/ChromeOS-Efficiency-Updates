@@ -19,8 +19,6 @@
     }else{
       add('tasks','Define a first task','Add a small, concrete next step to make progress easier to track.','task-input','Add task');
     }
-    if(!String(p.instructions||'').trim()&&!suggestions.some(function(s){return s.id==='instructions';}))
-      add('instructions','Add project instructions','Set the project goal, constraints, or preferred workflow for future sessions.','instructions','Edit instructions');
     return suggestions.slice(0,3);
   }
   g.CCWorkspaceSuggestions={build:build};
