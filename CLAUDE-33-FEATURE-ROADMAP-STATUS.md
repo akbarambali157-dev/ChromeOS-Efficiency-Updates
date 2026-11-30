@@ -37,7 +37,7 @@
 | 23 | Adaptive workspace | Partial / re-audit | PR #33 workspace presets, PR #32 focus mode; verify adaptivity/preset behavior end-to-end. |
 | 24 | Task Center | Partial / re-audit | PR #40 task priorities; verify persistence, state transitions and integration. |
 | 25 | Observable work timeline | Merged evidence | PR #46 bounded activity timeline; verify runtime display. |
-| 26 | Smart workspace suggestions | Audit required | No clear feature-specific merged evidence in retrieved checkpoint; inspect current source and implement if missing. |
+| 26 | Smart workspace suggestions | Implemented on PR #60 (CI pending) | Source audit confirmed project dashboard had stats/tasks/notes but no contextual next-step suggestions. New deterministic suggestions use file count, conversation count, and task completion/priority; buttons route to existing controls. PR #60 adds runtime contract tests; merge only after CI green. |
 | 27 | Interactive task plans | Partial / re-audit | Plan mode and task-priority features exist; verify approval/step execution semantics and UX. |
 | 28 | Intelligent output layouts | Audit required | No clear feature-specific evidence in retrieved checkpoint; inspect current code before design/implementation. |
 | 29 | Quality/review panel | Partial / re-audit | PR #46 file-change review, P2 quality contract and P7 preflight; assess remaining quality panel scope. |
@@ -54,3 +54,12 @@
 5. Keep user-only Chromebook/mobile visual QA, provider QA, and performance measurements separate from CI claims.
 
 **Do not claim “X remaining” until the feature-by-feature re-audit is complete.** The 33 items overlap with PR batches and later priorities, so historical completion counts are unreliable.
+
+
+## Feature 26 audit and implementation checkpoint (2026-11-30)
+- Source audit: `new-tab-launcher/claude-app-workspaces.js` project dashboard refresh renders summary stats, task list, and notes; no suggestions existed.
+- Implementation branch: `roadmap-smart-workspace-suggestions`; PR #60.
+- Added `claude-app-suggestions.js`, a deterministic, bounded (3 cards), provider-free suggestion engine. It proposes file setup, first conversation, task focus, or next milestone based on project metadata.
+- Suggestions use existing navigation/task controls, are text-rendered, responsive, and keyboard focus-visible; no project file contents are read for suggestions.
+- Test: `scripts/test-claude-smart-workspace-suggestions.mjs`, wired to CI. Validation pending at checkpoint update.
+- Manual Chromebook/mobile QA not performed.
