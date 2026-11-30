@@ -267,3 +267,11 @@ The older checkpoint above stating that Batch 5 is not authorized is superseded 
 - Updated dialog privacy/troubleshooting explanation.
 - Branch: `priority6-diagnostics-safe-report`; implementation CI pending. No browser/device QA.
 - Next: review diff, run PR CI, correct failures, merge only if green, then update this checkpoint with exact merge and CI evidence.
+
+
+### Priority 6 completion — merged
+- PR #52 merged to main. Merge commit: `41a413d8f1b00baa0d570bf138d733747dee57fe`.
+- CI run **46497841336 (#508)** passed on head `6237b2d40e7bc2a95289f3466af3291b0dc63799`; diagnostics test passed after a failure revealed bare `token=` was not covered by redaction. The pattern was corrected and the full validation workflow passed.
+- Confirmed test coverage: bearer/key/token/password redaction, source URL query/fragment removal, bounded newest-20 error history, 20,000-character report limit, and troubleshooting/privacy content.
+- Browser/provider/Chromebook QA remains pending.
+- **Next priority (Priority 7):** complete a truthful coding-workspace validation feedback loop: review what the existing diagnostics and external GitHub validation actually cover, add project/file-level lightweight preflight checks that never execute user code, expose actionable warnings and fixes, and regression-test the behavior before merge.
