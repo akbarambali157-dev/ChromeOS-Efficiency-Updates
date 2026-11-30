@@ -7,7 +7,7 @@ const css=fs.readFileSync('new-tab-launcher/claude-app.css','utf8');
 
 assert.ok(app.includes('getContextDetails: function ()'), 'Context inspector data API must exist');
 assert.ok(app.includes('conversation:{messageCount:messages.length,characters:historyChars,estimatedTokens:Math.ceil(historyChars/4),maxMessages:HISTORY,maxCharacters:HISTORY_CHARS}'), 'Current conversation metrics should be metadata-only');
-assert.ok(app.includes('estimatedTokens') && app.includes('Shared file context cap:') && app.includes('48,000 characters'), 'Inspector must show estimated token usage and attached file budget');
+assert.ok(app.includes('estimatedTokens') && app.includes('Attached files:') && app.includes('48,000 chars'), 'Inspector must show estimated token usage and attached file budget');
 assert.ok(app.includes('Project metadata:') && app.includes('Current conversation:'), 'Inspector must separate metadata and history estimates');
 assert.ok(app.includes('d.files.filter(function(f){return f.attached;})'), 'File inclusion toggles and counts must remain');
 assert.ok(html.includes('id="dlgContext"') && html.includes('Project Context Inspector'), 'Context inspector dialog should be discoverable and labeled');
