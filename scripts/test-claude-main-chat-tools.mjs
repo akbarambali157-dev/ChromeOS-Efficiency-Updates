@@ -9,5 +9,5 @@ assert.match(app,/renderChatFolderProposal/,'Main chat must surface project-file
 assert.match(app,/toolCount>=4/,'Tool calls must have a bounded limit');
 assert.match(app,/applyProposal\(proposalId\)/,'File proposals must require explicit user approval');
 assert.match(adapter,/approvalRequired:true/,'Project tool write proposals must be approval-gated');
-assert.match(adapter,/project_propose_file/,'Adapter must include a write-proposal tool');assert.match(adapter,/workspace_read_file/,'Internal workspace read tools are available');assert.match(adapter,/workspace_create_folder/,'Internal workspace folder creation is available');assert.match(app,/workspace_create_folder/,'Main chat adapter knows the internal folder tool');assert.match(app,/workspace_create_folder/,'Tool definitions include internal folder creation');
+assert.match(adapter,/project_propose_file/,'Adapter must include a write-proposal tool');assert.match(adapter,/workspace_read_file/,'Internal workspace read tools are available');assert.match(adapter,/workspace_create_folder/,'Internal workspace folder creation is available');assert.match(app,/WORKSPACE AND PROJECT TOOLS:/,'Main chat prompt describes the unified internal and external workspace tools');
 console.log('Main chat project-tool integration contracts passed.');
