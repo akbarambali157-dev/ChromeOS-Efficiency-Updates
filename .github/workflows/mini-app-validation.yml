@@ -85,6 +85,8 @@ jobs:
         run: node scripts/test-claude-main-chat-tools.mjs
       - name: Validate Priority 2 coding quality and UI verification contract
         run: node scripts/test-claude-coding-quality-contract.mjs
+      - name: Validate Batch 5 project context inspector
+        run: node scripts/test-claude-project-context-inspector.mjs
       - name: Test main-chat project-tool loop behavior
         run: node scripts/test-claude-main-chat-tool-loop.mjs
       - name: Validate AI Team run guard and design
