@@ -245,3 +245,10 @@ The older checkpoint above stating that Batch 5 is not authorized is superseded 
 - PR #50 merged after CI run **46495696280 (run #503) succeeded**. The initial CI run #502 failed only because the new test's declaration-string assertion did not match the actual combined variable declaration; corrected and rerun successfully.
 - Squash merge SHA: `c24e9ce5016f2a66230ab1067257fffd31da10c4`.
 - Priority 3/4 implementation and regression checks are merged to main. Provider/live answer tests and Chromebook/browser visual QA remain manual and unverified.
+
+## Priority 5 — project/context lifecycle isolation (2026-11-30)
+- Audit found a concrete cross-context draft risk: the delayed draft-save callback previously read the active project/conversation when it fired, rather than capturing the context and text when scheduled. A quick project or conversation switch could therefore store a draft under the destination context.
+- Fixed draft saving to capture the exact project+conversation key and text when the timer is scheduled; flushes pending draft data before project loads, new conversations, and conversation selection changes.
+- Context Inspector now shows the active project name, stable project ID, and workspace project count, improving visibility into which context is being inspected.
+- Added `scripts/test-claude-priority5-project-isolation.mjs` and wired it into CI.
+- Pending: CI, PR review, and browser/device QA. This is a targeted lifecycle-isolation fix, not an exhaustive proof of every workspace isolation path.
