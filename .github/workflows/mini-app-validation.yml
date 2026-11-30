@@ -91,6 +91,8 @@ jobs:
         run: node scripts/test-claude-priority3-4-quality.mjs
       - name: Validate Priority 5 project and conversation isolation
         run: node scripts/test-claude-priority5-project-isolation.mjs
+      - name: Validate Priority 6 diagnostics privacy and report bounds
+        run: node scripts/test-claude-priority6-diagnostics.mjs
       - name: Test main-chat project-tool loop behavior
         run: node scripts/test-claude-main-chat-tool-loop.mjs
       - name: Validate AI Team run guard and design
