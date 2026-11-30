@@ -27,3 +27,10 @@ Batch 5 is in progress. The original PR #49 Context Inspector was a first slice,
 
 ## Re-entry instructions
 Read this document and CLAUDE_OVERHAUL_CONTINUATION.md before continuing. Current branch: batch5-context-inspector-completion. Preserve the 33-feature roadmap and P8 release checkpoint. Do not mark Batch 5 complete until all implementable scope is done, CI passes, and manual QA gaps are explicit.
+
+
+## C1 implementation checkpoint (not merged)
+- Shared helper `analyzeContextPacking` now computes file priority, actual packed-character use including truncation marker, and per-file status.
+- Prompt assembly now uses that helper; Inspector shows full/partial/omitted/excluded/empty, budget use, project metadata inclusion counts, conversation title/ID and bounded history summary.
+- Runtime and contract tests added/wired. CI is currently not green due stale brittle contracts being aligned with the new shared helper. Latest branch commit checkpoint: 3455eae418a4170f3b0404f39ac8b436b5ef6c93.
+- Next: fresh Actions run after latest test fixes, fix any remaining assertions/runtime failures, then review the actual analyzer for edge cases, update docs and merge only after green.
