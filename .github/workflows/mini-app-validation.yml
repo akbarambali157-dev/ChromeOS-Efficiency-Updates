@@ -99,6 +99,8 @@ jobs:
         run: node scripts/test-claude-priority6-diagnostics.mjs
       - name: Validate Priority 7 project preflight checks
         run: node scripts/test-claude-priority7-preflight.mjs
+      - name: Validate Batch 5 shared context packing
+        run: node scripts/test-claude-context-packing.mjs
       - name: Test main-chat project-tool loop behavior
         run: node scripts/test-claude-main-chat-tool-loop.mjs
       - name: Validate AI Team run guard and design
