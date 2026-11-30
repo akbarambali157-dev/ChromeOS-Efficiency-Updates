@@ -379,3 +379,11 @@ Device/provider/browser QA remains user-only and must be listed separately.
 - Smart suggestions are deterministic, capped at three, based on file/conversation/task metadata, and wired to existing project controls; no extra provider request or project-content reads.
 - Next: audit Features 12 (Artifacts), 16 (Micro-interactions), and 28 (Intelligent output layouts) against source/tests before choosing the next implementation batch.
 - Manual Chromebook/mobile QA pending.
+
+
+## Feature 28 — structured chat output (partial, merged)
+- PR #61 merged at `b491496824d9181939a81cf27d32619d1f0d5016`.
+- CI run `46508616820` passed on head `020aff6d32723e65541d8930fc167490dff70b6e`.
+- Assistant chat now uses safe DOM-based Markdown rendering bounded to 24,000 characters; headings, paragraphs, lists, blockquotes, fenced code, inline formatting and HTTP(S) links are supported. User messages/fallback remain text-only. No `innerHTML` in the chat rendering path.
+- Scope is partial: adaptive tables/cards, artifact views, and other structured output modes remain open. Manual Chromebook/mobile QA pending.
+- Next: audit Features 12 (Artifacts) and 16 (Micro-interactions), then continue feature 28 beyond Markdown with specific acceptance tests; keep feature 28 partial until broader coverage is demonstrated.
