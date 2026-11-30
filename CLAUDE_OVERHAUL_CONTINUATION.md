@@ -371,3 +371,11 @@ Device/provider/browser QA remains user-only and must be listed separately.
 - CI run 46507533890 was in progress at the initial check; no passing/failing conclusion recorded yet.
 - Manual Chromebook/mobile QA remains pending.
 - Next: finish PR #60 CI, fix if needed, merge only when green; then continue source-level audit of Features 12, 16, and 28, prioritizing actual gaps and retaining the full 33-feature scope.
+
+
+## Feature 26 — Smart workspace suggestions (completed)
+- PR #60 merged to main at `4539aa6acb73b7dac2521e7db31b0e937e7dfbf4`.
+- CI run `46507533890` passed on code head `ffc2080ff44fd09044df38cd9f61178b422c6915`; checkpoint/documentation CI run `46507693801` passed on `31a6f67eff57c94693b08d12ee45823c501b8b91` with 45 successful steps.
+- Smart suggestions are deterministic, capped at three, based on file/conversation/task metadata, and wired to existing project controls; no extra provider request or project-content reads.
+- Next: audit Features 12 (Artifacts), 16 (Micro-interactions), and 28 (Intelligent output layouts) against source/tests before choosing the next implementation batch.
+- Manual Chromebook/mobile QA pending.
