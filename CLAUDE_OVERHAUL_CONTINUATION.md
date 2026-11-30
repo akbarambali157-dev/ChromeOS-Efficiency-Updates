@@ -297,3 +297,9 @@ The older checkpoint above stating that Batch 5 is not authorized is superseded 
 - P8 added a release/handoff checklist separating confirmed merged work, automated evidence, and manual QA. The 33-feature list is preserved; no feature is silently removed or marked done without evidence.
 - Manual blockers remain: Chromebook/mobile visual and interaction QA, real-provider behavior, persistence/recovery smoke checks in-browser, performance measurements on target device, accessibility review with assistive technology, and user release acceptance.
 - Next: return to Batch 5 Projects & Context Inspector. PR #49 is only an initial slice; complete lifecycle/context visibility and project isolation, with small CI checkpoints. After Batch 5, continue the remaining 33-feature roadmap in feature-sized batches, updating checkpoints whenever context may fill.
+
+### Priority 8 completion — merged and verified
+- Handoff/release audit PR #54 merged; merge SHA ca77073ea6e67204732db7670a8b598cfeba39c0.
+- Fresh full mini-app validation workflow run 46503892883 on PR head 32c2ae976e236d33cc33d5044d75a88fd2f6be36 succeeded.
+- Documentation path filters were added so future overhaul checkpoint/handoff docs trigger the mini-app regression workflow. The latest workflow run succeeded after this filter update.
+- Priority 8 complete. Next authorized task is Batch 5, Projects & Context Inspector, starting with a fresh audit and finishing the remaining scope beyond PR #49's initial slice. Maintain incremental checkpoint commits and a handoff file whenever context nears its limit.
