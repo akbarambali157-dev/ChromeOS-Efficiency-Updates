@@ -2,7 +2,7 @@ import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:asser
 const source=fs.readFileSync(new URL('../new-tab-launcher/claude-app-project-tools.js',import.meta.url),'utf8');
 let applied=0;const calls=[];const api={applyProposal:p=>{applied++;return Promise.resolve({applied:true,path:p.path});},status:id=>Promise.resolve({connected:true,permission:'granted'}),list:id=>Promise.resolve([{path:'src/a.js'}]),read:(id,p)=>Promise.resolve({path:p,content:'ok'}),search:(id,q,o)=>Promise.resolve({query:q,matches:[],options:o}),proposeWrite:(id,p,c)=>Promise.resolve({projectId:id,path:p,kind:'create',before:null,after:c,createdAt:1})};
 const ctx={window:{CCProjectFolders:api},JSON,Promise,String,Math};vm.runInNewContext(source,ctx);
-const app={getProjectInfo:()=>({id:'demo'})};assert.equal(ctx.window.CCProjectTools.definitions.length,5);
+const app={getProjectInfo:()=>({id:'demo'})};assert.ok(ctx.window.CCProjectTools.definitions.length>=10,'internal and external workspace tool sets are registered');
 assert.equal(JSON.parse(await ctx.window.CCProjectTools.execute(app,'project_folder_status',{})).connected,true);
 assert.deepEqual(JSON.parse(await ctx.window.CCProjectTools.execute(app,'project_list_files',{})),[{path:'src/a.js'}]);
 assert.equal(JSON.parse(await ctx.window.CCProjectTools.execute(app,'project_read_file',{path:'src/a.js'})).content,'ok');
