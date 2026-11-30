@@ -252,3 +252,9 @@ The older checkpoint above stating that Batch 5 is not authorized is superseded 
 - Context Inspector now shows the active project name, stable project ID, and workspace project count, improving visibility into which context is being inspected.
 - Added `scripts/test-claude-priority5-project-isolation.mjs` and wired it into CI.
 - Pending: CI, PR review, and browser/device QA. This is a targeted lifecycle-isolation fix, not an exhaustive proof of every workspace isolation path.
+
+### Priority 5 completion
+- PR #51 merged after CI run **46496598092 (run #505) passed**, with all 37 validation steps successful.
+- Squash merge commit: `5da345b35b4d0a252b75695eb1a9f79d78104e43`.
+- Implemented and tested draft-context capture/flush around project and conversation switches; context inspector now exposes active project ID and workspace project count.
+- Browser/Chromebook visual QA remains pending. Priority 5 is a focused lifecycle-isolation fix, not proof of every isolation path.
