@@ -13,14 +13,14 @@ const folderApi={
  proposeWrite:async (id,path,content)=>(calls.push(['propose',id,path,content]),proposals),
  applyProposal:async p=>(calls.push(['apply',p]),{applied:true,path:p.path})
 };
-const app={getProjectInfo:()=>({id:'project-abc',name:'Demo',fileCount:files.length}),getWorkspaceFiles:()=>files.map(f=>({id:f.id,name:f.name,active:f.active,attached:f.attached,characters:f.content.length})),readWorkspaceFile:path=>files.find(f=>f.name===path)||null,getWorkspaceFolders:()=>['docs'],writeWorkspaceFile:(path,content)=>{const f=files.find(f=>f.name===path);if(!f)return false;f.content=content;return true;},createWorkspaceFolder:path=>{if(!path||path.includes('..'))return false;return true;},importFile:(path,content)=>{files.push({id:'c',name:path,content,active:false,attached:true});return true;}};
+const app={getProjectInfo:()=>({id:'project-abc',name:'Demo',fileCount:files.length}),getWorkspaceFiles:()=>files.map(f=>({id:f.id,name:f.name,active:f.active,attached:f.attached,characters:f.content.length})),readWorkspaceFile:path=>files.find(f=>f.name===path)||null,getWorkspaceFolders:()=>['docs'],writeWorkspaceFile:(path,content)=>{const f=files.find(f=>f.name===path);if(!f)return false;f.content=content;return true;},createWorkspaceFolder:path=>Promise.resolve(!!path&&!path.includes('..')),importFile:(path,content)=>{files.push({id:'c',name:path,content,active:false,attached:true});return true;}};
 const sandbox={window:{CCProjectFolders:folderApi},Date,Promise,Error,JSON,String,Math};
 vm.runInNewContext(adapterSource,sandbox);
 const tools=sandbox.window.CCProjectTools;
 assert.ok(tools,'adapter should install API');
 assert.ok(tools.definitions.some(d=>d.name==='workspace_read_file'),'internal workspace read tool exists');assert.ok(tools.definitions.some(d=>d.name==='workspace_create_folder'),'internal folder creation tool exists');
 assert.ok(tools.definitions.some(d=>d.name==='project_read_file'),'external folder read tool remains');
-assert.equal(JSON.parse(await tools.execute(app,'workspace_status',{})).externalFolderRequired,false);assert.deepEqual(JSON.parse(await tools.execute(app,'workspace_create_folder',{path:'new/nested'})),{created:true,path:'new/nested'});assert.throws(()=>tools.execute(app,'workspace_create_folder',{path:'../bad'}),/Invalid relative folder path/);
+assert.equal(JSON.parse(await tools.execute(app,'workspace_status',{})).externalFolderRequired,false);assert.deepEqual(JSON.parse(await tools.execute(app,'workspace_create_folder',{path:'new/nested'})),{created:true,path:'new/nested'});await assert.rejects(tools.execute(app,'workspace_create_folder',{path:'../bad'}),/Invalid relative folder path/);
 assert.deepEqual(JSON.parse(await tools.execute(app,'workspace_list_files',{})).map(f=>f.name),['instructions.md','src/open.js']);
 assert.equal(JSON.parse(await tools.execute(app,'workspace_read_file',{path:'src/open.js'})).content,'open file content');
 assert.equal(JSON.parse(await tools.execute(app,'workspace_read_file',{path:'instructions.md'})).content,'Follow the instructions.');
