@@ -321,3 +321,11 @@ The older checkpoint above stating that Batch 5 is not authorized is superseded 
 4. **B5-C3 tests and CI**: runtime/contract tests for active-file prioritization, truncation, omitted files, context metadata and project switch isolation; full CI.
 5. **B5-C4 audit and checkpoint**: review changes, document exact merge/CI evidence and remaining manual QA.
 Device/provider/browser QA remains user-only and must be listed separately.
+
+
+### Batch 5 — C0 audit checkpoint (2026-11-30)
+- Batch 5 resumed after Priority 8 completion and PR #54/#55 checkpoint merge.
+- Branch: batch5-context-inspector-completion.
+- Audit: existing Inspector shows project identity, attached file count/characters, metadata and conversation message/character/token estimates. Actual packing prioritizes active editor file, partially truncates and omits files at the shared 48,000-character budget, but Inspector does not preview exact packing outcomes.
+- Next implementation: centralize packing calculation so the prompt builder and Inspector share the same file status results; expose conversation title/id and history bounds; add regression coverage.
+- Detailed re-entry instructions: CLAUDE-BATCH5-CONTEXT-INSPECTOR-AUDIT.md.
