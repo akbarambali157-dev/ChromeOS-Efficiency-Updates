@@ -360,3 +360,14 @@ Device/provider/browser QA remains user-only and must be listed separately.
 - Started a conservative evidence-based inventory of all 33 features, avoiding the stale 12/33 completion count. Statuses distinguish merged evidence from partial/re-audit and audit-required.
 - Roadmap audit document: CLAUDE-33-FEATURE-ROADMAP-STATUS.md.
 - Next: source-level re-audit of partial/audit-required features; choose the next small implementation batch based on confirmed gaps. Preserve full 33 items and checkpoint after each batch.
+
+
+## Feature 26 — Smart workspace suggestions (PR #60 checkpoint)
+- Branch: `roadmap-smart-workspace-suggestions`; PR #60 opened against main.
+- Source audit confirmed Projects dashboard already had project stats, tasks, and notes, but no contextual next-action suggestions.
+- Implemented bounded, deterministic suggestions for empty file/conversation state, unfinished/high-priority tasks, and completed projects. Buttons route to existing files/chat/task controls. No provider calls, project-content reads, or dependencies.
+- Added responsive card styles, accessible headings/button labels/focus styles, and a standalone suggestion contract test wired into mini-app CI.
+- Current PR head: ffc2080ff44fd09044df38cd9f61178b422c6915 (check fresh before continuing).
+- CI run 46507533890 was in progress at the initial check; no passing/failing conclusion recorded yet.
+- Manual Chromebook/mobile QA remains pending.
+- Next: finish PR #60 CI, fix if needed, merge only when green; then continue source-level audit of Features 12, 16, and 28, prioritizing actual gaps and retaining the full 33-feature scope.
