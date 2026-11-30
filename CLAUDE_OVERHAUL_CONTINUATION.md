@@ -275,3 +275,9 @@ The older checkpoint above stating that Batch 5 is not authorized is superseded 
 - Confirmed test coverage: bearer/key/token/password redaction, source URL query/fragment removal, bounded newest-20 error history, 20,000-character report limit, and troubleshooting/privacy content.
 - Browser/provider/Chromebook QA remains pending.
 - **Next priority (Priority 7):** complete a truthful coding-workspace validation feedback loop: review what the existing diagnostics and external GitHub validation actually cover, add project/file-level lightweight preflight checks that never execute user code, expose actionable warnings and fixes, and regression-test the behavior before merge.
+
+## Priority 7 — static project/file preflight feedback (implementation checkpoint)
+- Added a lightweight Preflight action for the active project, with project-level duplicate-path, attached-context budget and file-count checks plus file-level empty-file, JSON syntax, CSS brace, HTML duplicate-id/basic-markup and JS/TS delimiter heuristics.
+- Findings show severity, affected file, and suggested next steps. All findings are rendered as text (not HTML) to avoid treating file content as markup.
+- Checks are deliberately heuristic and labeled as such: they do not execute workspace files, do not substitute for full language parsers, real tests, provider checks, or browser/device QA.
+- Added standalone analyzer and regression test; CI wiring is planned in this priority branch, with no run yet.
