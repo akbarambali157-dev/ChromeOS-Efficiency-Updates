@@ -5,7 +5,7 @@
   function redactText(value){
     var s=String(value==null?'':value).slice(0,MAX_ERROR_TEXT);
     s=s.replace(/(bearer\s+)[A-Za-z0-9._~+\/-]+=*/ig,'$1[REDACTED]');
-    s=s.replace(/((?:api[_-]?key|access[_-]?token|refresh[_-]?token|secret|password|authorization)\s*[:=]\s*)[^\s,;]+/ig,'$1[REDACTED]');
+    s=s.replace(/((?:api[_-]?key|access[_-]?token|refresh[_-]?token|token|secret|password|authorization)\s*[:=]\s*)[^\s,;]+/ig,'$1[REDACTED]');
     s=s.replace(/([?&](?:key|token|secret|password|auth)=)[^&\s]+/ig,'$1[REDACTED]');
     s=s.replace(/https?:\/\/[^\s)]+/ig,function(raw){
       try{var u=new URL(raw);return u.origin+u.pathname;}catch(e){return '[URL REDACTED]';}
