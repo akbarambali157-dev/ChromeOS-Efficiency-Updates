@@ -1,29 +1,39 @@
-/* Bounded project-folder tool adapter. All paths are delegated to the
-   project-folder security boundary; no raw filesystem path or host API escapes. */
+/* Project and internal-workspace tool adapter. Internal editor files are available without
+   connecting an external folder. External-folder operations retain their privacy boundary. */
 (function(g){
 'use strict';
 var MAX_OUTPUT=12000,pending=Object.create(null),proposalSeq=0;
 function folders(){if(!g.CCProjectFolders)throw new Error('Project folder tools are not loaded.');return g.CCProjectFolders;}
-function projectId(app){var p=app&&app.getProjectInfo?app.getProjectInfo():null;if(!p||!p.id)throw new Error('Open a project before using project folder tools.');return String(p.id);}
-function clip(value){var s=typeof value==='string'?value:JSON.stringify(value);return s.length>MAX_OUTPUT?s.slice(0,MAX_OUTPUT)+'\n[Output clipped for memory safety.]':s;}
+function clip(value){var s=typeof value==='string'?value:JSON.stringify(value);return s.length>MAX_OUTPUT?s.slice(0,MAX_OUTPUT)+'\\n[Output clipped for memory safety.]':s;}
+function internalFiles(app){if(!app||typeof app.getWorkspaceFiles!=='function')throw new Error('Internal workspace APIs are unavailable. Reload the workspace.');return app.getWorkspaceFiles();}
 var definitions=[
-{name:'project_folder_status',description:'Check whether a local folder is connected to this project and whether access is granted.',parameters:{type:'object',properties:{},additionalProperties:false}},
-{name:'project_list_files',description:'List supported text/code files in the currently selected project folder.',parameters:{type:'object',properties:{},additionalProperties:false}},
-{name:'project_read_file',description:'Read one supported text/code file using a project-relative path.',parameters:{type:'object',properties:{path:{type:'string'}},required:['path'],additionalProperties:false}},
-{name:'project_grep',description:'Search file contents for a literal text query in the selected project folder.',parameters:{type:'object',properties:{query:{type:'string'},maxResults:{type:'integer',minimum:1,maximum:40}},required:['query'],additionalProperties:false}},
-{name:'project_propose_file',description:'Prepare a create/edit proposal for a supported text file. This never writes; the user must review and explicitly apply the proposal.',parameters:{type:'object',properties:{path:{type:'string'},content:{type:'string'}},required:['path','content'],additionalProperties:false}}
+{name:'workspace_status',description:'Report active project and open editor file. Internal workspace is always available; no external folder required.',parameters:{type:'object',properties:{},additionalProperties:false}},
+{name:'workspace_list_files',description:'List files in the internal editor workspace, including nested paths.',parameters:{type:'object',properties:{},additionalProperties:false}},
+{name:'workspace_read_file',description:'Read a file from the internal workspace by relative path. Can read the open file and files excluded from prompt context.',parameters:{type:'object',properties:{path:{type:'string'}},required:['path'],additionalProperties:false}},
+{name:'workspace_propose_file',description:'Propose creation of a new internal workspace file. User approval is required before saving.',parameters:{type:'object',properties:{path:{type:'string'},content:{type:'string'}},required:['path','content'],additionalProperties:false}},
+{name:'project_folder_status',description:'Check whether an external local folder is connected to this project and whether access is granted.',parameters:{type:'object',properties:{},additionalProperties:false}},
+{name:'project_list_files',description:'List supported text/code files in the currently selected external project folder.',parameters:{type:'object',properties:{},additionalProperties:false}},
+{name:'project_read_file',description:'Read one supported text/code file from the external project folder using a project-relative path.',parameters:{type:'object',properties:{path:{type:'string'}},required:['path'],additionalProperties:false}},
+{name:'project_grep',description:'Search file contents in the external connected project folder.',parameters:{type:'object',properties:{query:{type:'string'},maxResults:{type:'integer',minimum:1,maximum:40}},required:['query'],additionalProperties:false}},
+{name:'project_propose_file',description:'Prepare a create/edit proposal for a supported text file in the external folder. User review is required.',parameters:{type:'object',properties:{path:{type:'string'},content:{type:'string'}},required:['path','content'],additionalProperties:false}}
 ];
 function execute(app,name,args){
-args=args&&typeof args==='object'?args:{};var id=projectId(app),api=folders();
+args=args&&typeof args==='object'?args:{};
+if(name==='workspace_status'){var info=app&&app.getProjectInfo?app.getProjectInfo():{},active=internalFiles(app).filter(function(f){return f.active;})[0];return Promise.resolve(clip({project:info.name||'Current project',fileCount:info.fileCount||internalFiles(app).length,activeFile:active?active.name:null,internalWorkspaceAvailable:true,externalFolderRequired:false}));}
+if(name==='workspace_list_files')return Promise.resolve(clip(internalFiles(app)));
+if(name==='workspace_read_file'){var file=app&&app.readWorkspaceFile?app.readWorkspaceFile(String(args.path||'')):null;if(!file)throw new Error('File not found in internal workspace or invalid relative path.');return Promise.resolve(clip(file));}
+if(name==='workspace_propose_file'){var path=String(args.path||''),content=String(args.content===undefined?'':args.content),list=internalFiles(app);if(!path||path.length>500||path.split('/').some(function(p){return !p||p==='.'||p==='..'||/[<>:"|?*\\\\\\u0000-\\u001f]/.test(p);}))throw new Error('Invalid relative file path.');if(list.some(function(f){return f.name.toLowerCase()===path.toLowerCase();}))throw new Error('A file already exists at that path. Propose an edit or choose another path.');if(content.length>1048576)throw new Error('Proposed file exceeds 1 MiB.');var id='workspace-proposal-'+(++proposalSeq)+'-'+Date.now().toString(36);pending[id]={type:'internal-create',app:app,path:path,content:content};return Promise.resolve(clip({status:'proposal_ready',proposalId:id,path:path,kind:'create',afterPreview:content.slice(0,1500),approvalRequired:true}));}
+var api=folders(),id=app&&app.getProjectInfo&&app.getProjectInfo().id;
+if(!id)throw new Error('Open a project before using external-folder tools.');
 if(name==='project_folder_status')return api.status(id).then(clip);
 if(name==='project_list_files')return api.list(id).then(clip);
 if(name==='project_read_file')return api.read(id,String(args.path||'')).then(clip);
 if(name==='project_grep')return api.search(id,String(args.query||''),{maxResults:Math.min(40,Math.max(1,Number(args.maxResults)||30))}).then(clip);
-if(name==='project_propose_file')return api.proposeWrite(id,String(args.path||''),String(args.content===undefined?'':args.content)).then(function(proposal){var proposalId='proposal-'+Date.now().toString(36)+'-'+(++proposalSeq);pending[proposalId]=proposal;return clip({status:'proposal_ready',proposalId:proposalId,path:proposal.path,kind:proposal.kind,beforePreview:String(proposal.before||'').slice(0,1500),afterPreview:String(proposal.after||'').slice(0,1500),approvalRequired:true});});
+if(name==='project_propose_file')return api.proposeWrite(id,String(args.path||''),String(args.content===undefined?'':args.content)).then(function(proposal){var proposalId='proposal-'+Date.now().toString(36)+'-'+(++proposalSeq);pending[proposalId]={type:'external',proposal:proposal};return clip({status:'proposal_ready',proposalId:proposalId,path:proposal.path,kind:proposal.kind,beforePreview:String(proposal.before||'').slice(0,1500),afterPreview:String(proposal.after||'').slice(0,1500),approvalRequired:true});});
 throw new Error('Unknown project tool: '+String(name));
 }
 function getProposal(id){return pending[String(id)]||null;}
-function applyProposal(id){var key=String(id),proposal=pending[key];if(!proposal)return Promise.reject(new Error('This proposal is no longer available. Create a fresh proposal.'));return folders().applyProposal(proposal).then(function(result){delete pending[key];return result;});}
+function applyProposal(id){var key=String(id),p=pending[key];if(!p)return Promise.reject(new Error('This proposal is no longer available. Create a fresh proposal.'));if(p.type==='internal-create'){if(!p.app||typeof p.app.importFile!=='function')return Promise.reject(new Error('Internal file creation is unavailable.'));var ok=p.app.importFile(p.path,p.content);if(!ok)return Promise.reject(new Error('The workspace could not save the new file. Check project storage and file limits.'));delete pending[key];return Promise.resolve({applied:true,path:p.path});}return folders().applyProposal(p.proposal).then(function(result){delete pending[key];return result;});}
 function rejectProposal(id){delete pending[String(id)];return true;}
 g.CCProjectTools=Object.freeze({definitions:definitions,execute:execute,getProposal:getProposal,applyProposal:applyProposal,rejectProposal:rejectProposal});
 })(window);
