@@ -54,3 +54,23 @@ Read this document and CLAUDE_OVERHAUL_CONTINUATION.md before continuing. Curren
 
 ## Next
 Batch 5 implementation is effectively complete after C4 audit and merge. Return to the retained 33-feature roadmap, but do not use historical “12/33” as a remaining count. First create a current, evidence-backed feature-by-feature status matrix and plan the next batch; make checkpoints at each coherent feature group and before context saturation.
+
+
+## C4 final audit — Batch 5 implementation complete (2026-11-30)
+Batch 5 is complete for the implementable scope. PR #49 established the Inspector; PR #56 completed the shared packing preview and identity/metadata visibility. PR #57 checkpoint records the successful verification evidence.
+
+- [x] C0 audit
+- [x] C1 shared packing preview/helper
+- [x] C2 metadata/conversation identity/history visibility
+- [x] C3 regression tests and CI
+- [x] C4 final audit and merge checkpoint
+- [ ] Chromebook/mobile visual QA by user
+- [ ] Live provider QA by user
+
+PR #56 merge commit: 50067ccfec4cb0ce377a8f1f96ad4e8885af64e9.
+CI run: 46505801579, success, on head 0965708fa56177d98030526a8ec521677d3caf20.
+PR #57 checkpoint merge commit: efcff319fcc2a90a655ffb5c73fb6d614e59219e.
+CI run: 46506111969, success, on PR #57 head fe196b179be26d72377267c79cdb506450da9077.
+
+### Next stage — 33-feature roadmap audit
+Before counting remaining features, re-audit all 33 items against current main and merged PRs. Prior historic count 12/33 is stale and features overlap with batches. Create a matrix with evidence/status for each, keep the entire approved scope, then choose the next coherent batch. Checkpoint every batch and write a re-entry note when context is nearing its limit.
