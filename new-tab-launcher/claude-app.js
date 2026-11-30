@@ -109,6 +109,7 @@
     chrome.storage.local.set({ccProjectData:projectData,ccActiveProject:activeProjectId},function(){if(chrome.runtime.lastError)say('chatStatus','Could not save project data. Storage may be full.',true);});
   }
   function loadProject(id) {
+    if(typeof flushDraftForContext==='function')flushDraftForContext();
     if(window.CCWorkspaces&&window.CCWorkspaces.flushProjectNotes)window.CCWorkspaces.flushProjectNotes();
     activeProjectId=id;var data=projectData[id]||{};
     files=Array.isArray(data.files)?data.files.filter(function(f){return f&&typeof f.id==='string'&&typeof f.name==='string'&&typeof f.content==='string'&&safeWorkspacePath(f.name);}).slice(0,MAX_FILES):[];
@@ -285,6 +286,7 @@
   }
 
   function newLog() {
+    flushDraftForContext();
     var l = { id: uid(), title: 'New conversation', when: Date.now(), messages: [] };
     logs.unshift(l);
     if (logs.length > MAX_LOGS) logs = logs.slice(0, MAX_LOGS);
@@ -861,6 +863,7 @@
     renderChat();
   });
   $('logSel').addEventListener('change', function () {
+    flushDraftForContext();
     var id = $('logSel').value;
     activeLog = logs.filter(function (l) { return l.id === id; })[0] || null;
     restoreDraft();
@@ -926,17 +929,25 @@
     $('chatIn').value=(draftStore[key]||'');updateChatInputCount();
     $('chatDraftStatus').textContent=draftStore[key]?'Draft restored':'Drafts save automatically';
   }
-  function saveDraftNow(){
-    var key=currentDraftKey(),value=$('chatIn').value;
+  function saveDraftNow(key,value){
+    key=typeof key==='string'?key:currentDraftKey();
+    value=typeof value==='string'?value:$('chatIn').value;
     draftStore[key]=value;
     chrome.storage.local.set({ccChatDrafts:draftStore},function(){
-      $('chatDraftStatus').textContent=chrome.runtime.lastError?'Draft save unavailable':'Draft saved';
+      // Do not let an older context's callback overwrite the current status.
+      if(draftKey===key)$('chatDraftStatus').textContent=chrome.runtime.lastError?'Draft save unavailable':'Draft saved';
     });
+  }
+  function flushDraftForContext(){
+    if(draftTimer){clearTimeout(draftTimer);draftTimer=null;}
+    saveDraftNow(draftKey||currentDraftKey(),$('chatIn').value);
   }
   function scheduleDraftSave(){
     if(draftTimer)clearTimeout(draftTimer);
+    var key=currentDraftKey(),value=$('chatIn').value;
+    draftKey=key;
     $('chatDraftStatus').textContent='Saving draft…';
-    draftTimer=setTimeout(function(){draftTimer=null;saveDraftNow();},400);
+    draftTimer=setTimeout(function(){draftTimer=null;saveDraftNow(key,value);},400);
   }
   chrome.storage.local.get('ccChatDrafts',function(d){draftStore=d.ccChatDrafts&&typeof d.ccChatDrafts==='object'?d.ccChatDrafts:{};restoreDraft();});
   $('chatIn').addEventListener('input',function(){scheduleDraftSave();});
