@@ -813,3 +813,22 @@ body.cc .activity-step small{font-size:10px;color:var(--cc-text-muted,#91a3b7);m
 #dlgContext .context-dialog-foot{gap:12px;flex-wrap:wrap}
 #contextBudget{display:block;line-height:1.5;flex:1;min-width:180px}
 @media(max-width:500px){#dlgContext .context-summary{grid-template-columns:1fr 1fr}#dlgContext .context-summary .project-stat:first-child{grid-column:1/-1}#dlgContext .context-dialog-foot{align-items:stretch;flex-direction:column}}
+
+/* Priority 3 — consistent, keyboard/touch-friendly interface polish. */
+body.cc .chatlog{line-height:1.55;overflow-wrap:anywhere}
+body.cc .chatlog pre,body.cc .chatlog code{max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
+body.cc .chatlog table{display:block;max-width:100%;overflow-x:auto}
+body.cc .chatrow button,body.cc .workspace-actions button,body.cc .workspace-panel button,body.cc .actbtn{min-height:40px}
+body.cc .chatrow textarea{min-height:72px;max-height:35vh;line-height:1.45;resize:vertical}
+body.cc .workspace-panel input,body.cc .workspace-panel textarea,body.cc .workspace-panel select{min-height:38px}
+body.cc .chatlog a,body.cc .workspace-output a{overflow-wrap:anywhere}
+body.cc :focus-visible{outline:2px solid #83dec0;outline-offset:2px}
+@media(max-width:600px){
+  body.cc .chatlog{padding:9px;gap:8px}
+  body.cc .chatlog pre{font-size:11px}
+  body.cc .workspace-actions{flex-wrap:wrap}
+  body.cc .workspace-actions button{flex:1 1 120px}
+  body.cc .chatrow{padding:8px}
+  body.cc .chatrow textarea{min-height:78px}
+}
+@media(prefers-reduced-motion:reduce){body.cc *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
