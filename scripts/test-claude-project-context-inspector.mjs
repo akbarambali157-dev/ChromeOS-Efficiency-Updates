@@ -6,10 +6,10 @@ const html=fs.readFileSync('new-tab-launcher/claude-app.html','utf8');
 const css=fs.readFileSync('new-tab-launcher/claude-app.css','utf8');
 
 assert.ok(app.includes('getContextDetails: function ()'), 'Context inspector data API must exist');
-assert.ok(app.includes('conversation:{messageCount:messages.length,characters:historyChars,estimatedTokens:Math.ceil(historyChars/4),maxMessages:HISTORY,maxCharacters:HISTORY_CHARS}'), 'Current conversation metrics should be metadata-only');
-assert.ok(app.includes('estimatedTokens') && app.includes('Attached files:') && app.includes('48,000 chars'), 'Inspector must show estimated token usage and attached file budget');
-assert.ok(app.includes('Project metadata:') && app.includes('Current conversation:'), 'Inspector must separate metadata and history estimates');
-assert.ok(app.includes('d.files.filter(function(f){return f.attached;})'), 'File inclusion toggles and counts must remain');
+assert.ok(app.includes('conversation:{id:activeLog&&activeLog.id||\\'\\',title:activeLog&&activeLog.title||\\'No conversation selected\\''), 'Conversation identity and current-history metrics should be exposed');
+assert.ok(app.includes('File packing:') && app.includes('d.packing.budget.toLocaleString()'), 'Inspector should display real file packing usage and budget');
+assert.ok(app.includes('metadataIncluded:{instructionCharacters:instructions.length,notesCharacters:notes.length,taskCount:tasks.length,taskTitleCharacters:taskChars') && app.includes('Current history:'), 'Inspector should report included metadata and history');
+assert.ok(app.includes('d.files.forEach(function(f){var statusText=') && app.includes('CCApp.setFileAttached(f.id,this.checked)'), 'File inclusion toggles and per-file packing states must remain');
 assert.ok(html.includes('id="dlgContext"') && html.includes('Project Context Inspector'), 'Context inspector dialog should be discoverable and labeled');
 assert.ok(html.includes('project instructions, notes, and task list are always included'), 'Always-included context sources must be explained');
 assert.ok(css.includes('#dlgContext{width:min(760px') && css.includes('@media(max-width:500px){#dlgContext .context-summary'), 'Inspector should be responsive');
