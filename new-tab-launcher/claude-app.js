@@ -1128,6 +1128,8 @@
         var a = files.filter(function (f) { return f.attached !== false && f.content; });
         return (instruction+notes+taskContext+a.map(function (f) { return '--- ' + f.name + (activeFile && f.id === activeFile.id ? ' (active editor)' : '') + ' ---\n' + f.content; }).join('\n\n')).slice(0, FILE_BUDGET);
       },
+      getWorkspaceFolders: function () { var d=projectData[activeProjectId]||{};return Array.isArray(d.workspaceFolders)?d.workspaceFolders.slice():[]; },
+      createWorkspaceFolder: function (path) { var safe=safeWorkspacePath(path);if(!safe)return false;var d=projectData[activeProjectId]||{},folders=Array.isArray(d.workspaceFolders)?d.workspaceFolders.slice():[];if(folders.some(function(x){return String(x).toLowerCase()===safe.toLowerCase();}))return false;folders.push(safe);d.workspaceFolders=folders;projectData[activeProjectId]=d;chrome.storage.local.set({ccProjectData:projectData},function(){if(chrome.runtime.lastError)say('chatStatus','Could not save the new folder.',true);});renderFiles();return true; },
       getWorkspaceFiles: function () { return files.map(function(f){return {id:f.id,name:f.name,attached:f.attached!==false,active:!!(activeFile&&activeFile.id===f.id),characters:(f.content||'').length};}); },
       readWorkspaceFile: function (path) { var safe=safeWorkspacePath(path);if(!safe)return null;var f=files.filter(function(x){return x.name===safe;})[0];return f?{name:f.name,content:f.content,active:!!(activeFile&&activeFile.id===f.id),attached:f.attached!==false}:null; },
       getContextDetails: function () {
