@@ -1,0 +1,155 @@
+/* Competitive redesign batch 1 — launcher dashboard.
+   Additive, home-only overrides. Preserve existing theme tokens and behavior.
+   Chrome 103 compatible; no new dependencies or runtime work. */
+body[data-app="home"] .wrap{
+  width:min(1180px,100%);
+  max-width:1180px;
+  margin:0 auto;
+  padding:34px clamp(18px,3.2vw,48px) 56px;
+}
+body[data-app="home"] #homeView{
+  display:grid;
+  grid-template-columns:minmax(0,1.12fr) minmax(300px,.88fr);
+  gap:20px;
+  align-content:start;
+}
+body[data-app="home"] #homeView > .top,
+body[data-app="home"] #homeView > .search,
+body[data-app="home"] #homeView > .workspace-switcher,
+body[data-app="home"] #homeView > .home-settings,
+body[data-app="home"] #homeView > #layout-tasks{
+  grid-column:1/-1;
+}
+body[data-app="home"] #layout-shortcuts,
+body[data-app="home"] #layout-tools,
+body[data-app="home"] #layout-sessions,
+body[data-app="home"] #layout-notes,
+body[data-app="home"] #closedWrap,
+body[data-app="home"] .workspace-switcher,
+body[data-app="home"] .home-settings,
+body[data-app="home"] #layout-tasks{
+  min-width:0;
+  padding:22px;
+  border:1px solid rgba(255,255,255,.075);
+  border-radius:20px;
+  background:linear-gradient(145deg,rgba(var(--panel-rgb),.96),rgba(var(--panel-rgb),.78));
+  box-shadow:0 10px 28px rgba(0,0,0,.08);
+}
+body[data-app="home"] .top{
+  margin:12px 0 0;
+  padding:18px 0 4px;
+}
+body[data-app="home"] .time{
+  font-size:clamp(58px,7vw,82px);
+  font-weight:500;
+  letter-spacing:-.055em;
+  font-variant-numeric:tabular-nums;
+}
+body[data-app="home"] .date{font-size:14px;letter-spacing:.02em}
+body[data-app="home"] .greeting{font-size:16px;font-weight:600}
+body[data-app="home"] .search{margin:0;z-index:4}
+body[data-app="home"] .search input{
+  min-height:58px;
+  padding:16px 24px;
+  border:1px solid rgba(255,255,255,.09);
+  border-radius:17px;
+  background:var(--panel);
+  box-shadow:0 8px 24px rgba(0,0,0,.08);
+  transition:border-color .15s,box-shadow .15s;
+}
+body[data-app="home"] .search input:focus{
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(var(--accent-rgb),.13);
+}
+body[data-app="home"] .workspace-switcher{display:grid;gap:12px}
+body[data-app="home"] .workspace-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+body[data-app="home"] .workspace-top .sec{margin:0}
+body[data-app="home"] .workspace-top .hint{margin:5px 0 0}
+body[data-app="home"] .workspace-count{
+  flex:none;padding:5px 10px;border-radius:999px;background:var(--panel-hi);color:var(--muted);font-size:12px
+}
+body[data-app="home"] .workspace-controls{display:flex;flex-wrap:wrap;gap:9px}
+body[data-app="home"] .workspace-controls select{
+  flex:1;min-width:180px;padding:10px 12px;border:1px solid rgba(255,255,255,.08);
+  border-radius:10px;background:var(--bg);color:var(--text);font:inherit
+}
+body[data-app="home"] .workspace-controls .railbtn{padding:10px 14px;border:1px solid rgba(255,255,255,.06)}
+body[data-app="home"] h3.sec{margin:0 0 16px;font-size:15px;letter-spacing:.015em}
+body[data-app="home"] #layout-shortcuts .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+body[data-app="home"] .tile{
+  min-height:78px;padding:15px;border:1px solid rgba(255,255,255,.055);
+  border-radius:15px;background:rgba(var(--bg-rgb),.36);
+  transition:transform .15s,border-color .15s,background .15s;
+}
+body[data-app="home"] .tile:hover{transform:translateY(-2px);border-color:rgba(var(--accent-rgb),.32);background:var(--panel-hi)}
+body[data-app="home"] .ico{width:42px;height:42px;border-radius:13px}
+body[data-app="home"] .label{font-size:14px}
+body[data-app="home"] .desc{font-size:12px;line-height:1.35}
+body[data-app="home"] .railbtns{margin-top:14px}
+body[data-app="home"] .railbtn{border:1px solid rgba(255,255,255,.06);border-radius:11px}
+body[data-app="home"] .railpanel{border:1px solid rgba(255,255,255,.06);border-radius:14px}
+body[data-app="home"] #layout-tools .links{grid-template-columns:1fr}
+body[data-app="home"] #layout-tools .tool{border:1px solid rgba(255,255,255,.055)!important;border-radius:14px!important}
+body[data-app="home"] #layout-sessions .cs{border:1px solid rgba(255,255,255,.055);border-radius:13px}
+body[data-app="home"] #layout-notes label,
+body[data-app="home"] #layout-tasks .sec{font-weight:650}
+body[data-app="home"] #layout-notes textarea{
+  min-height:150px;border:1px solid rgba(255,255,255,.07);border-radius:14px;background:rgba(var(--bg-rgb),.45)
+}
+body[data-app="home"] #layout-tasks .task-form{gap:10px}
+body[data-app="home"] #layout-tasks .task-form input{
+  min-height:44px;border-radius:11px;border:1px solid rgba(255,255,255,.07);background:rgba(var(--bg-rgb),.45)
+}
+body[data-app="home"] #layout-tasks .primary{border:0;border-radius:11px;padding:12px 18px}
+body[data-app="home"] .home-settings{padding:0;overflow:hidden}
+body[data-app="home"] .home-settings summary{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 22px;cursor:pointer;list-style:none
+}
+body[data-app="home"] .home-settings summary::-webkit-details-marker{display:none}
+body[data-app="home"] .home-settings summary:after{content:"＋";color:var(--muted);font-size:18px}
+body[data-app="home"] .home-settings[open] summary:after{content:"−"}
+body[data-app="home"] .settings-summary-title{font-weight:650}
+body[data-app="home"] .settings-summary-hint{color:var(--muted);font-size:12px;text-align:right}
+body[data-app="home"] .home-settings > :not(summary){margin-left:22px;margin-right:22px}
+body[data-app="home"] .home-settings > :last-child{margin-bottom:22px}
+body[data-app="home"] .home-settings > h3.sec{margin-top:8px}
+body[data-app="home"] .home-settings .sub{margin-top:24px}
+body[data-app="home"] button,
+body[data-app="home"] select,
+body[data-app="home"] input,
+body[data-app="home"] textarea{accent-color:var(--accent)}
+body[data-app="home"] :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:980px){
+  body[data-app="home"] .wrap{padding:26px 22px 40px}
+  body[data-app="home"] #homeView{grid-template-columns:minmax(0,1fr) minmax(260px,.8fr);gap:14px}
+  body[data-app="home"] #layout-shortcuts,
+  body[data-app="home"] #layout-tools,
+  body[data-app="home"] #layout-sessions,
+  body[data-app="home"] #layout-notes,
+  body[data-app="home"] #layout-tasks,
+  body[data-app="home"] .workspace-switcher{padding:17px}
+}
+@media(max-width:680px){
+  body[data-app="home"] .wrap{padding:20px 14px 32px}
+  body[data-app="home"] #homeView{display:flex;flex-direction:column;gap:14px}
+  body[data-app="home"] #homeView > *{width:100%}
+  body[data-app="home"] .top{padding:10px 0 0;margin:0}
+  body[data-app="home"] .time{font-size:58px}
+  body[data-app="home"] #layout-shortcuts .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  body[data-app="home"] #layout-shortcuts,
+  body[data-app="home"] #layout-tools,
+  body[data-app="home"] #layout-sessions,
+  body[data-app="home"] #layout-notes,
+  body[data-app="home"] #layout-tasks,
+  body[data-app="home"] .workspace-switcher{padding:16px;border-radius:16px}
+  body[data-app="home"] .workspace-top{flex-direction:column}
+  body[data-app="home"] .workspace-controls select{min-width:100%}
+  body[data-app="home"] .home-settings summary{padding:17px 16px;align-items:flex-start}
+  body[data-app="home"] .settings-summary-hint{max-width:44%}
+  body[data-app="home"] .home-settings > :not(summary){margin-left:16px;margin-right:16px}
+  body[data-app="home"] .home-settings > :last-child{margin-bottom:16px}
+}
+@media(prefers-reduced-motion:reduce){
+  body[data-app="home"] .tile,
+  body[data-app="home"] .search input{transition:none}
+}
