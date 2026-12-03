@@ -112,3 +112,13 @@ Versions are sequencing placeholders and may be consolidated after scope review.
 ## Historical checkpoint integrity
 
 Prior status files cited main `7f76a798...` or other intermediate heads. This refresh anchors its audit to the currently fetched main ref above. Historic PR references are useful evidence but are not proof that the working tree still matches every earlier commit.
+
+
+## Batch 1 visual + onboarding enhancement checkpoint — 2026-12-03
+
+- Competitive research references reviewed: Momentum (focus + to-dos, calm editorial), Bonjourr (minimal photo/clock/weather/links), Infinity New Tab (icon grid and wallpaper), Tabliss (modular widget customization), start.me (research link/feed panels), and Chrome Web Store descriptions for Halo/Firstlight (widget customization, card hierarchy and visual polish). Reference sources are linked in the PR; patterns are inspiration only, not copied assets or proprietary layouts.
+- Launcher style direction: calm dark surface, clear typography and time/search hierarchy, distinct shortcut cards, deliberate dashboard panel grid, responsive stacking, accent/focus rings and reduced-motion respect; retain the existing theme palette and data model.
+- Updated onboarding to include an animated illustration stage per topic, step progress, back/skip, contextual target spotlight and live action progression for sidebar, search, workspace selection and settings. Added illustrative micro-animations for search caret, tiles, workspace state, restore CTA, settings rows and completion. CSS animation respects prefers-reduced-motion.
+- Fixed onboarding hint reuse to avoid accumulating duplicated hint nodes and made step action buttons explicitly skip live interactions when desired.
+- Corrected home CSS hidden-section handling so user-hidden sections remain hidden under grid layout.
+- Source edits are committed on this branch; CI rerun and browser/device visual QA remain required. Not merged or released.
