@@ -122,3 +122,11 @@ Prior status files cited main `7f76a798...` or other intermediate heads. This re
 - Fixed onboarding hint reuse to avoid accumulating duplicated hint nodes and made step action buttons explicitly skip live interactions when desired.
 - Corrected home CSS hidden-section handling so user-hidden sections remain hidden under grid layout.
 - Source edits are committed on this branch; CI rerun and browser/device visual QA remain required. Not merged or released.
+
+
+### Interactive tour implementation + CI checkpoint (2026-12-03)
+- Competitor visual research and design principles documented above; implementation keeps original extension architecture and IDs.
+- Tour now has illustrated scene panels (orbit/home, rail, search caret, shortcut cards, workspace chips, session restore CTA, note typing, settings rows, completion), progress/back/skip, real UI target spotlight, and event-driven advancement on navigation toggle/search focus/workspace change/settings expansion. Live interaction steps expose an explicit Next escape hatch. Reduced-motion CSS disables decorative animations.
+- Follow-up regression fixed: source contract expects the legacy `tour-dark-transition` token and explicit target-focus call. Retained those compatibility markers without removing the new animation/spotlight behavior.
+- Latest GitHub Actions run: **Mini-app validation #566 passed** for commit `b3ef5cc87c1a6fa8597a5fbde14cf645f39d0276` (https://github.com/akbarambali157-dev/ChromeOS-Efficiency-Updates/actions/runs/47059432062).
+- This passing workflow is automated contract/validation evidence, not a rendered browser screenshot, accessibility audit, or Chromebook/mobile test. Preview visual QA is still a required checkpoint before merge/release.
