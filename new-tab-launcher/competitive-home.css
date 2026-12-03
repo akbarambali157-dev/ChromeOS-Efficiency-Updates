@@ -153,3 +153,12 @@ body[data-app="home"] :focus-visible{outline:2px solid var(--accent);outline-off
   body[data-app="home"] .tile,
   body[data-app="home"] .search input{transition:none}
 }
+
+/* Intentional desktop placement: the dashboard reads as two balanced columns. */
+@media(min-width:681px){
+  body[data-app="home"] #homeView > #layout-shortcuts{grid-column:1}
+  body[data-app="home"] #homeView > #layout-tools{grid-column:2}
+  body[data-app="home"] #homeView > #layout-sessions{grid-column:2}
+  body[data-app="home"] #homeView > #layout-notes{grid-column:1}
+  body[data-app="home"] #homeView > #closedWrap{grid-column:2}
+}
