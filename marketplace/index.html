@@ -8,30 +8,30 @@
 <link rel="stylesheet" href="assets.css">
 <script src="store.js" defer></script>
 </head>
-<body>
+<body data-app="marketplace">
 <header class="site-header">
   <a class="brand" href="./" aria-label="My Launcher Marketplace home"><span class="brand-mark">M</span><span>MY LAUNCHER<small>MINI-APP MARKETPLACE</small></span></a>
-  <span class="header-note">40 apps live · offline-first</span>
+  <span class="header-note">40 tools listed · offline-first</span>
 </header>
 <main>
   <section class="hero">
-    <p class="eyebrow">A SMALLER, SMARTER APP ECOSYSTEM</p>
-    <h1>Useful tools.<br><em>One lightweight workspace.</em></h1>
-    <p class="hero-copy">Discover focused mini-apps designed for My Launcher. First-party apps run locally inside a restricted workspace, with offline support wherever the feature allows it.</p>
-    <div class="hero-points"><span>Local-first</span><span>ChromeOS friendly</span><span>No app-store account</span></div>
+    <p class="eyebrow">THE MY LAUNCHER TOOLKIT</p>
+    <h1>Small tools for<br><em>everyday work.</em></h1>
+    <p class="hero-copy">A collection of focused mini-apps designed to live inside My Launcher. Discover the right tool, check what it needs, and install it from the extension when it is bundled.</p>
+    <div class="hero-points"><span>Local-first</span><span>ChromeOS friendly</span><span>No store account</span></div>
   </section>
   <section class="catalogue-section">
-    <div class="section-heading"><div><p class="eyebrow">DISCOVER</p><h2>Mini-app collection</h2></div><span id="appCount" class="count">Loading catalogue…</span></div>
-    <div class="filters">
-      <label class="search-box"><span aria-hidden="true">⌕</span><input id="search" type="search" maxlength="80" placeholder="Search apps, tools or categories" aria-label="Search apps"></label>
-      <label><span class="sr-only">Category</span><select id="category"><option value="all">All categories</option><option value="productivity">Productivity</option><option value="research">Research</option><option value="learning">Research & learning</option><option value="documents">Documents & files</option><option value="developer">Developer & data</option><option value="system">System & utilities</option><option value="creative">Creative studio</option><option value="personal">Personal organisation</option><option value="media">Media & accessibility</option></select></label>
-      <label><span class="sr-only">Sort apps</span><select id="sort"><option value="featured">Featured</option><option value="name">Name A–Z</option><option value="light">Lightest first</option></select></label>
+    <div class="section-heading"><div><p class="eyebrow">BROWSE THE COLLECTION</p><h2>Mini-app directory</h2><p class="section-copy">Search by name or purpose, then narrow the list by category.</p></div><span id="appCount" class="count">Loading catalogue…</span></div>
+    <div class="filters ui-card">
+      <label class="search-box"><span aria-hidden="true">⌕</span><input class="ui-field" id="search" type="search" maxlength="80" placeholder="Search apps, tools or categories" aria-label="Search apps"></label>
+      <label><span class="sr-only">Category</span><select class="ui-field" id="category"><option value="all">All categories</option><option value="productivity">Productivity</option><option value="research">Research</option><option value="learning">Research &amp; learning</option><option value="documents">Documents &amp; files</option><option value="developer">Developer &amp; data</option><option value="system">System &amp; utilities</option><option value="creative">Creative studio</option><option value="personal">Personal organisation</option><option value="media">Media &amp; accessibility</option></select></label>
+      <label><span class="sr-only">Sort apps</span><select class="ui-field" id="sort"><option value="featured">Featured</option><option value="name">Name A–Z</option><option value="light">Lightest first</option></select></label>
     </div>
-    <p id="status" class="status" role="status">Loading the latest app catalogue…</p>
+    <p id="status" class="status ui-status" role="status">Loading the latest app catalogue…</p>
     <div id="catalog" class="app-grid" aria-live="polite"></div>
   </section>
   <section class="install-guide">
-    <div><p class="eyebrow">HOW INSTALLATION WORKS</p><h2>Install from inside My Launcher.</h2><p>This website is the public discovery catalogue. To install and run an app offline, open the Mini-app Store inside the My Launcher extension. Install enables first-party code bundled with your extension; it does not execute downloaded website scripts.</p></div>
+    <div><p class="eyebrow">INSTALLATION</p><h2>Install from inside My Launcher.</h2><p>This website is the public discovery catalogue. To install and run an app offline, open the Mini-app Store inside the extension. Install enables first-party code bundled with your extension; it does not execute downloaded website scripts.</p></div>
     <ol><li>Open a new tab with My Launcher.</li><li>Choose <strong>Mini-apps</strong> in the sidebar.</li><li>Select an app and choose <strong>Install</strong>.</li><li>Open it in its own restricted workspace.</li></ol>
   </section>
 </main>
