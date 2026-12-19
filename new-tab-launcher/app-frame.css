@@ -56,3 +56,47 @@ h1{letter-spacing:-.025em;font-weight:760}
 .app-root :where(button,input,textarea,select,a,[tabindex]):focus-visible{outline:var(--app-focus);outline-offset:3px}
 @media(max-width:700px){.frame-app{padding:12px}.app-root{gap:10px}.app-root .panel{padding:12px}.app-root .actions>*{flex:1 1 auto}.app-root button{min-height:42px}}
 @media(prefers-reduced-motion:reduce){.app-root .panel,.app-root button,.app-root input,.app-root textarea,.app-root select{transition:none!important}.app-root button:hover,.app-root button:active{transform:none!important}}
+
+
+/* Shared design-system adapter for all 40 sandboxed mini-app screens.
+   The parent supplies the selected theme through the existing CSS variables;
+   these semantic tokens follow it without widening the frame's capabilities. */
+body[data-app="apps"]{background:var(--ui-page);color:var(--ui-text)}
+body[data-app="apps"] .frame-app{color:var(--ui-text)}
+body[data-app="apps"] .frame-app>header{border-color:var(--ui-border)}
+body[data-app="apps"] .eyebrow{color:var(--ui-accent)}
+body[data-app="apps"] .muted,body[data-app="apps"] .status{color:var(--ui-muted)}
+body[data-app="apps"] .offline-pill{border-color:var(--ui-border);color:var(--ui-accent)}
+body[data-app="apps"] .app-root{gap:var(--ui-space-3)}
+body[data-app="apps"] .app-root .panel{border:1px solid var(--ui-border);border-radius:var(--ui-radius-lg);background:var(--ui-surface);box-shadow:var(--ui-shadow);padding:var(--ui-space-4)}
+body[data-app="apps"] .app-root h2{color:var(--ui-text);letter-spacing:-.025em}
+body[data-app="apps"] .app-root .field{gap:var(--ui-space-2);margin:var(--ui-space-3) 0}
+body[data-app="apps"] .app-root .field label{color:var(--ui-muted);font-weight:600}
+body[data-app="apps"] .app-root input,
+body[data-app="apps"] .app-root textarea,
+body[data-app="apps"] .app-root select{min-height:var(--ui-control-height);padding:var(--ui-space-2) var(--ui-space-3);border:1px solid var(--ui-border);border-radius:var(--ui-radius-md);background:var(--ui-page);color:var(--ui-text);font:inherit}
+body[data-app="apps"] .app-root textarea{line-height:1.55}
+body[data-app="apps"] .app-root button{min-height:var(--ui-control-height);padding:var(--ui-space-2) var(--ui-space-3);border:1px solid transparent;border-radius:var(--ui-radius-md);background:var(--ui-accent);color:var(--button-text,var(--ui-accent-contrast));font:inherit;font-weight:650;cursor:pointer}
+body[data-app="apps"] .app-root button.secondary{border-color:var(--ui-border);background:var(--ui-surface-raised);color:var(--ui-text)}
+body[data-app="apps"] .app-root button.danger{border-color:var(--ui-danger);background:transparent;color:var(--ui-danger)}
+body[data-app="apps"] .app-root .reference{border-color:var(--ui-border);color:var(--ui-text)}
+body[data-app="apps"] .app-root .result,
+body[data-app="apps"] .app-root .table-wrap,
+body[data-app="apps"] .app-root figure{border-color:var(--ui-border)}
+body[data-app="apps"] .app-root .table-wrap,
+body[data-app="apps"] .app-root .preview,
+body[data-app="apps"] .app-root pre{background:var(--ui-surface-raised);color:var(--ui-text)}
+body[data-app="apps"] .app-root th{background:var(--ui-surface);color:var(--ui-accent)}
+body[data-app="apps"] .app-root .result a,
+body[data-app="apps"] .app-root .download-link{color:var(--ui-accent)}
+body[data-app="apps"] .app-root .status.error{color:var(--ui-danger)}
+body[data-app="apps"] .app-root :focus-visible{outline:2px solid var(--ui-accent);outline-offset:3px}
+body[data-app="apps"] .app-root button:hover{filter:brightness(1.04)}
+@media(prefers-reduced-motion:reduce){
+ body[data-app="apps"] .app-root button,
+ body[data-app="apps"] .app-root input,
+ body[data-app="apps"] .app-root textarea,
+ body[data-app="apps"] .app-root select{transition:none!important;animation:none!important}
+ body[data-app="apps"] .app-root button:hover,
+ body[data-app="apps"] .app-root button:active{transform:none!important}
+}

@@ -6,8 +6,9 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data: blob: https://api.qrserver.com; media-src blob:; frame-src blob: 'self'; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Mini-app</title>
 <link rel="stylesheet" href="app-frame.css">
+<link rel="stylesheet" href="design-system.css">
 </head>
-<body>
+<body data-app="apps">
 <main class="frame-app">
   <header><div><p class="eyebrow">MY LAUNCHER · LOCAL MINI-APP</p><h1 id="appTitle">Loading…</h1><p id="appDescription" class="muted"></p></div><span id="offlineLabel" class="offline-pill">Offline ready</span></header>
   <section id="appRoot" class="app-root" aria-live="polite"></section>
