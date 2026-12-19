@@ -126,6 +126,23 @@ All six audited open PRs were closed with an individual disposition comment. Non
 11. Use the existing theme catalogue as the palette source. Test all light themes as well as dark modes; avoid hard-coded borders/text that disappear or lose contrast when theme changes.
 
 **Implementation status:** PR #63 established the initial shared tokens; PR #64 extended semantic roles and applied the system to Home and both catalogue surfaces; PR #65 added the shared stylesheet to `app-frame.html` and semantic component overrides to `app-frame.css`, applying those shared roles inside the 40 sandboxed mini-app screens. App-specific workflows and information architecture remain app-owned. **Acceptance gate still open:** verify light/dark themes, keyboard focus, contrast, reduced motion, responsive layouts and cross-surface consistency; preserve existing app/data contracts.
+#### Global personalization, Theme Store and adaptive soundscape extension — PR #66 active
+
+**Status:** Implementation is present on phase1-reference-led-homepage; full CI passed on the previous integration checkpoint. The latest cross-surface styling/test-contract refinement requires one final CI run. This extends Phase 1/3; it is not a new product roadmap phase.
+
+- Load the shared design system and soundscape controller across all 14 extension HTML surfaces. The sandboxed app frame continues to receive visual theme and sound settings through the existing parent-to-frame message; it does not load the privileged theme engine directly.
+- Hydrate global theme, custom accent palette, wallpaper, density, text size, contrast, motion, corner radius, surface treatment, shadow depth and font preferences from extension storage on all regular pages.
+- Extend the shared component contract to common cards, panels, fields, buttons, navigation surfaces, focus states and reduced-motion behavior. Preserve each page’s information architecture and page-specific layout.
+- Add a Themes view as a sibling tab inside the existing Mini-app Store. It provides five local theme packs: Overworld, Terminal Afterdark, Ocean Drift, Arcade Pulse and Quiet Paper. Packs are installable/removable local records; applying a pack sets global theme, wallpaper, interface style and its sound profile. Theme visuals are drawn with local CSS/SVG; no remote theme code or imagery is executed.
+- Add the original Overworld block-built wallpaper and green/sky palette. The art is a new geometric voxel-inspired scene, not copied Minecraft artwork or textures.
+- Add optional, independent sound controls for keyboard, browser interaction and adaptive ambience, with master/ambient/key volume sliders, profile selection, media-aware ambient pause and explicit key/ambience preview. Sounds are generated locally through Web Audio and are disabled until the user opts in.
+- Automatic sound profiles recognise casual browsing and coding contexts, including the built-in Claude coding workspace, code playground/JSON tools, Codespaces and supported browser IDE domains. Key handling classifies event types only; typed content is not collected or transmitted. Site sound injection is registered only after opt-in, uses the existing scripting permission/host access, and is removed when the setting is disabled.
+- Persist global UI/audio preferences and installed theme-pack IDs in the existing local backup/restore path. Keep the app-frame sandbox boundary and CSP unchanged; no new dependency, manifest permission, external audio file, network request or remote JavaScript is required.
+
+**Regression coverage:** add dedicated Theme Store and soundscape tests, expand Home settings and all-page shared-theme tests, and run them through the existing Mini-app validation workflow. Automated CI does not prove actual generated sound quality, user-gesture behavior, ChromeOS device performance, or visual acceptance on a real Chromebook.
+
+**Still required before release:** actual Chrome extension screenshot/interaction review at 1366×768 and a narrow touch viewport; light/dark theme and custom palette review across Home, assistant, coding workspace, app store and a representative mini-app; confirm sound starts only after opt-in/user gesture, stays muted in background, respects active site media, and automatically changes profile when switching between browsing and coding environments. Do not merge or version-bump solely on automated CI evidence.
+
 
 
 
