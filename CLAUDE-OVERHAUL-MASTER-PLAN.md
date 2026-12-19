@@ -1,0 +1,284 @@
+# ChromeOS Efficiency Updates — Master Consolidated Execution Plan
+
+**Audit date:** 19 December 2026  
+**Repository:** `akbarambali157-dev/ChromeOS-Efficiency-Updates`  
+**Default branch:** `main`  
+**Verified main baseline:** `5096dcd3a207f8efe486ed98666839ae34221520`  
+**Manifest:** 5.8.1 · Manifest V3 · minimum Chrome 103  
+**Plan status:** Consolidated backlog; implementation status is recorded per phase below. This document supersedes older overlapping task lists for execution order, but preserves them as reference material.
+
+## 1. Audit summary
+
+The repository is not starting from zero. The home dashboard refresh and interactive tutorial code are already on `main`; the Claude Mini App has a substantial coding workspace, project/context tools, AI Team, Research, Creative/Reference/Recreation tools, Video Studio, and structured Markdown chat; and the mini-app platform has 40 locally bundled apps. The outstanding work is a combination of finish-and-verify tasks, genuine missing surfaces, larger roadmap milestones, and cleanup of stale PRs/specifications.
+
+### Current evidence snapshot
+
+| Area | Verified state at this audit | What that evidence does not prove |
+|---|---|---|
+| Main source | HEAD `5096dcd...`, last push 3 December 2026 | No device/browser inspection of the rendered UI was available in this audit |
+| Main CI | Mini-app validation #568 passed, 46 steps | Does not prove live provider calls, browser interactions, or device performance |
+| Pages deployment | Deployment #237 succeeded for the same main SHA | A successful deployment is not an extension install/device test |
+| 33-feature Claude ledger | 19 with merged/implementation evidence; 12 partial/re-audit; 2 audit-required | None are acceptance-certified solely by this ledger |
+| Smart workspace suggestions | PR #60 merged | Chromebook/mobile visual QA still needed |
+| Structured chat output | PR #61 merged; safe Markdown rendering | Feature 28 remains partial: tables, task/data cards, artifact layouts still need work |
+| Mini-app catalogue/runtime | 40 unique apps and 28 extended handlers pass the registry/runtime contract validator | The saved 40-app manual checklist has 56 unchecked boxes; full app-by-app QA is not evidenced in the file |
+| AI Workspace 4.0 | The implementation/spec describe provider, editor, AI Team, research, GitHub, Supabase and Video Studio capabilities | The saved 4.0 QA checklist has 55 unchecked boxes; live provider and device verification remain incomplete |
+| Home/tour | Home redesign and interactive tour code are on main; related contract tests pass | Visual screenshot review, touch testing and actual Chromebook/mobile acceptance are still outstanding |
+| Current main failures | No failing main-branch validation or Pages build was found in the latest Actions sweep | This is not proof that no user-facing runtime bugs exist |
+
+**Status vocabulary:**  
+- **Implemented:** code is present in the current main line or a clearly identified merged PR.  
+- **Partial:** a real first slice exists, but the planned scope is broader.  
+- **Verify:** implementation exists but meaningful interaction/device/provider evidence is missing.  
+- **Gap:** the expected user-facing capability is not established in current main.  
+- **Deferred:** deliberately not part of the near-term phases.
+
+## 2. Execution order — phases
+
+Phases are grouped by the product area that should be completed and reviewed together. Within each phase, tasks should be delivered in small commits/PRs with focused tests. The phase is not complete until its acceptance gate is met.
+
+### Phase 0 — Master-plan governance, old PR reconciliation and release map
+
+**Status:** Open. Do this first to prevent duplicate work and stale branches from confusing the next implementation pass.
+
+1. Make this file the execution source of truth. Keep older specifications as references; do not maintain multiple competing “next task” lists.
+2. Reconcile the six open PRs before using their branches:
+   - [PR #45 — main-chat project-folder tools](https://github.com/akbarambali157-dev/ChromeOS-Efficiency-Updates/pull/45): branch is stale/dirty against current main. Main already contains project-tool integration tests and runtime adapters. Compare the unique code delta; do not merge the PR as-is.
+   - [PR #31 — Claude workspace accessibility landmarks](https://github.com/akbarambali157-dev/ChromeOS-Efficiency-Updates/pull/31): contains a useful, apparently unique skip link, semantic focusable `main` landmark and visually hidden page heading. These changes are absent from current `claude-app.html`; port them onto a fresh branch, review IDs/landmarks and run accessibility contracts.
+   - [PR #30 — Claude Mini App features 6–10](https://github.com/akbarambali157-dev/ChromeOS-Efficiency-Updates/pull/30): substantial changes overlap later merged work. Compare only unique functionality against main; do not merge the old branch wholesale.
+   - [PR #28 — approved Claude UI overhaul plan](https://github.com/akbarambali157-dev/ChromeOS-Efficiency-Updates/pull/28): the detailed approved plan exists on the PR branch but not as a main-branch file. Its requirements have been distilled into these phases. Decide whether to close it as superseded or preserve/merge it after removing duplicate planning; no blind merge.
+   - [PR #14 — HTTP 200/provider and AI Team implementation](https://github.com/akbarambali157-dev/ChromeOS-Efficiency-Updates/pull/14): many shared files differ from current main and the branch is dirty. Audit only unique response/provider fixes; retain current main's shared provider/response tests. Do not merge the stale branch as-is.
+   - [PR #13 — architecture framework](https://github.com/akbarambali157-dev/ChromeOS-Efficiency-Updates/pull/13): framework document is branch-only and its roadmap version sequence conflicts with the older Creative Library roadmap. Review and adopt the contracts selectively; do not merge the old branch wholesale.
+3. Reconcile [Issue #12 — Video Studio Evolution](https://github.com/akbarambali157-dev/ChromeOS-Efficiency-Updates/issues/12) with Phase 8 below. Its one-hour user testing/review gate is retained.
+4. Agree one version map before any manifest bump. Proposed sequence for planning only: 5.8.x finish current home/UX and verification; 5.9 Shared Knowledge Foundation; 6.0 Agent Orchestrator + Unified AI Core; 6.1 Project Memory, Research Notebooks and Personal Wiki; 6.2 Learning System + approval-bound Developer Workspace; 7.0 Unified Productivity Environment. This intentionally resolves the newer architecture framework's order; the older roadmap calls 5.9 the Agent Orchestrator and 6.0 the Unified AI Core. Record the final decision before release numbering changes.
+5. Review obsolete branches and remove them only after their unique commits have been accounted for. Do not delete branches first.
+
+**Acceptance gate:** each open PR has a documented keep/port/close decision; unique changes are either salvaged or deliberately rejected; one version map and one backlog are authoritative.
+
+### Phase 1 — Home screen and global launcher
+
+**Status:** First implementation is on main (commit `5096dcd...`); visual acceptance and any polish remain.
+
+1. Visually inspect the redesigned home dashboard at the target 1366×768 desktop/Chromebook size and a narrow phone viewport.
+2. Verify the new two-column/stacked layout, clock/date/search hierarchy, shortcuts, workspaces, notes, tasks, sessions, tools and settings.
+3. Verify user-hidden sections remain hidden; ensure the dashboard grid does not bring back hidden cards.
+4. Check sidebar collapse/expand and mobile drawer, installed mini-app links, active states, focus rings and return navigation.
+5. Test personalization controls, theme changes, density, contrast, text size, reduced motion, wallpaper and persisted layout settings.
+6. Check no clipped menus, overlapping controls, horizontal overflow, too-small touch targets or accidental scroll traps.
+7. Capture before/after screenshots and record device, viewport and theme. Decide whether the 5.8.2 candidate is justified only after visual acceptance.
+
+**Acceptance gate:** home navigation and primary dashboard tasks work on desktop and narrow touch layout; hidden sections and preferences persist; screenshot/device findings are recorded; no release/version bump based solely on CI.
+
+### Phase 2 — First-run tutorial and interactive Guide
+
+**Status:** Interactive tour is on main and contract CI passed; real-user flow review remains.
+
+1. Test first-run auto-start and completion persistence; verify the Guide button reliably reopens the tour.
+2. Walk every step: welcome, navigation rail, search/quick actions, shortcuts, workspaces, sessions, notes/tasks, settings and completion.
+3. Test Next, Back, Skip, Finish, spotlight positioning and live-action progression.
+4. For action-driven steps, verify users can perform the action or use the explicit Next escape hatch; the tour must not become stuck if a target is hidden or unavailable.
+5. Check focus management, keyboard-only use, Escape behavior, screen-reader names, small-screen positioning and reduced-motion behavior.
+6. Verify the tour does not accumulate duplicate hint/spotlight nodes after repeated open/close/replay.
+7. Ensure illustrations and progress states describe real UI features and do not imply capabilities that are absent.
+
+**Acceptance gate:** first-run, replay, skip, back, live interactions and reduced-motion paths all work; no stuck modal/focus issue; manual desktop and mobile results recorded.
+
+### Phase 3 — Shared design system, navigation language and micro-interactions
+
+**Status:** Partial. Several styles exist, but the project-wide consistency pass is still open.
+
+1. Inventory and reconcile design tokens across launcher, Claude Mini App, workspace panels and 40 mini-apps. Avoid a blanket CSS rewrite.
+2. Standardise typography, spacing, surface hierarchy, borders, semantic colours, radii, icon families and responsive breakpoints.
+3. Define shared control states: default, hover, focus-visible, pressed, selected, disabled, loading, success, warning and error.
+4. Standardise buttons, selectors, dialogs, toasts, tabs, cards, lists, toolbars, status labels and empty states.
+5. Use restrained transitions; respect `prefers-reduced-motion`; avoid continuous/high-cost animation on the 2 GB target.
+6. Review light and dark themes, high contrast, keyboard focus and touch target sizes.
+7. Add visual regression/contract coverage for shared components and preserve existing DOM IDs and storage formats.
+
+**Acceptance gate:** high-use surfaces share coherent components and interaction states; keyboard, contrast, reduced-motion and narrow-width checks pass; no existing feature is silently removed.
+
+### Phase 4 — Claude Mini App: chat, composer, output and Artifacts
+
+**Status:** Core chat/composer exists; structured Markdown is a partial implementation; a dedicated Artifacts workspace is not established in current main.
+
+1. **App shell and conversations:** review top bar, project/conversation identity, provider/model/effort controls, conversation list, new/rename/delete, grouping, search, pinning and scroll/draft preservation.
+2. **Chat messages:** preserve user text; add or verify safe rendering for headings, paragraphs, lists, tables, quotes, code, math, citations, images, tool output and structured results. Current PR #61 only provides the safe Markdown first slice (headings, paragraphs, lists, blockquotes, fenced code, inline formatting/HTTP(S) links, 24k display cap).
+3. **Message actions:** verify copy, regenerate/retry, continue, revise, export and save-to-project where supported. Actions must be touch-friendly and never disappear behind hover-only affordances.
+4. **Composer:** multiline behavior, Enter/Shift+Enter, draft restore per conversation/project, attachments, progress/error/remove states, paste/drag-and-drop where supported, context selection and send/stop lifecycle. Stopping must preserve draft and partial output.
+5. **Output layouts:** add bounded table rendering, data/result cards and structured plan/task/report layouts; fall back to readable text when a type is unsupported. Avoid untrusted HTML insertion.
+6. **Dedicated Artifacts workspace (Feature 12):** define artifact record schema and ownership; create/list/open/edit/preview/copy/download/save/version/restore. Type-specific views for document, Markdown, code, HTML, table/data, report, plan and image. Store origin conversation/project and provenance. Keep large artifacts out of an overlong chat scroll.
+7. **Settings UX:** group General, Appearance, AI & models, Chat, Files/workspace, Research, Projects/context, Privacy/data and Advanced; include search, immediate feedback, reset confirmation and useful invalid/disconnected states.
+8. **Accessibility:** port the unique skip-link/focusable `main`/hidden H1 work from PR #31 through a fresh branch and CI. Current main's Claude workspace HTML still uses a `section` for its main workspace and has no skip link/semantic main landmark.
+
+**Acceptance gate:** common chat/composer paths, safe output rendering and Artifact lifecycle are tested; long output remains usable; settings save/load correctly; keyboard/touch navigation is complete; no claims of unsupported media/artifact features.
+
+### Phase 5 — Projects, Context Inspector, Task Center and Coding/File Workspace
+
+**Status:** Project/context inspector, project tasks, files and review safeguards are implemented; full lifecycle/device acceptance is still open.
+
+1. Verify project create/open/rename/delete/switch/reopen, per-project conversations, notes, instructions, recent files and persistence.
+2. Recheck Context Inspector's shared packing calculation: active-file priority, full/partial/omitted/excluded/empty files, character budget, metadata inclusion and conversation history/title/ID. Ensure selected sources are not described as used unless actually packed into the request.
+3. Extend Task Center deliberately: stable task ID, title, completion/status, priority, due date, ordering, edit/delete, overdue/today filters, persistence and dashboard integration. Current project task data supports title/done/priority/createdAt; due-date lifecycle is not demonstrated.
+4. Verify project-folder connect/list/read/search, safe relative paths, size/count/depth bounds, copy-only import, collisions, project isolation and consent.
+5. Verify file create/edit/import, editor dirty-state, preview, multi-file proposal review, per-file apply/reject, stale-baseline protection, persistence rollback and undo.
+6. Preserve explicit approval before file writes; never execute user files/terminal code inside the extension.
+7. Verify Markdown/CSV/JSON preview and restrictive sandboxed HTML preview; test oversized/unsupported content and cleanup.
+8. Recover interrupted edits and proposals accurately after reload, project switch and storage failures.
+9. Complete keyboard/touch/reduced-motion and small-screen treatment for file tree, editor, diff and context drawers.
+
+**Acceptance gate:** project isolation and context packing are tested end-to-end; tasks/files/reviews survive reload; unsafe paths and stale proposals are rejected; Chromebook/mobile flow is documented.
+
+### Phase 6 — AI Teams, Ida activity, task plans and notifications
+
+**Status:** Team workflows and Ida activity are implemented; the execution label mismatch and richer task/activity surfaces need resolution.
+
+1. Preserve truthful Ida activity: observable current stage, bounded history, elapsed time, hidden-tab timer suspension, completed/failed/cancelled states and reduced-motion fallback. Do not invent reasoning or progress.
+2. Test Lead → Reviewer → Integrator/Worker workflows, AI Team progress display, partial outputs, retry limits, cancellation and recoverability.
+3. Resolve the confirmed **Parallel mode expectation mismatch**: current code explicitly runs the roles sequentially due to a single-agent concurrency limit, while the 4.0 spec says Parallel mode runs independent analyses concurrently. Either rename/describe the mode as sequential independent analysis or design bounded true concurrency after device/resource review. Never label sequential calls as parallel execution.
+4. Clarify cancellation: current design can stop later workflow stages but cannot abort an already in-flight provider request. UI wording must remain accurate.
+5. Complete Feature 27 interactive task plans: editable steps, dependencies, approval boundaries, resumable state, stage result/error and clear distinction between planned vs executed actions.
+6. Distinguish the existing bounded work timeline from a notification centre. Add actionable persistent notices for interrupted writes, unsaved work, provider disconnection and recoverable failures; avoid stacking/dismissing critical notices.
+7. Provide run history and saved summaries without exposing private chain-of-thought.
+
+**Acceptance gate:** mode labels match actual execution; retries/cancel/partial completion are honest; task plans are editable and approval-gated; notifications distinguish persistent attention from transient toast.
+
+### Phase 7 — Research, evidence and Reference Lab
+
+**Status:** Search/retrieval and Reference Lab exist; end-to-end research synthesis remains a genuine product gap.
+
+1. Implement research plan → questions → search → source collection → evidence extraction → synthesis → review → save/export.
+2. Track URL, title, retrieved date, publication date when available, source type/access and extracted evidence snippets. Do not invent relevance scores or dates.
+3. Link every material report claim to its evidence/source. Show contradictions, uncertainty, unanswered questions and missing evidence.
+4. Handle empty results, invalid pages, timeouts, rate limits, malformed results and bounded retries.
+5. Treat retrieved pages as untrusted data, separate instructions from source text and render safely.
+6. Save a notebook/report into a project with source lineage; reopen and revise without losing provenance.
+7. Complete Reference Lab collections, search, select, attach/clear context, metadata boundaries and source reuse. Remove from current context must not delete the original library item.
+8. Keep source content opt-in and bounded before provider transfer.
+
+**Acceptance gate:** a research task can be completed, source-checked, saved, reopened and exported with citations intact; retrieval-only output is not presented as a completed research report.
+
+### Phase 8 — Creative suite and Video Studio Evolution
+
+**Status:** Creative Library, Recreation Lab and Video Studio exist; interoperability and 5.8 evolution remain.
+
+1. Preserve existing storyboard, scene management, Writers’ Room, project save/load, preview and WebM export.
+2. Connect Creative Library references to storyboards/scenes by stable IDs and metadata; do not duplicate binary assets.
+3. Define script-to-scene, shot presets, scene descriptions, transitions and production briefs as reviewable proposals.
+4. Verify local project compatibility, save/reload, scene editing/reordering, storyboard export, preview and WebM export.
+5. Keep preview/export bounded by duration, frame rate, dimensions and memory. Never decode a whole source video into memory.
+6. Make the product boundary obvious: WebM export is a silent Canvas animatic; it does not create real gameplay footage, generated images, voice/audio or unrestricted video editing.
+7. Preserve user consent and local-only asset handling; test object URL/media cleanup and unsupported codecs.
+8. Follow [Issue #12](https://github.com/akbarambali157-dev/ChromeOS-Efficiency-Updates/issues/12) task gates, including user review windows.
+
+**Acceptance gate:** old projects remain compatible; assets remain local unless a clearly disclosed action says otherwise; preview/export is memory bounded and verified on supported browser.
+
+### Phase 9 — Mini-app marketplace and 40-app product QA
+
+**Status:** 40 local apps are registered/implemented and pass registry/runtime contracts; the saved manual QA evidence is incomplete.
+
+1. Execute the 40-app checklist by category: Productivity; Research/Learning; Documents/Files; Developer/Data; System/Utilities; Creative Studio; Personal Organisation; Media/Accessibility.
+2. For each app verify launch, minimise/restore/maximise/close, local persistence, app-data isolation, empty/error states, limits, import/export and offline disclosure.
+3. Test install/reinstall/uninstall retain/delete data, backup/restore, registry/catalogue alignment, offline catalogue caching and sandboxed bridge validation.
+4. Test media playback/cleanup, PDF size limits, timer pause-on-hidden, QR network disclosure, voice availability, and the heuristic nature of Accessibility Checker.
+5. Standardise app-level headings/toolbars/cards/forms/status and navigation without loading all apps at once.
+6. Keep estimate labels honest: displayed RAM figures are engineering estimates, not live per-app process telemetry.
+7. Update the 3.8.0 manual QA checklist with actual item-level evidence and failures. Do not mark a whole category done because the registry validates.
+
+**Acceptance gate:** all 40 apps receive recorded launch/interaction/persistence/sandbox tests; failures are fixed or explicitly accepted; offline and resource limits are accurately disclosed.
+
+### Phase 10 — Bugs, failures, regressions and missed expectations
+
+**Status:** Highest cross-cutting risk bucket. No active main CI failure was confirmed in the latest audit, but several expectations and verification gaps remain.
+
+#### Current CI/error state
+- Main Mini-app validation #568 passed (46 steps) for `5096dcd...`.
+- Pages deployment #237 passed for the same main commit.
+- December 3 tutorial branch failures #559, #561 and #565 were in `Test Stage D.1 UI contracts`: the old tests expected the legacy transition token and a literal target-focus call. Compatibility markers/focus behavior were restored; later runs #566 and #567 passed, and main #568 passed. These are resolved CI-contract failures, not confirmed current runtime bugs.
+- A non-blocking Node `punycode` deprecation warning appeared in CI. Identify the transitive source and remove/update it when safe; do not treat it as a failing check.
+- No failing current main CI run was found. There is no complete browser-driven/real-provider test suite, so this does not mean no runtime errors exist.
+
+#### Confirmed expectation mismatches or missing product surfaces
+- AI Team Parallel mode is sequential in current code; the 4.0 spec promises concurrency.
+- No dedicated Artifacts workspace is established in current Claude HTML/workspaces; Feature 12 remains a gap.
+- No notification centre is established; the current bounded activity timeline is not a full notifications feature.
+- Interactive task plans are not fully represented by a standalone plan/task UI; the existing `/plan` toggle is not the whole approved scope.
+- Current project task schema does not demonstrate due dates/richer Task Center lifecycle.
+- Research is stronger at retrieval than evidence extraction, synthesis, claim-level citations and export.
+- Feature 28 is partial: safe Markdown landed, not the approved full range of tables, math, citations, visual/data/artifact cards and type-specific views.
+- Current Claude main workspace lacks a semantic `main` landmark/skip link; PR #31 contains a candidate fix to port.
+- Live provider, GitHub, Supabase, Video Studio and all 40 app interactions are not verified by static CI alone.
+
+#### Re-audit of older source-audit risks (do not assume each is still a live defect)
+- Broad `<all_urls>` host permission: document the reason for each feature and assess optional host permissions without breaking Chrome 103 functionality.
+- Provider/GitHub/Supabase tokens are stored in extension-local storage by design; this is not evidence of a leak. Audit least-privilege scopes, disconnect cleanup and exclusions from prompts/logs/diagnostic exports/backups.
+- QR Studio sends its payload to an external QR rendering service. Strengthen the confirmation/privacy notice or assess a local implementation.
+- Text-to-Speech voice list/selector needs re-audit for asynchronous voice availability and unsupported engines.
+- Local media privacy wording, size caps, retention and object URL cleanup need consistent QA.
+- Activity timers, service worker lifecycle, cancellation/backoff, large-folder scanning and memory-sampling scalability need repeat-open/close/hidden-tab/large-data tests.
+- Classic-script globals and load-order coupling need automated dependency/order checks.
+- Accessibility Checker must remain explicitly heuristic; it must not claim WCAG certification.
+- Historical diagnostics coverage gaps should be re-audited against the Stage B diagnostics page and current Claude workspace diagnostics before building a duplicate diagnostics centre.
+
+#### Missed expectations and evidence debt
+- Home/tour changes are on main, but screenshot review and actual ChromeOS/mobile visual sign-off are not attached.
+- Stage B manual QA file records user-reported completion and rough readings (~70k/~40k, units/process attribution unclear; startup estimated 2.4–2.6 seconds) but lacks item-by-item proof, repeatable samples and verified Task Manager process scope.
+- `PERFORMANCE-BASELINE.md` still lacks a complete repeatable baseline for current releases.
+- `MINI-APP-3.8.0-QA-CHECKLIST.md` currently has 56 unchecked boxes; `AI-WORKSPACE-4.0-QA.md` has 55 unchecked boxes. This means the saved checklists lack documented pass marks, not that the user has never tested any item.
+- Older `CLAUDE-MINIAPP-UI-OVERHAUL-IMPLEMENTATION-STATUS.md` includes stale/conflicting 12/33 and 21-not-started claims. Use the reconciled ledger and this master plan instead.
+- The 5.8–7.0 version sequence conflicts across older roadmap documents; settle in Phase 0 before assigning release numbers.
+- Browser/device automation and screenshot review are absent from the current validation workflow; static CI must not be used as a substitute.
+
+**Acceptance gate:** every reported issue has a current reproduction or is labelled historical/re-audit; real failures have a regression test; expectation mismatches are decided with the product owner; known limitations are user-visible and documented; no P0/P1 remains untriaged.
+
+### Phase 11 — Full Chromebook/mobile, accessibility, performance and release certification
+
+**Status:** Not complete. This is the final gate for the phases above, not something CI can certify.
+
+1. Run the current extension on the target ChromeOS 103 Chromebook and a narrow mobile viewport.
+2. Test cold/warm home launch, workspace open/switch, project switching, file import/preview/review, chat send/stop/resume, AI Team modes, Research, Video Studio preview/export, and mini-app launch/close.
+3. Record screenshots and device/browser version. Test keyboard-only, touch, focus order, dialogs, Escape, screen-reader labels, high contrast and reduced motion.
+4. Collect three repeatable cold and warm timings, idle/active CPU and Task Manager memory samples with row labels/units; test long-session growth and cleanup.
+5. Verify backup/restore and project/file persistence after reload; test storage-full/quota/error handling where safe.
+6. Run live provider checks using user-authorised test credentials; record provider/model and exact result without exposing secrets.
+7. Inspect real GitHub Actions for the exact PR head and ensure no required checks are skipped.
+8. Update README, changelog, QA evidence and manifest version only after agreed release gates pass.
+
+**Acceptance gate:** actual target-device and mobile evidence, accessibility review, performance samples, provider checks and full CI are recorded; known limitations are accepted; user release approval is explicit.
+
+## 3. Future roadmap after the near-term phases
+
+These are strategic milestones, not tasks to start before Phases 0–11 are prioritised and their dependencies are satisfied:
+
+1. **5.9 — Shared Knowledge Foundation:** versioned local knowledge records, provenance, tags/relations, retrieval and explicit context packets shared by Creative Library, Research, Projects and AI Team.
+2. **6.0 — Agent Orchestrator + Unified AI Core:** bounded stage graph, provider capability/routing, context builder, retries, cancellation, checkpoints, diagnostics and visible tool execution.
+3. **6.1 — Project Memory, Research Notebooks and Personal Wiki:** editable project decisions, source-backed notebook answers, backlinks and typed knowledge relations.
+4. **6.2 — Learning System + Autonomous Developer Workspace:** source-linked flashcards/review scheduling and reviewed repository inspection → plan → patch → tests → explicit approval → commit/PR.
+5. **7.0 — Unified Productivity Environment:** a modular, lazy-loaded dashboard connecting projects, tasks, notes, research, creative work and reminders without a monolithic rewrite.
+
+**Deferred:** remote/mobile approvals (Project Atlas Stage J) and cross-platform evolution (Stage K) stay deferred until core reliability/project workflows are accepted and a separate design/threat-model approval is recorded.
+
+## 4. Execution rules
+
+- Work one phase at a time; within each phase, use small scoped batches with explicit acceptance criteria.
+- Start each batch from fresh `main`; do not base work on stale PR branches.
+- Create a focused branch, inspect changed files, add/update tests, run the relevant local/static checks available, and inspect the exact GitHub Actions run.
+- A successful CI run is not provider, browser, device, performance or accessibility proof.
+- For every user checkpoint, report changed files, commit/PR, CI run, manual checks completed and outstanding limitations.
+- Do not mark a phase complete just because its code exists or CI is green.
+- Preserve Manifest V3, Chrome 103 compatibility, low-memory performance, local-first storage, bounded processing, explicit external transfer consent and human approval for risky writes.
+- For Issue #12 task gates, provide the requested one-hour user testing window summary and wait for the user checkpoint before automatically moving to the next gated task.
+- Do not bump a release version, merge a risky stale PR, or remove old branches without the required review/approval.
+
+## 5. Source documents retained as references
+
+- [Project Atlas roadmap](PROJECT-ATLAS-ROADMAP.md) — cross-project stages A–K, maintenance, release gates and device acceptance.
+- [Competitive redesign and 33-feature reconciliation](COMPETITIVE-REDESIGN-TRACKER.md) — latest 33-feature counts and launcher redesign checkpoint.
+- [33-feature Claude status ledger](CLAUDE-33-FEATURE-ROADMAP-STATUS.md) — feature-by-feature implementation evidence.
+- [Claude continuation checkpoint](CLAUDE_OVERHAUL_CONTINUATION.md) — detailed technical history, PRs, tests and handoffs.
+- [Claude UI overhaul implementation status](CLAUDE-MINIAPP-UI-OVERHAUL-IMPLEMENTATION-STATUS.md) — historical feature work; contains stale counts and is not the source of current totals.
+- [40-app manual QA](MINI-APP-3.8.0-QA-CHECKLIST.md) and [AI Workspace 4.0 QA](AI-WORKSPACE-4.0-QA.md) — item-by-item manual acceptance checklists.
+- [AI Workspace 4.0 spec](AI-WORKSPACE-4.0-SPEC.md) — capability and limitation statements.
+- [Creative roadmap](CREATIVE-LIBRARY-5.6-ROADMAP.md) and [Issue #12](https://github.com/akbarambali157-dev/ChromeOS-Efficiency-Updates/issues/12) — Video Studio and later knowledge/agent/productivity milestones.
+- [Performance baseline guide](PERFORMANCE-BASELINE.md), [Stage B manual QA](PROJECT-ATLAS-STAGE-B-MANUAL-QA.md), [Stage C reliability checkpoint](STAGE-C-RELIABILITY-CHECKPOINT.md) and [UI redesign spec](UI-REDESIGN-SPEC.md).
+
+**Source-of-truth rule:** this master plan is the consolidated execution list as of 19 December 2026. Older plans/checkpoints remain historical evidence and detailed specifications; when they disagree on status or order, refresh them against current `main` and follow this document until a newer master plan is committed.
