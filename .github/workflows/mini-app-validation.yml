@@ -65,6 +65,10 @@ jobs:
         run: node scripts/test-recreation-lab.mjs
       - name: Test Stage D.1 UI contracts
         run: node scripts/test-stage-d-ui.mjs
+      - name: Test launcher tutorial accessibility and recovery
+        run: node scripts/test-onboarding-accessibility.mjs
+      - name: Test shared design-system and theme contracts
+        run: node scripts/test-design-system.mjs
       - name: Test Claude UI overhaul foundation
         run: node scripts/test-claude-ui-foundation.mjs
       - name: Validate Claude focus mode
