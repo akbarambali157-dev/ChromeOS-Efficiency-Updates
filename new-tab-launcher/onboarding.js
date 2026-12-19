@@ -27,9 +27,11 @@ function build(){
  tour.querySelector('.tour-skip').addEventListener('click',finish);
  tour.querySelector('.tour-back').addEventListener('click',function(){if(step>0){step--;render();tour.querySelector('.tour-next').focus();}});
  tour.querySelector('.tour-next').addEventListener('click',advance);
- tour.addEventListener('keydown',function(e){
+ document.addEventListener('keydown',function(e){
+  if(!tour)return;
   if(e.key==='Escape'){e.preventDefault();finish();return;}
-  if(e.key!=='Tab')return;
+  /* Cycle controls only while focus is inside the tour; spotlight targets remain usable. */
+  if(e.key!=='Tab'||!tour.contains(document.activeElement))return;
   var items=focusable();if(!items.length){e.preventDefault();return;}
   var first=items[0],last=items[items.length-1];
   if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
@@ -93,7 +95,7 @@ function finish(){
  if(tour){tour.remove();tour=null;}
  unspot();started=false;
  try{chrome.storage.local.set({launcherTourComplete:true});}catch(ignore){}
- var target=returnFocus&&returnFocus.isConnected?returnFocus:guide;
+ var target=returnFocus&&returnFocus!==document.body&&returnFocus.isConnected?returnFocus:guide;
  returnFocus=null;
  if(target&&target.focus)target.focus();
 }
