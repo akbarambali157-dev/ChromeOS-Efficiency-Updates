@@ -10,6 +10,11 @@ on:
       - 'README.md'
       - 'CLAUDE_OVERHAUL-*.md'
       - 'CLAUDE_OVERHAUL_CONTINUATION.md'
+      - 'CLAUDE-OVERHAUL-*.md'
+      - 'CLAUDE-MINIAPP-UI-OVERHAUL-PLAN.md'
+      - 'ROADMAP-ARCHITECTURE-FRAMEWORK.md'
+      - 'CLAUDE-33-FEATURE-ROADMAP-STATUS.md'
+      - 'COMPETITIVE-REDESIGN-TRACKER.md'
       - '.github/workflows/mini-app-validation.yml'
   pull_request:
     paths:
@@ -19,6 +24,11 @@ on:
       - 'README.md'
       - 'CLAUDE_OVERHAUL-*.md'
       - 'CLAUDE_OVERHAUL_CONTINUATION.md'
+      - 'CLAUDE-OVERHAUL-*.md'
+      - 'CLAUDE-MINIAPP-UI-OVERHAUL-PLAN.md'
+      - 'ROADMAP-ARCHITECTURE-FRAMEWORK.md'
+      - 'CLAUDE-33-FEATURE-ROADMAP-STATUS.md'
+      - 'COMPETITIVE-REDESIGN-TRACKER.md'
       - '.github/workflows/mini-app-validation.yml'
 
 permissions:
