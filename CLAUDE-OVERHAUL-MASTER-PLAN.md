@@ -39,7 +39,7 @@ Phases are grouped by the product area that should be completed and reviewed tog
 
 ### Phase 0 — Master-plan governance, old PR reconciliation and release map
 
-**Status:** <DONE 19 December 2026.> All six PRs identified in the audit have been individually reviewed, commented on and closed; unique scope is preserved below and/or in the phase backlog. The two useful documentation PRs are now on main. Do this maintenance at each future audit rather than reopening stale branches.
+**Status:** COMPLETE (19 December 2026). All six PRs identified in the audit were individually reviewed, commented on and closed; unique scope is preserved below and/or in the phase backlog. The two useful documentation PRs are now on main. Do this maintenance at each future audit rather than reopening stale branches.
 
 1. Make this file the execution source of truth. Keep older specifications as references; do not maintain multiple competing “next task” lists.
 2. Reconcile the six open PRs before using their branches:
@@ -87,7 +87,7 @@ All six audited open PRs were closed with an individual disposition comment. Non
 6. Check no clipped menus, overlapping controls, horizontal overflow, too-small touch targets or accidental scroll traps.
 7. Capture before/after screenshots and record device, viewport and theme. Decide whether the 5.8.2 candidate is justified only after visual acceptance.
 
-**Acceptance gate:** home navigation and primary dashboard tasks work on desktop and narrow touch layout; hidden sections and preferences persist; screenshot/device findings are recorded; no release/version bump based solely on CI.
+**Implementation status:** merged in PR #63. **Acceptance gate still open:** home navigation and primary dashboard tasks must be checked on desktop and narrow touch layout; hidden sections and preferences must be confirmed; screenshot/device findings must be recorded; no release/version bump based solely on CI.
 
 ### Phase 2 — First-run tutorial and interactive Guide
 
@@ -101,7 +101,7 @@ All six audited open PRs were closed with an individual disposition comment. Non
 6. Verify the tour does not accumulate duplicate hint/spotlight nodes after repeated open/close/replay.
 7. Ensure illustrations and progress states describe real UI features and do not imply capabilities that are absent.
 
-**Acceptance gate:** first-run, replay, skip, back, live interactions and reduced-motion paths all work; no stuck modal/focus issue; manual desktop and mobile results recorded.
+**Implementation status:** the tutorial recovery and keyboard changes merged in PR #63. **Acceptance gate still open:** verify first-run, replay, skip, back, live interactions and reduced-motion paths in a browser; confirm no stuck overlay/focus issue; record manual desktop and mobile results.
 
 ### Phase 3 — Shared design system, navigation language and micro-interactions
 
@@ -115,7 +115,21 @@ All six audited open PRs were closed with an individual disposition comment. Non
 6. Review light and dark themes, high contrast, keyboard focus and touch target sizes.
 7. Add visual regression/contract coverage for shared components and preserve existing DOM IDs and storage formats.
 
-**Acceptance gate:** high-use surfaces share coherent components and interaction states; keyboard, contrast, reduced-motion and narrow-width checks pass; no existing feature is silently removed.
+**Implementation status:** initial shared tokens/primitives and Home/Claude adoption merged in PR #63. **Acceptance gate still open:** extend/verify the system across remaining high-use surfaces, themes and mini-apps; complete keyboard, contrast, reduced-motion and narrow-width review; ensure no existing feature is removed.
+
+
+
+### Phase 1–3 implementation checkpoint — merged 19 December 2026
+
+- **PR #63** merged to main at `e579443cec27ce54cf1465d3ebf0961fe90782d4`.
+- Source head: `4f51bdc5517e796e429fdff7dce3f608e5e43f00`.
+- GitHub Actions Mini-app validation **#575 passed** on that exact PR head: 46-step workflow, including the existing Stage D.1 contract, new tutorial accessibility/recovery test, new shared design-system/theme test, Claude workspace tests and 40-app runtime/registry validation.
+- Home screen: hard-coded white borders replaced with selected-theme panel borders; hover lift is restricted to hover-capable pointer devices; Settings summary focus and minimum touch area strengthened. Existing dashboard hierarchy/grid remains intact.
+- Tutorial: Next remains available during interactive steps; hidden/missing targets show a fallback; Escape dismisses even when a spotlight target is focused; focus is restored; long/small screens have internal card scrolling; reduced-motion handling now covers pulsing/caret effects.
+- Shared design system: added `new-tab-launcher/design-system.css`, shared spacing/radius/control/surface/text/border/focus/motion tokens and reusable card/toolbar/field/button/status primitives. Loaded on Home and Claude, and applied to high-use Home and Claude cards/controls. This is the initial shared-system adoption, not completion of the future 40-mini-app consistency pass.
+- Files touched: `new-tab-launcher/design-system.css`, `new-tab-launcher/newtab.html`, `new-tab-launcher/claude-app.html`, `new-tab-launcher/competitive-home.css`, `new-tab-launcher/onboarding.js`, `new-tab-launcher/onboarding.css`, `scripts/test-onboarding-accessibility.mjs`, `scripts/test-design-system.mjs`, and `.github/workflows/mini-app-validation.yml`.
+- **Still pending device/user acceptance:** screenshots and interaction pass at 1366×768 and narrow mobile widths; light and dark theme review; tutorial first-run/replay/skip/back/target-step walkthrough by keyboard and touch; actual Chromebook performance check. CI does not certify these.
+- No manifest version bump or new runtime dependency/permission was added.
 
 ### Phase 4 — Claude Mini App: chat, composer, output and Artifacts
 
