@@ -1,0 +1,54 @@
+/* Shared, theme-aware interface foundations for the launcher and Claude workspace.
+   Keep component ownership local; this file defines common tokens and low-risk states. */
+:root{
+  --ui-space-1:4px;
+  --ui-space-2:8px;
+  --ui-space-3:12px;
+  --ui-space-4:16px;
+  --ui-space-5:20px;
+  --ui-space-6:24px;
+  --ui-radius-sm:7px;
+  --ui-radius-md:11px;
+  --ui-radius-lg:16px;
+  --ui-radius-xl:20px;
+  --ui-control-height:40px;
+  --ui-page:var(--bg,#101820);
+  --ui-surface:var(--panel,#172431);
+  --ui-surface-raised:var(--panel-hi,#26384a);
+  --ui-border:rgba(var(--panel-hi-rgb,70,90,110),.72);
+  --ui-accent:var(--accent,#7fd1b9);
+  --ui-text:var(--text,#edf2f5);
+  --ui-muted:var(--muted,#9aabba);
+  --ui-shadow:0 8px 24px rgba(0,0,0,.09);
+}
+body.cc{
+  --ui-page:var(--cc-surface-0,var(--bg,#101820));
+  --ui-surface:var(--cc-surface-1,var(--panel,#172431));
+  --ui-surface-raised:var(--cc-surface-2,var(--panel-hi,#26384a));
+  --ui-border:var(--cc-border-soft,rgba(120,140,160,.28));
+  --ui-accent:var(--cc-accent,var(--accent,#7fd1b9));
+  --ui-text:var(--cc-text,var(--text,#edf2f5));
+  --ui-muted:var(--cc-text-muted,var(--muted,#9aabba));
+}
+:root[data-theme^="day"]{color-scheme:light}
+:root:not([data-theme^="day"]){color-scheme:dark}
+
+/* Reusable component hooks for incremental workspace adoption. */
+.ui-card{min-width:0;border:1px solid var(--ui-border);border-radius:var(--ui-radius-lg);background:var(--ui-surface);box-shadow:var(--ui-shadow)}
+.ui-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:var(--ui-space-2)}
+.ui-field{min-width:0;min-height:var(--ui-control-height);padding:var(--ui-space-2) var(--ui-space-3);border:1px solid var(--ui-border);border-radius:var(--ui-radius-md);background:var(--ui-page);color:var(--ui-text);font:inherit}
+.ui-button{display:inline-flex;align-items:center;justify-content:center;gap:var(--ui-space-2);min-height:var(--ui-control-height);padding:var(--ui-space-2) var(--ui-space-3);border:1px solid var(--ui-border);border-radius:var(--ui-radius-md);font:inherit;cursor:pointer;transition:background-color .14s ease,border-color .14s ease,color .14s ease,transform .14s ease}
+.ui-status{font-size:12px;line-height:1.45;color:var(--ui-muted)}
+
+/* Shared, low-specificity states; detailed per-page layouts remain in their own stylesheets. */
+body[data-app="home"] button,body[data-app="home"] select,body[data-app="home"] input,body[data-app="home"] textarea,
+body.cc button,body.cc select,body.cc input,body.cc textarea{font-family:inherit}
+body[data-app="home"] button:disabled,body[data-app="home"] input:disabled,body[data-app="home"] select:disabled,body[data-app="home"] textarea:disabled,
+body.cc button:disabled,body.cc input:disabled,body.cc select:disabled,body.cc textarea:disabled{cursor:not-allowed;opacity:.62}
+body[data-app="home"] :focus-visible,body.cc :focus-visible{outline:2px solid var(--ui-accent);outline-offset:2px}
+body[data-app="home"] input,body[data-app="home"] textarea,body[data-app="home"] select,
+body.cc input,body.cc textarea,body.cc select{accent-color:var(--ui-accent)}
+@media(prefers-reduced-motion:reduce){
+  body[data-app="home"] button,body[data-app="home"] a,body[data-app="home"] input,body[data-app="home"] select,body[data-app="home"] textarea,
+  body.cc button,body.cc a,body.cc input,body.cc select,body.cc textarea{scroll-behavior:auto!important;transition:none!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+}
