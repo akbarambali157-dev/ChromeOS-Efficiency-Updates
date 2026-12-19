@@ -53,9 +53,16 @@
 
   var t = ls('theme'); if (t) de.setAttribute('data-theme', t);
 
-  function applyUiPreferences(raw, accessibility) {
-    var p = raw && typeof raw === 'object' ? raw : {};
-    var a = accessibility && typeof accessibility === 'object' ? accessibility : {};
+  function rgbFromHex(value) {
+    var hex = String(value || '').replace('#', '');
+    if (!/^[0-9a-f]{6}$/i.test(hex)) return '';
+    return parseInt(hex.slice(0, 2), 16) + ',' + parseInt(hex.slice(2, 4), 16) + ',' + parseInt(hex.slice(4, 6), 16);
+  }
+  function applyGlobalStyle(data) {
+    data = data && typeof data === 'object' ? data : {};
+    var p = data.uiPreferences && typeof data.uiPreferences === 'object' ? data.uiPreferences : {};
+    var a = data.accessibilityPrefs && typeof data.accessibilityPrefs === 'object' ? data.accessibilityPrefs : {};
+    var palette = data.customPalette && typeof data.customPalette === 'object' ? data.customPalette : {};
     var radius = ['sharp', 'soft', 'round'].indexOf(p.radius) >= 0 ? p.radius : 'soft';
     var surface = ['solid', 'glass'].indexOf(p.surface) >= 0 ? p.surface : 'solid';
     var depth = ['flat', 'soft', 'raised'].indexOf(p.depth) >= 0 ? p.depth : 'soft';
@@ -67,18 +74,25 @@
     var density = ['compact', 'comfortable', 'spacious'].indexOf(a.density || p.density) >= 0
       ? (a.density || p.density) : 'comfortable';
     de.setAttribute('data-density', density);
+    de.setAttribute('data-text-size', ['small', 'normal', 'large'].indexOf(a.textSize) >= 0 ? a.textSize : 'normal');
+    if (a.highContrast) de.setAttribute('data-contrast', 'high'); else de.removeAttribute('data-contrast');
+    var accent = rgbFromHex(palette.accent), accent2 = rgbFromHex(palette.accent2);
+    if (accent) de.style.setProperty('--accent-rgb', accent); else de.style.removeProperty('--accent-rgb');
+    if (accent2) de.style.setProperty('--accent2-rgb', accent2); else de.style.removeProperty('--accent2-rgb');
+    if (typeof data.theme === 'string' && window.LAUNCHER_THEME_IDS.indexOf(data.theme) >= 0) de.setAttribute('data-theme', data.theme);
+    if (data.motion === 'off') de.setAttribute('data-motion', 'off'); else de.removeAttribute('data-motion');
+    if (typeof data.wallMode === 'string' && window.WALLPAPER_MODES.indexOf(data.wallMode) >= 0) {
+      try { localStorage.setItem('wallMode', data.wallMode); } catch (e) {}
+      if (window.setWall) window.setWall(data.wallMode);
+    }
   }
   if (window.chrome && chrome.storage && chrome.storage.local) {
-    chrome.storage.local.get(['uiPreferences', 'accessibilityPrefs'], function (data) {
-      applyUiPreferences(data.uiPreferences, data.accessibilityPrefs);
-    });
+    var GLOBAL_KEYS = ['theme', 'customPalette', 'accessibilityPrefs', 'uiPreferences', 'motion', 'wallMode'];
+    chrome.storage.local.get(GLOBAL_KEYS, applyGlobalStyle);
     chrome.storage.onChanged.addListener(function (changes, area) {
       if (area !== 'local') return;
-      if (changes.uiPreferences || changes.accessibilityPrefs) {
-        chrome.storage.local.get(['uiPreferences', 'accessibilityPrefs'], function (data) {
-          applyUiPreferences(data.uiPreferences, data.accessibilityPrefs);
-        });
-      }
+      var relevant = GLOBAL_KEYS.some(function (key) { return !!changes[key]; });
+      if (relevant) chrome.storage.local.get(GLOBAL_KEYS, applyGlobalStyle);
     });
   }
   var m = ls('motion'); if (m === 'off') de.setAttribute('data-motion', 'off');
