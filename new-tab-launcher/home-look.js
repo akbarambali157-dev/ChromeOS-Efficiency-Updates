@@ -3,7 +3,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var THEMES = window.LAUNCHER_THEMES;
   var WALL_LABELS = {
-    none: 'None', aurora: 'Aurora', ridges: 'Ridges', dunes: 'Dunes', waves: 'Waves',
+    none: 'None', aurora: 'Aurora', blockworld: 'Overworld', ridges: 'Ridges', dunes: 'Dunes', waves: 'Waves',
     grid: 'Grid', stars: 'Stars', canopy: 'Canopy', bloom: 'Bloom', embers: 'Embers',
     mountains: 'Mountains', void: 'Void', felt: 'Felt', fluted: 'Fluted Glass',
     thermal: 'Thermal', ripple: 'Ripples', speckle: 'Speckle', monohue: 'Single Hue',
