@@ -64,8 +64,7 @@ sessions:'<div class="mock-session"><b>◷ Research session</b><small>6 tabs · 
 notes:'<div class="mock-note"><b>✎ Quick note</b><span class="note-write">Remember to review…<i></i></span><small>Saved locally</small></div>',
 settings:'<div class="mock-settings"><span>Appearance <b>Dark ◉</b></span><span>Accessibility <b>On ✓</b></span><span>Backup <b>Export →</b></span></div>',
 done:'<div class="tour-done-mark">✓</div><div class="tour-caption">Your launcher. Your flow.</div>'};return art[v]||art.welcome;}
-function render(){
- if(!tour)return;
+function render(){if(!tour)return;
  var s=steps[step],next=tour.querySelector('.tour-next'),back=tour.querySelector('.tour-back'),hint=tour.querySelector('.tour-interaction-hint');
  var available=spot(s);
  tour.querySelector('#tourCount').textContent='· '+(step+1)+' / '+steps.length;
