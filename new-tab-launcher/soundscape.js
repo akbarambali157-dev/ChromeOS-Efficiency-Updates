@@ -17,8 +17,9 @@ function clean(raw){
   };
 }
 function isCodeHost(){
-  var h=String(location.hostname||'').toLowerCase(),body=document.body;
-  var launcherCodePage=!!(body&&(body.classList.contains('cc')||body.getAttribute('data-app')==='github'));
+  var h=String(location.hostname||'').toLowerCase(),body=document.body,appId='';
+  try{appId=new URLSearchParams(location.search).get('id')||'';}catch(e){}
+  var launcherCodePage=!!(body&&(body.classList.contains('cc')||body.getAttribute('data-app')==='github'))||['code-playground','json-studio'].indexOf(appId)>=0;
   return launcherCodePage||h==='github.dev'||/\.github\.dev$/.test(h)||h==='vscode.dev'||/\.vscode\.dev$/.test(h)||
     h==='github.com'&&/\/codespaces(?:\/|$)/i.test(location.pathname)||
     h==='codespaces.new'||/\.codespaces\.new$/.test(h)||/(^|\.)githubpreview\.dev$/.test(h)||
