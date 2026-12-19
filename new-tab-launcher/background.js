@@ -126,7 +126,10 @@ function syncSoundscapeTabs() {
 }
 function applySoundscape(){return registerSoundscape().then(syncSoundscapeTabs).catch(noop);}
 chrome.storage.onChanged.addListener(function(changes,area){
-  if(area==='local'&&changes.launcherSoundscape)applySoundscape();
+  if(area!=='local'||!changes.launcherSoundscape)return;
+  var before=!!(changes.launcherSoundscape.oldValue&&changes.launcherSoundscape.oldValue.enabled);
+  var after=!!(changes.launcherSoundscape.newValue&&changes.launcherSoundscape.newValue.enabled);
+  if(before!==after)applySoundscape();
 });
 
 
