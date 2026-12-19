@@ -15,9 +15,9 @@ The repository is not starting from zero. The home dashboard refresh and interac
 
 | Area | Verified state at this audit | What that evidence does not prove |
 |---|---|---|
-| Main source | HEAD `0f9f3d1d9dad6a47c5985ccf7cb3487a201e2001`, after the Phase 1–3 merge and documentation reconciliation on 19 December 2026 | No screenshot-based Chromebook/mobile acceptance was performed in this implementation turn |
-| Main CI | Mini-app validation #576 passed on Phase 1–3 merge commit `e579443cec27ce54cf1465d3ebf0961fe90782d4`, with 48 successful steps | Does not prove live provider calls, browser interactions, or device performance |
-| Pages deployment | Deployment #250 succeeded on latest audited main `0f9f3d1...` | A successful deployment is not an extension install/device test |
+| Main source | HEAD `44eda9222a8835210f0fba62a3b69a5ef9a00ca9`, after the consolidated requirements update on 19 December 2026 | No screenshot-based Chromebook/mobile acceptance was performed in this implementation turn |
+| Main CI | Mini-app validation #576 passed on Phase 1–3 merge commit `e579443cec27ce54cf1465d3ebf0961fe90782d4`, with 48 successful steps; later master-plan-only commits did not alter runtime code | Does not prove live provider calls, browser interactions, or device performance |
+| Pages deployment | Deployment #250 succeeded on `0f9f3d1...`; deployment #251 for the current documentation-only HEAD `44eda922...` was queued at the last check | A successful deployment is not an extension install/device test |
 | 33-feature Claude ledger | 19 with merged/implementation evidence; 12 partial/re-audit; 2 audit-required | None are acceptance-certified solely by this ledger |
 | Smart workspace suggestions | PR #60 merged | Chromebook/mobile visual QA still needed |
 | Structured chat output | PR #61 merged; safe Markdown rendering | Feature 28 remains partial: tables, task/data cards, artifact layouts still need work |
@@ -77,7 +77,7 @@ All six audited open PRs were closed with an individual disposition comment. Non
 
 ### Phase 1 — Home screen and global launcher
 
-**Status:** Home redesign is on main; Phase 1 source improvements merged in PR #63 (commit `e579443...`). Visual acceptance and any polish remain.
+**Status:** Implementation improvements merged in PR #63 (commit `e579443...`); screenshot/device acceptance is still open. Phase 1 is not certified complete.
 
 1. Visually inspect the redesigned home dashboard at the target 1366×768 desktop/Chromebook size and a narrow phone viewport.
 2. Verify the new two-column/stacked layout, clock/date/search hierarchy, shortcuts, workspaces, notes, tasks, sessions, tools and settings.
@@ -89,11 +89,11 @@ All six audited open PRs were closed with an individual disposition comment. Non
 8. **Global discovery:** verify search/command entry, keyboard shortcut, action names, recent searches, filters, preview/jump-to-source and no-result states. The intended long-term search scope includes conversations/messages, projects, files, Reference Lab items, Artifacts, research and AI Team outputs; do not claim an index or data source is searchable until it is actually connected and permission-filtered.
 9. Validate installed mini-app discovery, category/filter/favourite/recent entry points and a consistent return path from every app/workspace. Keep secondary personalization controls discoverable without dominating the first screen.
 
-**Implementation status:** merged in PR #63. **Acceptance gate still open:** home navigation and primary dashboard tasks must be checked on desktop and narrow touch layout; hidden sections and preferences must be confirmed; screenshot/device findings must be recorded; no release/version bump based solely on CI.
+**Implementation status:** code changes for this phase merged in PR #63. **Acceptance gate still open:** home navigation and primary dashboard tasks must be checked on desktop and narrow touch layout; hidden sections and preferences must be confirmed; screenshot/device findings must be recorded; no release/version bump based solely on CI.
 
 ### Phase 2 — First-run tutorial and interactive Guide
 
-**Status:** Interactive tour is on main; Phase 2 action-step recovery, keyboard escape and responsive improvements merged in PR #63. Real-user flow review remains.
+**Status:** Implementation improvements merged in PR #63; browser/device walkthrough and accessibility acceptance remain open. Phase 2 is not certified complete.
 
 1. Test first-run auto-start and completion persistence; verify the Guide button reliably reopens the tour.
 2. Walk every step: welcome, navigation rail, search/quick actions, shortcuts, workspaces, sessions, notes/tasks, settings and completion.
@@ -109,7 +109,7 @@ All six audited open PRs were closed with an individual disposition comment. Non
 
 ### Phase 3 — Shared design system, navigation language and micro-interactions
 
-**Status:** Initial shared tokens/primitives and Home/Claude adoption merged in PR #63. Full project-wide and 40-mini-app consistency pass remains open.
+**Status:** Initial tokens/primitives and Home/Claude adoption merged in PR #63; the wider app/workspace adoption and visual/accessibility acceptance remain open. Phase 3 is not certified complete.
 
 1. Inventory and reconcile design tokens across launcher, Claude Mini App, workspace panels and 40 mini-apps. Avoid a blanket CSS rewrite.
 2. Standardise typography, spacing, surface hierarchy, borders, semantic colours, radii, icon families and responsive breakpoints.
@@ -123,7 +123,7 @@ All six audited open PRs were closed with an individual disposition comment. Non
 10. Apply layout reflow rather than shrinking desktop columns on tablet/mobile: navigation drawer, context sheet, fixed composer, touch-friendly action menus, file explorer drawer and safe-area spacing. Avoid nested scroll traps.
 11. Use the existing theme catalogue as the palette source. Test all light themes as well as dark modes; avoid hard-coded borders/text that disappear or lose contrast when theme changes.
 
-**Implementation status:** initial shared tokens/primitives and Home/Claude adoption merged in PR #63. **Acceptance gate still open:** extend/verify the system across remaining high-use surfaces, themes and mini-apps; complete keyboard, contrast, reduced-motion and narrow-width review; ensure no existing feature is removed.
+**Implementation status:** initial shared tokens/primitives and Home/Claude adoption merged in PR #63. This establishes the foundation, not full coverage. **Acceptance gate still open:** extend/verify the system across remaining high-use surfaces, themes and mini-apps; complete keyboard, contrast, reduced-motion and narrow-width review; ensure no existing feature is removed.
 
 
 
