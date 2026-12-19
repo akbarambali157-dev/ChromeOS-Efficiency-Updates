@@ -39,7 +39,7 @@ Phases are grouped by the product area that should be completed and reviewed tog
 
 ### Phase 0 — Master-plan governance, old PR reconciliation and release map
 
-**Status:** Open. Do this first to prevent duplicate work and stale branches from confusing the next implementation pass.
+**Status:** <DONE 19 December 2026.> All six PRs identified in the audit have been individually reviewed, commented on and closed; unique scope is preserved below and/or in the phase backlog. The two useful documentation PRs are now on main. Do this maintenance at each future audit rather than reopening stale branches.
 
 1. Make this file the execution source of truth. Keep older specifications as references; do not maintain multiple competing “next task” lists.
 2. Reconcile the six open PRs before using their branches:
@@ -54,6 +54,26 @@ Phases are grouped by the product area that should be completed and reviewed tog
 5. Review obsolete branches and remove them only after their unique commits have been accounted for. Do not delete branches first.
 
 **Acceptance gate:** each open PR has a documented keep/port/close decision; unique changes are either salvaged or deliberately rejected; one version map and one backlog are authoritative.
+
+
+
+#### PR reconciliation completed — 19 December 2026
+
+All six audited open PRs were closed with an individual disposition comment. None was blindly merged.
+
+| PR | Decision | Cross-check result / retained scope |
+|---|---|---|
+| #45 Main chat project-folder tools | Closed as superseded | Current main already has bounded main-chat tool calls, project-folder status/list/read/search, proposal cards, approval-gated writes, runtime adapters and stronger tests. Its stale snapshots were not merged. |
+| #31 Claude accessibility landmarks | Closed; unique work retained for Phase 4 | Current main lacked a skip link, focusable semantic `main` landmark and visually hidden H1. Port these specific changes fresh against current HTML; keep its regression test concept. |
+| #30 Claude features 6–10 | Closed as superseded | Project/context task and notes flow, AI Team progress, Research safeguards, Creative sorting, Reference selection, shared loader, nested file tree/search and conversation-scoped drafts were cross-checked against current main and its tests. |
+| #28 Approved Claude UI overhaul plan | Closed after preservation | Full approved 31-item specification is now preserved on main in `CLAUDE-MINIAPP-UI-OVERHAUL-PLAN.md`; the consolidated execution plan remains authoritative. |
+| #14 HTTP-200/provider and AI Team implementation | Closed as superseded | Current main contains HTTP-200/empty/error normalization, bounded continuation, model-specific effort, reviewed AI Team implementation and corresponding regression/contract checks. No stale shared-file merge. |
+| #13 Architecture framework | Closed after preservation | The framework is now preserved as `ROADMAP-ARCHITECTURE-FRAMEWORK.md`, updated to the current baseline and reconciled delivery order. |
+
+- PR status after this reconciliation: **0 of the six audited PRs remain open**.
+- Old branches were retained as historical audit evidence; they were not force-deleted.
+- The open Video Studio Issue #12 is not a PR and remains a valid Phase 8 work item. Its QA gates and scope remain in the master list.
+- Unique Phase 4 accessibility work from PR #31 is explicitly retained as an implementation task; it is not incorrectly marked complete.
 
 ### Phase 1 — Home screen and global launcher
 
@@ -108,7 +128,7 @@ Phases are grouped by the product area that should be completed and reviewed tog
 5. **Output layouts:** add bounded table rendering, data/result cards and structured plan/task/report layouts; fall back to readable text when a type is unsupported. Avoid untrusted HTML insertion.
 6. **Dedicated Artifacts workspace (Feature 12):** define artifact record schema and ownership; create/list/open/edit/preview/copy/download/save/version/restore. Type-specific views for document, Markdown, code, HTML, table/data, report, plan and image. Store origin conversation/project and provenance. Keep large artifacts out of an overlong chat scroll.
 7. **Settings UX:** group General, Appearance, AI & models, Chat, Files/workspace, Research, Projects/context, Privacy/data and Advanced; include search, immediate feedback, reset confirmation and useful invalid/disconnected states.
-8. **Accessibility:** port the unique skip-link/focusable `main`/hidden H1 work from PR #31 through a fresh branch and CI. Current main's Claude workspace HTML still uses a `section` for its main workspace and has no skip link/semantic main landmark.
+8. **Accessibility (retained from closed PR #31):** port its unique skip link, focusable semantic `main` landmark and visually hidden H1 through a fresh branch and CI. Current main's Claude workspace HTML still uses a `section` for its main workspace and has no skip link/semantic main landmark.
 
 **Acceptance gate:** common chat/composer paths, safe output rendering and Artifact lifecycle are tested; long output remains usable; settings save/load correctly; keyboard/touch navigation is complete; no claims of unsupported media/artifact features.
 
@@ -278,7 +298,9 @@ These are strategic milestones, not tasks to start before Phases 0–11 are prio
 - [Claude UI overhaul implementation status](CLAUDE-MINIAPP-UI-OVERHAUL-IMPLEMENTATION-STATUS.md) — historical feature work; contains stale counts and is not the source of current totals.
 - [40-app manual QA](MINI-APP-3.8.0-QA-CHECKLIST.md) and [AI Workspace 4.0 QA](AI-WORKSPACE-4.0-QA.md) — item-by-item manual acceptance checklists.
 - [AI Workspace 4.0 spec](AI-WORKSPACE-4.0-SPEC.md) — capability and limitation statements.
+- [Detailed approved Claude Mini App overhaul specification](CLAUDE-MINIAPP-UI-OVERHAUL-PLAN.md) — retained complete 31-item UX acceptance specification (originally PR #28).
+- [Roadmap architecture framework](ROADMAP-ARCHITECTURE-FRAMEWORK.md) — retained cross-workspace contracts, privacy rules, provenance, service boundaries and future migration guidance (originally PR #13).
 - [Creative roadmap](CREATIVE-LIBRARY-5.6-ROADMAP.md) and [Issue #12](https://github.com/akbarambali157-dev/ChromeOS-Efficiency-Updates/issues/12) — Video Studio and later knowledge/agent/productivity milestones.
 - [Performance baseline guide](PERFORMANCE-BASELINE.md), [Stage B manual QA](PROJECT-ATLAS-STAGE-B-MANUAL-QA.md), [Stage C reliability checkpoint](STAGE-C-RELIABILITY-CHECKPOINT.md) and [UI redesign spec](UI-REDESIGN-SPEC.md).
 
-**Source-of-truth rule:** this master plan is the consolidated execution list as of 19 December 2026. Older plans/checkpoints remain historical evidence and detailed specifications; when they disagree on status or order, refresh them against current `main` and follow this document until a newer master plan is committed.
+**Source-of-truth rule:** this master plan is the consolidated execution list as of 19 December 2026. The detailed approved UX plan and architecture framework are retained as supporting specifications; they do not override this execution order. Older plans/checkpoints remain historical evidence and detailed specifications; when they disagree on status or order, refresh them against current `main` and follow this document until a newer master plan is committed.
