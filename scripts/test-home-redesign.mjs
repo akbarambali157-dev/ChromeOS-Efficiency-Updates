@@ -38,4 +38,11 @@ for(const token of ['--ui-space-1:4px','--ui-space-8:40px','--ui-radius-sm:7px',
 assert.match(publicJs,/app-card ui-card/);
 assert.match(publicCss,/prefers-reduced-motion:reduce/);
 assert.match(workflow,/marketplace\/\*\*/);
-console.log('Home redesign, settings, shared store and public catalogue contracts passed.');
+
+assert.match(css,/grid-template-areas:\s*"shortcuts tasks"\s*"sessions tools"\s*"notes closed"/,'Home must prioritize shortcuts and tasks before browser utilities');
+assert.match(css,/grid-area:tasks/,'task area must be explicitly positioned in the Home grid');
+assert.match(css,/grid-template-areas:\s*"shortcuts"\s*"tasks"\s*"sessions"\s*"tools"\s*"notes"\s*"closed"/,'narrow layouts must keep a useful task-first reading order');
+assert.match(css,/body\[data-app="home"\] \.task-form\s*\{/,'task entry controls must have a Home-specific responsive layout');
+assert.match(css,/prefers-reduced-motion:reduce[\s\S]*home-settings summary/,'Home motion must respect reduced-motion preferences');
+
+console.log('Home redesign, task-first hierarchy, responsive Home layout, settings, shared store and public catalogue contracts passed.');
