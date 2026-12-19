@@ -150,3 +150,42 @@ body :where(.workspace-panel input,.workspace-panel textarea,.workspace-panel se
 @media(prefers-reduced-motion:reduce){
   body *,body *::before,body *::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
 }
+
+/* Consistent component treatment on the remaining launcher pages. Specific
+   page styles can still refine layout; these shared rules own the visual
+   language, not each page's information architecture. */
+body[data-app] :where(button,input,select,textarea){font-family:var(--ui-font-body,var(--ui-font));}
+body[data-app] :where(input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]),select,textarea){
+  border-color:var(--ui-border);
+  border-radius:var(--ui-radius-md);
+  color:var(--ui-text);
+}
+body[data-app] :where(button,.filebtn,.hero-btn,.linkbtn){
+  border-radius:var(--ui-radius-md);
+  font-family:var(--ui-font-body,var(--ui-font));
+}
+body[data-app] :where(.panel,.card,.cs,.tool,.memory-readout,.setrow,.store-controls,.app-panel,.workspace-card,.project-box,.context-item,.project-stat,.v45-card,.v45-scene,.mini-frame-shell){
+  border-color:var(--ui-border);
+  border-radius:var(--ui-radius-lg);
+}
+body[data-app] :where(.panel,.card,.cs,.tool,.memory-readout,.store-controls,.app-panel,.workspace-card,.project-box,.context-item,.project-stat,.v45-card,.v45-scene){
+  box-shadow:var(--ui-shadow);
+}
+body[data-app] :where(.page-title,h1,h2,h3){font-family:var(--ui-font-body,var(--ui-font));}
+body[data-app] :where(.status,.hint,.page-sub){color:var(--ui-muted);}
+:root[data-ui-surface="glass"] body[data-app="assistant"] .panel,
+:root[data-ui-surface="glass"] body[data-app="github"] .panel,
+:root[data-ui-surface="glass"] body[data-app="drive"] .panel,
+:root[data-ui-surface="glass"] body[data-app="diagnostics"] .panel,
+:root[data-ui-surface="glass"] body[data-app="memory"] .panel,
+:root[data-ui-surface="glass"] body[data-app="sessions"] .panel,
+:root[data-ui-surface="glass"] body[data-app="files"] .panel,
+:root[data-ui-surface="glass"] body[data-app="brewkeg"] .panel{
+  background:var(--ui-surface);
+}
+@media(min-width:760px) and (prefers-reduced-motion:no-preference){
+  :root[data-ui-surface="glass"] body[data-app] :where(.panel,.card,.cs,.tool,.memory-readout,.workspace-card,.project-box,.context-item){
+    -webkit-backdrop-filter:blur(8px);
+    backdrop-filter:blur(8px);
+  }
+}
