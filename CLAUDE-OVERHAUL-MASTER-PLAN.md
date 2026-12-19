@@ -77,7 +77,7 @@ All six audited open PRs were closed with an individual disposition comment. Non
 
 ### Phase 1 — Home screen and global launcher
 
-**Status:** Previous Home fixes merged in PR #63. A full structural and visual redesign is being implemented in `feat/home-redesign-shared-store`; settings are regrouped, theme choices become named swatches, and the dashboard hierarchy is rebuilt while preserving existing control IDs. Screenshot/device acceptance remains open; Phase 1 is not certified complete.
+**Status:** Previous Home fixes merged in PR #63. The new structural redesign is implemented in [PR #64](https://github.com/akbarambali157-dev/ChromeOS-Efficiency-Updates/pull/64); settings are regrouped, theme choices become named swatches, and the dashboard hierarchy is rebuilt while preserving existing control IDs. Screenshot/device acceptance remains open; Phase 1 is not certified complete.
 
 1. Visually inspect the redesigned home dashboard at the target 1366×768 desktop/Chromebook size and a narrow phone viewport.
 2. Verify the redesigned greeting/clock/search/workspace hierarchy, primary shortcuts, separate task/note areas, browser/session utilities and grouped settings navigation.
@@ -140,6 +140,16 @@ All six audited open PRs were closed with an individual disposition comment. Non
 - Files touched: `new-tab-launcher/design-system.css`, `new-tab-launcher/newtab.html`, `new-tab-launcher/claude-app.html`, `new-tab-launcher/competitive-home.css`, `new-tab-launcher/onboarding.js`, `new-tab-launcher/onboarding.css`, `scripts/test-onboarding-accessibility.mjs`, `scripts/test-design-system.mjs`, and `.github/workflows/mini-app-validation.yml`.
 - **Still pending device/user acceptance:** screenshots and interaction pass at 1366×768 and narrow mobile widths; light and dark theme review; tutorial first-run/replay/skip/back/target-step walkthrough by keyboard and touch; actual Chromebook performance check. CI does not certify these.
 - No manifest version bump or new runtime dependency/permission was added.
+
+#### Home and Mini-app Store redesign checkpoint — 19 December 2026
+
+- [PR #64 — Redesign Home and unify mini-app store surfaces](https://github.com/akbarambali157-dev/ChromeOS-Efficiency-Updates/pull/64) is open from branch `feat/home-redesign-shared-store`; tested head `d4825b4bc3d959b8d2b2dc84a4d1f3693e9fa163`.
+- GitHub Actions Mini-app validation **#581 passed** on that exact head with **49 successful steps and no failed steps**, including JavaScript syntax checks, the preserved Stage D.1 contract, shared design-system checks, the new Home/store regression test and the existing mini-app shell contract.
+- Home is restructured around greeting/clock, search, workspace context and a responsive dashboard; shortcuts, browser tools, tasks, sessions and notes have clearer separate roles. Settings now has seven anchored groups, and theme swatches include readable names.
+- Source audit confirmed **all 108 pre-existing Home HTML IDs remain** and no static ID selectors across 14 Home scripts were left unresolved. The existing Home settings, backup, workspace, task, notes and shortcut bindings were not renamed.
+- The internal Mini-app Store and restricted workspace shell load the shared design system. The public catalogue mirrors its semantic token values with a local adapter appropriate to its separate static deployment root. Catalogue and app-install logic were not changed.
+- The richer tutorial animation/storytelling pass (animated previews, spotlight transitions and guided feature demonstrations) is **deferred by user request** and is not included in PR #64. Existing tutorial behavior remains unchanged.
+- **Still pending:** visual review at 1366×768 and narrow mobile widths, light/dark theme checks, touch/keyboard review, actual Chromebook performance and user acceptance. The 40 individual mini-app interiors have not all been refactored to the shared system in this batch.
 
 ### Phase 4 — Claude Mini App: chat, composer, output and Artifacts
 
