@@ -7,6 +7,9 @@ const homeCss=fs.readFileSync('new-tab-launcher/competitive-home.css','utf8');
 const apps=fs.readFileSync('new-tab-launcher/apps.html','utf8');
 const frame=fs.readFileSync('new-tab-launcher/app-frame.html','utf8');
 const frameCss=fs.readFileSync('new-tab-launcher/app-frame.css','utf8');
+const themeEngine=fs.readFileSync('new-tab-launcher/theme.js','utf8');
+const frameJs=fs.readFileSync('new-tab-launcher/app-frame.js','utf8');
+const workspaceJs=fs.readFileSync('new-tab-launcher/app-workspace.js','utf8');
 const allPages=['app-frame.html','app-workspace.html','apps.html','assistant.html','brewkeg.html','claude-app.html','diagnostics.html','drive.html','files.html','github.html','memory.html','newtab.html','popup.html','sessions.html'];
 const required=['--ui-space-1:','--ui-space-8:','--ui-radius-sm:','--ui-radius-xl:','--ui-control-height:','--ui-page:','--ui-surface-raised:','--ui-border:','--ui-accent:','--ui-danger:','--ui-shadow:'];
 for(const token of required)assert.ok(css.includes(token),'shared design token missing: '+token);
@@ -21,6 +24,7 @@ for(const page of allPages){
  const html=fs.readFileSync('new-tab-launcher/'+page,'utf8');
  assert.ok(html.includes('href="design-system.css"'),page+' must load the global design system');
  assert.ok(html.includes('src="soundscape.js"'),page+' must load the shared soundscape controller');
+ if(page!=='app-frame.html')assert.ok(html.includes('src="theme.js"'),page+' must hydrate global theme and personalization preferences');
 }
 assert.ok(home.includes('href="design-system.css"'));
 assert.ok(claude.includes('href="design-system.css"'));
@@ -36,6 +40,11 @@ assert.ok(home.indexOf('href="design-system.css"')<home.indexOf('href="competiti
 assert.ok(apps.indexOf('href="design-system.css"')<apps.indexOf('href="apps.css"'));
 assert.match(homeCss,/var\(--ui-border\)/);
 assert.match(homeCss,/@media\(hover:hover\) and \(pointer:fine\)/);
+assert.match(themeEngine,/function applyGlobalStyle/,'All extension pages must hydrate shared theme/palette/accessibility preferences');
+for(const key of ['customPalette','uiPreferences','accessibilityPrefs','wallMode','motion'])assert.ok(themeEngine.includes(key),'Global theme hydration missing '+key);
 assert.ok(fs.readFileSync('new-tab-launcher/app-theme.js','utf8').includes('uiPreferences'),'Mini-app theme adapter must accept global UI preferences');
-assert.ok(fs.readFileSync('new-tab-launcher/app-workspace.js','utf8').includes('launcherSoundscape'),'Workspace must pass soundscape preferences into the sandbox');
+assert.ok(workspaceJs.includes('launcherSoundscape'),'Workspace must pass soundscape preferences into the sandbox');
+for(const token of ['backgroundRgb','panelRgb','panelHiRgb','accentRgb','accent2Rgb'])assert.ok(workspaceJs.includes(token),'Workspace theme message is missing '+token);
+for(const token of ['--bg-rgb','--panel-rgb','--panel-hi-rgb','--accent-rgb','--accent2-rgb'])assert.ok(frameJs.includes(token),'Sandbox frame is missing '+token);
+assert.match(css,/Final cross-surface control contract/,'Shared design system must cover global control states');
 console.log('Global design-system, personalization and soundscape page integration contracts passed.');
