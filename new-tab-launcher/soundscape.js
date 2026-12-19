@@ -88,7 +88,7 @@ function tone(kind,preview){
   f.type='lowpass';f.frequency.value=p==='terminal'?2100:1450;f.Q.value=.5;
   o.frequency.setValueAtTime(freq,ctx.currentTime);
   o.frequency.exponentialRampToValueAtTime(Math.max(90,freq*(kind==='enter'?.62:.78)),ctx.currentTime+.065);
-  g.gain.setValueAtTime(preview?.0001:Math.max(.0001,state.keyVolume*(kind==='enter'?.36:.23)),ctx.currentTime);
+  g.gain.setValueAtTime(preview?.11:Math.max(.0001,state.keyVolume*(kind==='enter'?.36:.23)),ctx.currentTime);
   g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+(preview?.18:.075));
   o.connect(f);f.connect(g);g.connect(preview?master:keyBus);o.start();o.stop(ctx.currentTime+(preview?.2:.09));
 }
