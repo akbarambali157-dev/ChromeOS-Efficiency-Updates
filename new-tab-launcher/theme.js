@@ -2,7 +2,7 @@
   'use strict';
   var de = document.documentElement;
   var MODES = [
-    'none', 'aurora', 'mountains', 'stars', 'ridges', 'dunes', 'waves', 'grid',
+    'none', 'aurora', 'mountains', 'stars', 'ridges', 'dunes', 'waves', 'grid', 'blockworld',
     'canopy', 'bloom', 'embers', 'void',
     /* texture wallpapers — all drawn from CSS gradients, one SVG or one small
        canvas, so the extension still ships no image assets */
@@ -14,6 +14,7 @@
      The settings page derives its controls from this list rather than copying IDs. */
   var LAUNCHER_THEMES = [
     { id: 'slate', name: 'Slate', a: '#7fd1b9', b: '#5aa9ff', bg: '#13212b', wall: 'ridges' },
+    { id: 'blockworld', name: 'Overworld', a: '#8bcf62', b: '#70b9e6', bg: '#14271e', wall: 'blockworld' },
     { id: 'aurora', name: 'Aurora', a: '#7cf2c9', b: '#8a7dff', bg: '#091020', wall: 'aurora' },
     { id: 'sunset', name: 'Sunset', a: '#ff9a76', b: '#ff5d8f', bg: '#1c0f21', wall: 'dunes' },
     { id: 'ocean', name: 'Ocean', a: '#4fd1ff', b: '#3a7bff', bg: '#061620', wall: 'waves' },
@@ -51,6 +52,35 @@
   var MOTION_OFF = ls('motion') === 'off';
 
   var t = ls('theme'); if (t) de.setAttribute('data-theme', t);
+
+  function applyUiPreferences(raw, accessibility) {
+    var p = raw && typeof raw === 'object' ? raw : {};
+    var a = accessibility && typeof accessibility === 'object' ? accessibility : {};
+    var radius = ['sharp', 'soft', 'round'].indexOf(p.radius) >= 0 ? p.radius : 'soft';
+    var surface = ['solid', 'glass'].indexOf(p.surface) >= 0 ? p.surface : 'solid';
+    var depth = ['flat', 'soft', 'raised'].indexOf(p.depth) >= 0 ? p.depth : 'soft';
+    var font = ['system', 'rounded', 'mono'].indexOf(p.font) >= 0 ? p.font : 'system';
+    de.setAttribute('data-ui-radius', radius);
+    de.setAttribute('data-ui-surface', surface);
+    de.setAttribute('data-ui-depth', depth);
+    de.setAttribute('data-ui-font', font);
+    var density = ['compact', 'comfortable', 'spacious'].indexOf(a.density || p.density) >= 0
+      ? (a.density || p.density) : 'comfortable';
+    de.setAttribute('data-density', density);
+  }
+  if (window.chrome && chrome.storage && chrome.storage.local) {
+    chrome.storage.local.get(['uiPreferences', 'accessibilityPrefs'], function (data) {
+      applyUiPreferences(data.uiPreferences, data.accessibilityPrefs);
+    });
+    chrome.storage.onChanged.addListener(function (changes, area) {
+      if (area !== 'local') return;
+      if (changes.uiPreferences || changes.accessibilityPrefs) {
+        chrome.storage.local.get(['uiPreferences', 'accessibilityPrefs'], function (data) {
+          applyUiPreferences(data.uiPreferences, data.accessibilityPrefs);
+        });
+      }
+    });
+  }
   var m = ls('motion'); if (m === 'off') de.setAttribute('data-motion', 'off');
 
   /* Every scene is built from the same five palette slots, which each theme
@@ -79,6 +109,25 @@
     return '<svg viewBox="0 0 1440 800" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">' +
       '<defs>' + defs + '</defs>' + body + '</svg>';
   }
+
+  /* Overworld — original block-built hills and square-canopy trees. This is a
+     voxel-inspired scene, not copied game artwork or a game texture. */
+  var BLOCKWORLD = svg(
+    sky('blockSky') +
+    '<linearGradient id="blockGrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9bd66d"/><stop offset="1" stop-color="#4d963f"/></linearGradient>' +
+    '<linearGradient id="blockDirt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a603e"/><stop offset="1" stop-color="#563b2a"/></linearGradient>',
+    '<rect width="1440" height="800" fill="url(#blockSky)"/>' +
+    '<rect x="1040" y="112" width="118" height="118" fill="#f6d77b"/>' +
+    '<g fill="#e8f5f4" opacity=".88"><rect x="180" y="168" width="190" height="32"/><rect x="218" y="136" width="112" height="32"/><rect x="1040" y="290" width="155" height="26"/><rect x="1070" y="264" width="95" height="26"/></g>' +
+    '<g fill="#6fae9c"><rect x="0" y="410" width="260" height="170"/><rect x="260" y="350" width="250" height="230"/><rect x="510" y="390" width="230" height="190"/><rect x="740" y="330" width="280" height="250"/><rect x="1020" y="382" width="230" height="198"/><rect x="1250" y="340" width="190" height="240"/></g>' +
+    '<g fill="#4b8f78"><rect x="0" y="462" width="220" height="118"/><rect x="260" y="402" width="250" height="178"/><rect x="510" y="440" width="230" height="140"/><rect x="740" y="380" width="280" height="200"/><rect x="1020" y="432" width="230" height="148"/><rect x="1250" y="390" width="190" height="190"/></g>' +
+    '<path d="M0 540h190v-38h190v-44h200v42h210v-68h210v38h250v-46h190v376H0Z" fill="url(#blockDirt)"/>' +
+    '<path d="M0 540h190v-38h190v-44h200v42h210v-68h210v38h250v-46h190v74h-190v46h-250v-38H790v68H580v-42H380v44H190v38H0Z" fill="url(#blockGrass)"/>' +
+    '<g fill="#8cbb65"><rect x="82" y="514" width="34" height="22"/><rect x="412" y="456" width="42" height="22"/><rect x="850" y="424" width="48" height="22"/><rect x="1142" y="466" width="30" height="22"/></g>' +
+    '<g><rect x="310" y="260" width="56" height="140" fill="#6d4c35"/><rect x="278" y="220" width="124" height="62" fill="#357f49"/><rect x="294" y="190" width="92" height="48" fill="#4d9b58"/><rect x="292" y="278" width="32" height="32" fill="#3d8d4d"/><rect x="356" y="278" width="32" height="32" fill="#3d8d4d"/></g>' +
+    '<g><rect x="910" y="248" width="48" height="132" fill="#735039"/><rect x="872" y="208" width="124" height="66" fill="#2e7545"/><rect x="892" y="174" width="86" height="52" fill="#4e9a54"/><rect x="872" y="270" width="32" height="32" fill="#367d49"/><rect x="962" y="270" width="34" height="32" fill="#367d49"/></g>' +
+    '<g fill="#4d8c43"><rect x="90" y="524" width="12" height="16"/><rect x="720" y="504" width="12" height="16"/><rect x="1320" y="492" width="14" height="18"/></g>'
+  );
 
   /* Mountains — layered, irregular peaks with distant haze and restrained snow light. */
   var MOUNTAINS = svg(
@@ -301,6 +350,8 @@
       }
     } else if (mode === 'mountains') {
       w.innerHTML = MOUNTAINS;
+    } else if (mode === 'blockworld') {
+      w.innerHTML = BLOCKWORLD;
     } else if (mode === 'ridges') {
       w.innerHTML = RIDGES;
     } else if (mode === 'dunes') {
