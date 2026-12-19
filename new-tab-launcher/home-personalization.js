@@ -80,12 +80,12 @@ $('uiPresetSel').addEventListener('change',function(){applyPreset($('uiPresetSel
 });
 $('soundPreviewKey').addEventListener('click',function(){
  var a=window.LauncherSoundscape;if(!a)return status('soundStatus','Audio preview is unavailable in this browser.',true);
- a.preview('type',null,$('soundProfile').value==='auto'?'overworld':$('soundProfile').value);
+ a.preview('type',null,$('soundProfile').value==='auto'?(a.isCodeHost()?'terminal':'overworld'):$('soundProfile').value);
  status('soundStatus','Playing a short original keyboard preview.');
 });
 $('soundPreviewAmbient').addEventListener('click',function(){
  var a=window.LauncherSoundscape;if(!a)return status('soundStatus','Audio preview is unavailable in this browser.',true);
- a.preview(null,'ambient',$('soundProfile').value==='auto'?'overworld':$('soundProfile').value);
+ a.preview(null,'ambient',$('soundProfile').value==='auto'?(a.isCodeHost()?'terminal':'overworld'):$('soundProfile').value);
  status('soundStatus','Playing a short ambient preview.');
 });
 chrome.storage.local.get(['uiPreferences','launcherSoundscape'],function(d){
