@@ -173,3 +173,8 @@ Recreation Lab is lazy-loaded independently and reuses the Creative Library Inde
 The Creative Library is loaded only when the user opens its navigation item. Its IndexedDB database, cc-creative-library, separates small asset metadata from the blobs store. Collection and style-profile records are independent object stores. The list view reads metadata only; a binary Blob is fetched only for the selected preview or an explicitly requested text analysis. The library is capped at 500 metadata records, imports at most eight files per batch, and enforces per-type size limits. It adds no host permission, background task or third-party dependency.
 
 Image previews use object URLs. Video previews set preload to metadata and never decode the complete video into a JavaScript buffer. Temporary object URLs are revoked when the selected asset changes or the page is hidden. Text analysis is user-initiated after a confirmation naming the selected file and maximum content sent; the current provider bridge is text-only. Images, videos and PDFs are never uploaded by this release. PDF text extraction and multimodal analysis remain future work.
+
+
+## Future cross-workspace architecture contract
+
+The consolidated execution order and open work live in [CLAUDE-OVERHAUL-MASTER-PLAN.md](CLAUDE-OVERHAUL-MASTER-PLAN.md). The supporting [Roadmap Architecture Framework](ROADMAP-ARCHITECTURE-FRAMEWORK.md) defines future Knowledge, Provenance, Context Builder, Provider Gateway, Consent, Task Orchestrator and storage boundaries. It is a future-work design contract, not evidence that those services already exist or authorization for a wholesale rewrite.
