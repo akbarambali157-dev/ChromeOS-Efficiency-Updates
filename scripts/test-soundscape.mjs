@@ -24,6 +24,7 @@ assert.doesNotMatch(sound,/fetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon/,'Audi
 assert.match(background,/launcher-soundscape/);
 assert.match(background,/registerSoundscape/);
 assert.match(background,/enabled===true/,'Dynamic website sound injection must require explicit opt-in');
+assert.match(background,/oldValue&&changes\.launcherSoundscape\.oldValue\.enabled/,'Sound script registration should react only to the opt-in toggle');
 assert.match(background,/challenges\.cloudflare\.com/);
 assert.match(home,/id="soundEnabled"/);
 assert.match(home,/id="soundAmbient"/);
