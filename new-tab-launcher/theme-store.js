@@ -50,7 +50,8 @@ function applyPack(pack){
 }
 function setView(view){
  var apps=(view==='apps');
- ['.store-controls','.store-summary','#appGrid','#appPanel'].forEach(function(selector){var el=document.querySelector(selector);if(el)el.hidden=!apps;});
+ ['.store-controls','.store-summary','#appGrid'].forEach(function(selector){var el=document.querySelector(selector);if(el)el.hidden=!apps;});
+ if(!apps&&$('appPanel'))$('appPanel').hidden=true;
  $('themeStoreView').hidden=apps;
  $('appsTab').classList.toggle('active',apps);$('themesTab').classList.toggle('active',!apps);
  $('appsTab').setAttribute('aria-selected',String(apps));$('themesTab').setAttribute('aria-selected',String(!apps));
