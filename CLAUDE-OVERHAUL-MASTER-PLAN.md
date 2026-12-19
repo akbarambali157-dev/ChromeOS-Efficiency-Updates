@@ -3,7 +3,7 @@
 **Audit date:** 19 December 2026  
 **Repository:** `akbarambali157-dev/ChromeOS-Efficiency-Updates`  
 **Default branch:** `main`  
-**Verified main baseline:** `0f9f3d1d9dad6a47c5985ccf7cb3487a201e2001`  
+**Verified main baseline at redesign branch creation:** `d688567c33792e5f8fc4e38533f1f48f68b2622a`  
 **Manifest:** 5.8.1 · Manifest V3 · minimum Chrome 103  
 **Plan status:** Consolidated backlog; implementation status is recorded per phase below. This document supersedes older overlapping task lists for execution order, but preserves them as reference material.
 
@@ -15,15 +15,15 @@ The repository is not starting from zero. The home dashboard refresh and interac
 
 | Area | Verified state at this audit | What that evidence does not prove |
 |---|---|---|
-| Main source | HEAD `44eda9222a8835210f0fba62a3b69a5ef9a00ca9`, after the consolidated requirements update on 19 December 2026 | No screenshot-based Chromebook/mobile acceptance was performed in this implementation turn |
-| Main CI | Mini-app validation #576 passed on Phase 1–3 merge commit `e579443cec27ce54cf1465d3ebf0961fe90782d4`, with 48 successful steps; later master-plan-only commits did not alter runtime code | Does not prove live provider calls, browser interactions, or device performance |
-| Pages deployment | Deployment #250 succeeded on `0f9f3d1...`; deployment #251 for the current documentation-only HEAD `44eda922...` was queued at the last check | A successful deployment is not an extension install/device test |
+| Main source | HEAD `d688567c33792e5f8fc4e38533f1f48f68b2622a`, after the consolidated requirements and validation-path updates on 19 December 2026 | No screenshot-based Chromebook/mobile acceptance was performed in the redesign implementation turn |
+| Main CI | Mini-app validation #577 passed on main `d688567c33792e5f8fc4e38533f1f48f68b2622a`, with 48 successful steps | Does not prove live provider calls, browser interactions, or device performance |
+| Pages deployment | Deployment #253 was queued for main `d688567c33792e5f8fc4e38533f1f48f68b2622a` at the last known check | A successful deployment is not an extension install/device test |
 | 33-feature Claude ledger | 19 with merged/implementation evidence; 12 partial/re-audit; 2 audit-required | None are acceptance-certified solely by this ledger |
 | Smart workspace suggestions | PR #60 merged | Chromebook/mobile visual QA still needed |
 | Structured chat output | PR #61 merged; safe Markdown rendering | Feature 28 remains partial: tables, task/data cards, artifact layouts still need work |
 | Mini-app catalogue/runtime | 40 unique apps and 28 extended handlers pass the registry/runtime contract validator | The saved 40-app manual checklist has 56 unchecked boxes; full app-by-app QA is not evidenced in the file |
 | AI Workspace 4.0 | The implementation/spec describe provider, editor, AI Team, research, GitHub, Supabase and Video Studio capabilities | The saved 4.0 QA checklist has 55 unchecked boxes; live provider and device verification remain incomplete |
-| Home/tour | Home refresh and interactive tour are on main; PR #63 adds theme-aware borders, action-step recovery, Escape/focus handling, and shared design-system integration. Mini-app CI #576 passed. | Visual screenshot review, touch testing and actual Chromebook/mobile acceptance are still outstanding |
+| Home/tour | PR #63 improved the previous Home styling, tutorial recovery and initial shared tokens. This redesign batch replaces the old Home composition, reorganizes settings and extends shared-system use to both mini-app store surfaces. The tutorial's richer animated visual walkthrough is deliberately deferred. | Visual screenshot review, touch testing and actual Chromebook/mobile acceptance are still outstanding |
 | Open PRs | Zero open PRs after reconciling and closing #13, #14, #28, #30, #31 and #45; Issue #12 remains open for planned Video Studio work | Old branches were retained for historical evidence, not force-deleted |\n| Current main failures | Latest Mini-app validation #576 passed and Pages deployment #250 passed | This is not proof that no user-facing runtime bugs exist |
 
 **Status vocabulary:**  
@@ -77,19 +77,19 @@ All six audited open PRs were closed with an individual disposition comment. Non
 
 ### Phase 1 — Home screen and global launcher
 
-**Status:** Implementation improvements merged in PR #63 (commit `e579443...`); screenshot/device acceptance is still open. Phase 1 is not certified complete.
+**Status:** Previous Home fixes merged in PR #63. The new structural redesign is implemented in [PR #64](https://github.com/akbarambali157-dev/ChromeOS-Efficiency-Updates/pull/64); settings are regrouped, theme choices become named swatches, and the dashboard hierarchy is rebuilt while preserving existing control IDs. Screenshot/device acceptance remains open; Phase 1 is not certified complete.
 
 1. Visually inspect the redesigned home dashboard at the target 1366×768 desktop/Chromebook size and a narrow phone viewport.
-2. Verify the new two-column/stacked layout, clock/date/search hierarchy, shortcuts, workspaces, notes, tasks, sessions, tools and settings.
+2. Verify the redesigned greeting/clock/search/workspace hierarchy, primary shortcuts, separate task/note areas, browser/session utilities and grouped settings navigation.
 3. Verify user-hidden sections remain hidden; ensure the dashboard grid does not bring back hidden cards.
 4. Check sidebar collapse/expand and mobile drawer, installed mini-app links, active states, focus rings and return navigation.
-5. Test personalization controls, theme changes, density, contrast, text size, reduced motion, wallpaper and persisted layout settings.
+5. Test personalization controls, named theme swatches, theme timing, wallpaper/collections, motion, accent colours, density, contrast, text size and persisted layout settings.
 6. Check no clipped menus, overlapping controls, horizontal overflow, too-small touch targets or accidental scroll traps.
 7. Capture before/after screenshots and record device, viewport and theme. Decide whether the 5.8.2 candidate is justified only after visual acceptance.
 8. **Global discovery:** verify search/command entry, keyboard shortcut, action names, recent searches, filters, preview/jump-to-source and no-result states. The intended long-term search scope includes conversations/messages, projects, files, Reference Lab items, Artifacts, research and AI Team outputs; do not claim an index or data source is searchable until it is actually connected and permission-filtered.
 9. Validate installed mini-app discovery, category/filter/favourite/recent entry points and a consistent return path from every app/workspace. Keep secondary personalization controls discoverable without dominating the first screen.
 
-**Implementation status:** code changes for this phase merged in PR #63. **Acceptance gate still open:** home navigation and primary dashboard tasks must be checked on desktop and narrow touch layout; hidden sections and preferences must be confirmed; screenshot/device findings must be recorded; no release/version bump based solely on CI.
+**Implementation status:** PR #63 delivered initial Home reliability/style changes; the new dashboard structure and settings organization are being delivered in the current redesign branch. **Acceptance gate still open:** confirm primary tasks, preferences, saved settings and hidden sections on desktop and narrow touch layouts; record screenshot/device findings; do not version-bump based only on CI.
 
 ### Phase 2 — First-run tutorial and interactive Guide
 
@@ -107,9 +107,11 @@ All six audited open PRs were closed with an individual disposition comment. Non
 
 **Implementation status:** the tutorial recovery and keyboard changes merged in PR #63. **Acceptance gate still open:** verify first-run, replay, skip, back, live interactions and reduced-motion paths in a browser; confirm no stuck overlay/focus issue; record manual desktop and mobile results.
 
+**Deferred visual enhancement:** the user asked for more memorable tutorial storytelling, animated UI previews and eye-catching feature spotlights, but explicitly chose to defer that work during this repository review. Do not add that animation pass to the current Home/store redesign. Keep it queued for a separate tutorial-focused phase after the current review.
+
 ### Phase 3 — Shared design system, navigation language and micro-interactions
 
-**Status:** Initial tokens/primitives and Home/Claude adoption merged in PR #63; the wider app/workspace adoption and visual/accessibility acceptance remain open. Phase 3 is not certified complete.
+**Status:** Initial tokens/primitives and Home/Claude adoption merged in PR #63. The current redesign batch expands semantic tokens and component states, adopts them in Home and the internal Mini-app Store, and mirrors the token contract in the independently deployed public catalogue. Full adoption across all 40 mini-app screens and visual/accessibility acceptance remain open.
 
 1. Inventory and reconcile design tokens across launcher, Claude Mini App, workspace panels and 40 mini-apps. Avoid a blanket CSS rewrite.
 2. Standardise typography, spacing, surface hierarchy, borders, semantic colours, radii, icon families and responsive breakpoints.
@@ -123,7 +125,7 @@ All six audited open PRs were closed with an individual disposition comment. Non
 10. Apply layout reflow rather than shrinking desktop columns on tablet/mobile: navigation drawer, context sheet, fixed composer, touch-friendly action menus, file explorer drawer and safe-area spacing. Avoid nested scroll traps.
 11. Use the existing theme catalogue as the palette source. Test all light themes as well as dark modes; avoid hard-coded borders/text that disappear or lose contrast when theme changes.
 
-**Implementation status:** initial shared tokens/primitives and Home/Claude adoption merged in PR #63. This establishes the foundation, not full coverage. **Acceptance gate still open:** extend/verify the system across remaining high-use surfaces, themes and mini-apps; complete keyboard, contrast, reduced-motion and narrow-width review; ensure no existing feature is removed.
+**Implementation status:** PR #63 established the initial shared tokens; the current redesign branch extends semantic roles and applies the shared system to Home, the extension store, the mini-app workspace shell and the public catalogue's matching token adapter. This does not yet refactor all 40 individual app interiors. **Acceptance gate still open:** verify light/dark themes, keyboard focus, contrast, reduced motion, responsive layouts and cross-surface consistency; preserve existing app/data contracts.
 
 
 
@@ -138,6 +140,16 @@ All six audited open PRs were closed with an individual disposition comment. Non
 - Files touched: `new-tab-launcher/design-system.css`, `new-tab-launcher/newtab.html`, `new-tab-launcher/claude-app.html`, `new-tab-launcher/competitive-home.css`, `new-tab-launcher/onboarding.js`, `new-tab-launcher/onboarding.css`, `scripts/test-onboarding-accessibility.mjs`, `scripts/test-design-system.mjs`, and `.github/workflows/mini-app-validation.yml`.
 - **Still pending device/user acceptance:** screenshots and interaction pass at 1366×768 and narrow mobile widths; light and dark theme review; tutorial first-run/replay/skip/back/target-step walkthrough by keyboard and touch; actual Chromebook performance check. CI does not certify these.
 - No manifest version bump or new runtime dependency/permission was added.
+
+#### Home and Mini-app Store redesign checkpoint — 19 December 2026
+
+- [PR #64 — Redesign Home and unify mini-app store surfaces](https://github.com/akbarambali157-dev/ChromeOS-Efficiency-Updates/pull/64) is open from branch `feat/home-redesign-shared-store`; tested head `d4825b4bc3d959b8d2b2dc84a4d1f3693e9fa163`.
+- GitHub Actions Mini-app validation **#581 passed** on that exact head with **49 successful steps and no failed steps**, including JavaScript syntax checks, the preserved Stage D.1 contract, shared design-system checks, the new Home/store regression test and the existing mini-app shell contract.
+- Home is restructured around greeting/clock, search, workspace context and a responsive dashboard; shortcuts, browser tools, tasks, sessions and notes have clearer separate roles. Settings now has seven anchored groups, and theme swatches include readable names.
+- Source audit confirmed **all 108 pre-existing Home HTML IDs remain** and no static ID selectors across 14 Home scripts were left unresolved. The existing Home settings, backup, workspace, task, notes and shortcut bindings were not renamed.
+- The internal Mini-app Store and restricted workspace shell load the shared design system. The public catalogue mirrors its semantic token values with a local adapter appropriate to its separate static deployment root. Catalogue and app-install logic were not changed.
+- The richer tutorial animation/storytelling pass (animated previews, spotlight transitions and guided feature demonstrations) is **deferred by user request** and is not included in PR #64. Existing tutorial behavior remains unchanged.
+- **Still pending:** visual review at 1366×768 and narrow mobile widths, light/dark theme checks, touch/keyboard review, actual Chromebook performance and user acceptance. The 40 individual mini-app interiors have not all been refactored to the shared system in this batch.
 
 ### Phase 4 — Claude Mini App: chat, composer, output and Artifacts
 
@@ -238,13 +250,13 @@ All six audited open PRs were closed with an individual disposition comment. Non
 
 ### Phase 9 — Mini-app marketplace and 40-app product QA
 
-**Status:** 40 local apps are registered/implemented and pass registry/runtime contracts; the saved manual QA evidence is incomplete.
+**Status:** 40 local apps are registered/implemented and pass registry/runtime contracts; the saved manual QA evidence is incomplete. This redesign batch also updates the internal store and public catalogue to the shared component language without altering app installation or execution semantics.
 
 1. Execute the 40-app checklist by category: Productivity; Research/Learning; Documents/Files; Developer/Data; System/Utilities; Creative Studio; Personal Organisation; Media/Accessibility.
 2. For each app verify launch, minimise/restore/maximise/close, local persistence, app-data isolation, empty/error states, limits, import/export and offline disclosure.
 3. Test install/reinstall/uninstall retain/delete data, backup/restore, registry/catalogue alignment, offline catalogue caching and sandboxed bridge validation.
 4. Test media playback/cleanup, PDF size limits, timer pause-on-hidden, QR network disclosure, voice availability, and the heuristic nature of Accessibility Checker.
-5. Standardise app-level headings/toolbars/cards/forms/status and navigation without loading all apps at once.
+5. Standardise the internal store's headings, filters, resource profile, catalogue cards, detail panel, actions and workspace shell around shared components. Keep individual app interiors in later, measured batches; do not load all apps at once.
 6. Keep estimate labels honest: displayed RAM figures are engineering estimates, not live per-app process telemetry.
 7. Update the 3.8.0 manual QA checklist with actual item-level evidence and failures. Do not mark a whole category done because the registry validates.
 

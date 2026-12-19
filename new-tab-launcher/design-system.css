@@ -1,5 +1,5 @@
-/* Shared, theme-aware interface foundations for the launcher and Claude workspace.
-   Keep component ownership local; this file defines common tokens and low-risk states. */
+/* Shared design system for launcher, workspaces and mini-app surfaces.
+   Components use semantic roles so theme palettes remain the only colour source. */
 :root{
   --ui-space-1:4px;
   --ui-space-2:8px;
@@ -7,19 +7,33 @@
   --ui-space-4:16px;
   --ui-space-5:20px;
   --ui-space-6:24px;
+  --ui-space-7:32px;
+  --ui-space-8:40px;
   --ui-radius-sm:7px;
   --ui-radius-md:11px;
   --ui-radius-lg:16px;
   --ui-radius-xl:20px;
   --ui-control-height:40px;
+  --ui-control-height-comfortable:44px;
   --ui-page:var(--bg,#101820);
   --ui-surface:var(--panel,#172431);
   --ui-surface-raised:var(--panel-hi,#26384a);
   --ui-border:rgba(var(--panel-hi-rgb,70,90,110),.72);
+  --ui-border-subtle:rgba(var(--panel-hi-rgb,70,90,110),.38);
   --ui-accent:var(--accent,#7fd1b9);
+  --ui-accent-contrast:var(--bg,#101820);
   --ui-text:var(--text,#edf2f5);
   --ui-muted:var(--muted,#9aabba);
+  --ui-danger:var(--danger,#e58b82);
+  --ui-warning:#d6a75d;
+  --ui-success:var(--accent,#7fd1b9);
   --ui-shadow:0 8px 24px rgba(0,0,0,.09);
+  --ui-shadow-raised:0 18px 48px rgba(0,0,0,.24);
+  --ui-font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --ui-text-xs:11px;
+  --ui-text-sm:12px;
+  --ui-text-md:14px;
+  --ui-text-lg:18px;
 }
 body.cc{
   --ui-page:var(--cc-surface-0,var(--bg,#101820));
@@ -30,38 +44,51 @@ body.cc{
   --ui-text:var(--cc-text,var(--text,#edf2f5));
   --ui-muted:var(--cc-text-muted,var(--muted,#9aabba));
 }
+body[data-app="apps"]{
+  --ui-page:var(--bg,#101820);
+  --ui-surface:var(--panel,#172431);
+  --ui-surface-raised:var(--panel-hi,#26384a);
+}
 :root[data-theme^="day"]{color-scheme:light}
 :root:not([data-theme^="day"]){color-scheme:dark}
 
-/* Reusable component hooks for incremental workspace adoption. */
+/* Shared building blocks. Layout and spacing stay owned by each surface. */
 .ui-card{min-width:0;border:1px solid var(--ui-border);border-radius:var(--ui-radius-lg);background:var(--ui-surface);box-shadow:var(--ui-shadow)}
 .ui-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:var(--ui-space-2)}
 .ui-field{min-width:0;min-height:var(--ui-control-height);padding:var(--ui-space-2) var(--ui-space-3);border:1px solid var(--ui-border);border-radius:var(--ui-radius-md);background:var(--ui-page);color:var(--ui-text);font:inherit}
-.ui-button{display:inline-flex;align-items:center;justify-content:center;gap:var(--ui-space-2);min-height:var(--ui-control-height);padding:var(--ui-space-2) var(--ui-space-3);border:1px solid var(--ui-border);border-radius:var(--ui-radius-md);font:inherit;cursor:pointer;transition:background-color .14s ease,border-color .14s ease,color .14s ease,transform .14s ease}
-.ui-status{font-size:12px;line-height:1.45;color:var(--ui-muted)}
+.ui-button{display:inline-flex;align-items:center;justify-content:center;gap:var(--ui-space-2);min-height:var(--ui-control-height);padding:var(--ui-space-2) var(--ui-space-3);border:1px solid var(--ui-border);border-radius:var(--ui-radius-md);background:transparent;color:var(--ui-text);font:inherit;cursor:pointer;transition:background-color .14s ease,border-color .14s ease,color .14s ease,transform .14s ease}
+.ui-button:hover:not(:disabled){background:var(--ui-surface-raised)}
+.ui-button-primary{border-color:transparent;background:var(--ui-accent);color:var(--ui-accent-contrast);font-weight:700}
+.ui-button-primary:hover:not(:disabled){filter:brightness(1.04)}
+.ui-status{font-size:var(--ui-text-xs);line-height:1.45;color:var(--ui-muted)}
+.ui-divider{height:1px;background:var(--ui-border-subtle)}
+.ui-eyebrow{color:var(--ui-muted);font-size:10px;font-weight:750;letter-spacing:.14em;text-transform:uppercase}
+.ui-empty{padding:var(--ui-space-4);border:1px dashed var(--ui-border);border-radius:var(--ui-radius-md);color:var(--ui-muted);text-align:center}
 
-/* Shared, low-specificity states; detailed per-page layouts remain in their own stylesheets. */
+/* Shared states: theme-aware focus, disabled controls and motion preferences. */
 body[data-app="home"] button,body[data-app="home"] select,body[data-app="home"] input,body[data-app="home"] textarea,
+body[data-app="apps"] button,body[data-app="apps"] select,body[data-app="apps"] input,body[data-app="apps"] textarea,
 body.cc button,body.cc select,body.cc input,body.cc textarea{font-family:inherit}
 body[data-app="home"] button:disabled,body[data-app="home"] input:disabled,body[data-app="home"] select:disabled,body[data-app="home"] textarea:disabled,
+body[data-app="apps"] button:disabled,body[data-app="apps"] input:disabled,body[data-app="apps"] select:disabled,body[data-app="apps"] textarea:disabled,
 body.cc button:disabled,body.cc input:disabled,body.cc select:disabled,body.cc textarea:disabled{cursor:not-allowed;opacity:.62}
-body[data-app="home"] :focus-visible,body.cc :focus-visible{outline:2px solid var(--ui-accent);outline-offset:2px}
+body[data-app="home"] :focus-visible,body[data-app="apps"] :focus-visible,body.cc :focus-visible{outline:2px solid var(--ui-accent);outline-offset:2px}
 body[data-app="home"] input,body[data-app="home"] textarea,body[data-app="home"] select,
+body[data-app="apps"] input,body[data-app="apps"] textarea,body[data-app="apps"] select,
 body.cc input,body.cc textarea,body.cc select{accent-color:var(--ui-accent)}
-@media(prefers-reduced-motion:reduce){
-  body[data-app="home"] button,body[data-app="home"] a,body[data-app="home"] input,body[data-app="home"] select,body[data-app="home"] textarea,
-  body.cc button,body.cc a,body.cc input,body.cc select,body.cc textarea{scroll-behavior:auto!important;transition:none!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
-}
-
-/* Adopt the shared primitives on the highest-use home and workspace surfaces. */
-body[data-app="home"] #layout-shortcuts,body[data-app="home"] #layout-tools,
-body[data-app="home"] #layout-sessions,body[data-app="home"] #layout-notes,
-body[data-app="home"] #layout-tasks,body[data-app="home"] .workspace-switcher,
-body[data-app="home"] .home-settings{border-color:var(--ui-border);border-radius:var(--ui-radius-xl)}
+body[data-app="home"] .home-panel,body[data-app="home"] .home-settings,
+body[data-app="apps"] .store-controls,body[data-app="apps"] .app-panel,
+body[data-app="apps"] .miniapp-window{border-color:var(--ui-border);border-radius:var(--ui-radius-lg)}
 body[data-app="home"] .railbtn,body[data-app="home"] .tool,
 body[data-app="home"] #taskForm input,body[data-app="home"] #taskForm button,
 body[data-app="home"] #workspaceSelect{border-radius:var(--ui-radius-md);min-height:var(--ui-control-height)}
-body[data-app="home"] #layout-notes textarea{border-radius:var(--ui-radius-lg)}
+body[data-app="apps"] .apps-toolbar input,body[data-app="apps"] .apps-toolbar select,
+body[data-app="apps"] #resourceProfile{border-color:var(--ui-border);border-radius:var(--ui-radius-md);background:var(--ui-page);color:var(--ui-text)}
+body[data-app="apps"] .app-card{border-color:var(--ui-border);border-radius:var(--ui-radius-lg);background:var(--ui-surface);color:var(--ui-text)}
+body[data-app="apps"] .app-panel,body[data-app="apps"] .store-controls{background:var(--ui-surface)}
+body[data-app="apps"] .app-icon{background:var(--ui-surface-raised);color:var(--ui-accent)}
+body[data-app="apps"] .app-metric,body[data-app="apps"] .research-item{background:var(--ui-page)}
+body[data-app="apps"] .app-warning{border-left-color:var(--ui-warning);background:var(--ui-page)}
 body.cc .workspace-card,body.cc .project-box,body.cc .project-dashboard-head,
 body.cc .project-stat,body.cc .context-item,body.cc .v45-card,
 body.cc .v45-scene,body.cc .v45-character{border-color:var(--ui-border);border-radius:var(--ui-radius-lg)}
@@ -69,3 +96,8 @@ body.cc .mini,body.cc .ghost,body.cc .primary,body.cc .workspace-actions button,
 body.cc .chatrow button{border-radius:var(--ui-radius-sm);min-height:var(--ui-control-height)}
 body.cc .workspace-panel input,body.cc .workspace-panel textarea,
 body.cc .workspace-panel select,body.cc .chatrow textarea{border-radius:var(--ui-radius-md)}
+@media(prefers-reduced-motion:reduce){
+ body[data-app="home"] button,body[data-app="home"] a,body[data-app="home"] input,body[data-app="home"] select,body[data-app="home"] textarea,
+ body[data-app="apps"] button,body[data-app="apps"] a,body[data-app="apps"] input,body[data-app="apps"] select,body[data-app="apps"] textarea,
+ body.cc button,body.cc a,body.cc input,body.cc select,body.cc textarea{scroll-behavior:auto!important;transition:none!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+}

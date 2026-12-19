@@ -15,7 +15,7 @@
   function lset(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function say(msg, err) { var s = $('lookStatus'); s.textContent = msg || ''; s.className = 'status' + (err ? ' err' : ''); }
 
-  /* themes */
+  /* Theme options are named, keyboard-operable swatches rather than anonymous circles. */
   function markTheme() {
     var cur = ls('theme') || 'slate';
     Array.prototype.forEach.call($('swatches').children, function (b) {
@@ -27,14 +27,17 @@
     var b = document.createElement('button');
     b.type = 'button'; b.className = 'sw'; b.dataset.id = t.id; b.title = t.name;
     b.setAttribute('aria-label', t.name + ' theme');
-    b.style.background = 'linear-gradient(135deg,' + t.bg + ' 38%,' + t.a + ' 38% 68%,' + t.b + ' 68%)';
+    var preview = document.createElement('span');
+    preview.className = 'swatch-mark'; preview.setAttribute('aria-hidden', 'true');
+    preview.style.setProperty('--swatch-preview', 'linear-gradient(135deg,' + t.bg + ' 38%,' + t.a + ' 38% 68%,' + t.b + ' 68%)');
+    var name = document.createElement('span');
+    name.className = 'swatch-name'; name.textContent = t.name;
+    b.appendChild(preview); b.appendChild(name);
     b.addEventListener('click', function () {
       lset('theme', t.id);
       chrome.storage.local.set({ theme: t.id });
       document.documentElement.setAttribute('data-theme', t.id);
       markTheme();
-      /* Each theme brings its own wallpaper. The user can still override it
-         afterwards from the wallpaper row below. */
       var w = window.THEME_WALL && window.THEME_WALL[t.id];
       if (w) chooseWall(w);
     });
@@ -51,7 +54,7 @@
     if (d.wallMode && d.wallMode !== ls('wallMode')) { lset('wallMode', d.wallMode); window.setWall(d.wallMode); markWall(); }
   });
 
-  /* wallpapers */
+  /* Wallpapers remain a compact set of labelled options, not a second theme picker. */
   function markWall() {
     var cur = ls('wallMode') || 'aurora';
     Array.prototype.forEach.call($('wallModes').children, function (b) {
@@ -72,7 +75,6 @@
   });
   markWall();
 
-  /* Collections contain lightweight built-in wallpaper IDs, never image data. */
   var collections = [], activeCollection = '', rotationOn = false;
   var validWallIds = WALLS.map(function (w) { return w[0]; });
   function collectionSay(msg, err) {
@@ -162,48 +164,34 @@
     saved(rotationOn ? 'Wallpaper rotates when you open a new tab.' : 'Automatic wallpaper rotation is off.');
   });
 
-  // Custom photos are bounded before saving so large images do not create
-  // oversized canvas allocations or storage writes on low-memory Chromebooks.
+  /* Bound custom-photo work before creating a canvas/storage payload on low-memory devices. */
   $('wallPick').addEventListener('change', function (e) {
-    var f = e.target.files[0];
-    e.target.value = '';
+    var f = e.target.files[0]; e.target.value = '';
     if (!f) return;
     if (f.size > 20 * 1048576) { say('Choose an image smaller than 20 MB.', true); return; }
-    say('Preparing photo\u2026');
+    say('Preparing photo…');
     var img = new Image(), url = URL.createObjectURL(f);
     img.onload = function () {
       try {
         var sourceW = img.naturalWidth, sourceH = img.naturalHeight;
-        if (!sourceW || !sourceH || sourceW * sourceH > 40000000) {
-          say('That image has too many pixels. Choose a smaller image.', true);
-          return;
-        }
+        if (!sourceW || !sourceH || sourceW * sourceH > 40000000) { say('That image has too many pixels. Choose a smaller image.', true); return; }
         var scale = Math.min(1, 1280 / Math.max(sourceW, sourceH));
-        var w = Math.max(1, Math.round(sourceW * scale));
-        var h = Math.max(1, Math.round(sourceH * scale));
-        var cv = document.createElement('canvas');
-        cv.width = w; cv.height = h;
-        var ctx = cv.getContext('2d');
-        if (!ctx) throw new Error('Canvas is unavailable.');
+        var w = Math.max(1, Math.round(sourceW * scale)), h = Math.max(1, Math.round(sourceH * scale));
+        var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        var ctx = cv.getContext('2d'); if (!ctx) throw new Error('Canvas is unavailable.');
         ctx.drawImage(img, 0, 0, w, h);
         var data = cv.toDataURL('image/jpeg', 0.72);
         chrome.storage.local.set({ wallpaper: data }, function () {
           if (chrome.runtime.lastError) { say('That image is too large to save. Try a smaller one.', true); return; }
-          window.setCustomWall(data);
-          chooseWall('custom');
-          say('Photo set as wallpaper.');
+          window.setCustomWall(data); chooseWall('custom'); say('Photo set as wallpaper.');
         });
-      } catch (err) {
-        say('Could not prepare that image. Try a smaller JPG or PNG.', true);
-      } finally {
-        URL.revokeObjectURL(url);
-      }
+      } catch (err) { say('Could not prepare that image. Try a smaller JPG or PNG.', true); }
+      finally { URL.revokeObjectURL(url); }
     };
     img.onerror = function () { URL.revokeObjectURL(url); say('Could not open that image.', true); };
     img.src = url;
   });
 
-  /* motion */
   function applyMotion(v) {
     if (v === 'off') document.documentElement.setAttribute('data-motion', 'off');
     else document.documentElement.removeAttribute('data-motion');
@@ -211,28 +199,21 @@
   $('motionSel').value = ls('motion') === 'off' ? 'off' : 'on';
   $('motionSel').addEventListener('change', function () {
     var v = $('motionSel').value === 'off' ? 'off' : 'on';
-    lset('motion', v);
-    chrome.storage.local.set({ motion: v });
-    applyMotion(v);
+    lset('motion', v); chrome.storage.local.set({ motion: v }); applyMotion(v);
   });
 
-  /* theme timing: fixed, or day/night by the clock */
   function applyAutoTheme() {
     var at = window.autoTheme();
-    lset('theme', at);
-    chrome.storage.local.set({ theme: at });
-    document.documentElement.setAttribute('data-theme', at);
-    markTheme();
-    var w = window.THEME_WALL && window.THEME_WALL[at];
-    if (w) chooseWall(w);
+    lset('theme', at); chrome.storage.local.set({ theme: at });
+    document.documentElement.setAttribute('data-theme', at); markTheme();
+    var w = window.THEME_WALL && window.THEME_WALL[at]; if (w) chooseWall(w);
   }
   var tmSel = $('themeModeSel');
   if (tmSel) {
     tmSel.value = ls('themeMode') === 'auto' ? 'auto' : 'fixed';
     tmSel.addEventListener('change', function () {
       var v = tmSel.value === 'auto' ? 'auto' : 'fixed';
-      lset('themeMode', v);
-      chrome.storage.local.set({ themeMode: v });
+      lset('themeMode', v); chrome.storage.local.set({ themeMode: v });
       if (v === 'auto') applyAutoTheme();
     });
   }
