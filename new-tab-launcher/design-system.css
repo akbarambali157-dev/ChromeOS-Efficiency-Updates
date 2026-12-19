@@ -101,3 +101,52 @@ body.cc .workspace-panel select,body.cc .chatrow textarea{border-radius:var(--ui
  body[data-app="apps"] button,body[data-app="apps"] a,body[data-app="apps"] input,body[data-app="apps"] select,body[data-app="apps"] textarea,
  body.cc button,body.cc a,body.cc input,body.cc select,body.cc textarea{scroll-behavior:auto!important;transition:none!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
 }
+
+/* Global personalization layer — shared by every extension page and all
+   sandboxed mini-apps through the parent theme bridge. */
+:root{
+  --ui-font-body:var(--ui-font);
+  --ui-motion-duration:140ms;
+}
+:root[data-ui-radius="sharp"]{--ui-radius-sm:5px;--ui-radius-md:7px;--ui-radius-lg:10px;--ui-radius-xl:13px}
+:root[data-ui-radius="soft"]{--ui-radius-sm:7px;--ui-radius-md:11px;--ui-radius-lg:16px;--ui-radius-xl:20px}
+:root[data-ui-radius="round"]{--ui-radius-sm:10px;--ui-radius-md:15px;--ui-radius-lg:21px;--ui-radius-xl:26px}
+:root[data-ui-font="rounded"]{--ui-font-body:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif}
+:root[data-ui-font="mono"]{--ui-font-body:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+:root[data-ui-depth="flat"]{--ui-shadow:none;--ui-shadow-raised:none}
+:root[data-ui-depth="soft"]{--ui-shadow:0 5px 18px rgba(0,0,0,.075);--ui-shadow-raised:0 12px 32px rgba(0,0,0,.15)}
+:root[data-ui-depth="raised"]{--ui-shadow:0 9px 28px rgba(0,0,0,.13);--ui-shadow-raised:0 22px 52px rgba(0,0,0,.25)}
+:root[data-ui-surface="glass"]{
+  --ui-surface:rgba(var(--panel-rgb),.78);
+  --ui-surface-raised:rgba(var(--panel-hi-rgb),.84);
+  --ui-border:rgba(var(--panel-hi-rgb),.58);
+  --ui-shadow:0 8px 24px rgba(0,0,0,.11);
+}
+:root[data-ui-surface="solid"]{
+  --ui-surface:var(--panel);
+  --ui-surface-raised:var(--panel-hi);
+}
+@media(min-width:700px) and (prefers-reduced-motion:no-preference){
+  :root[data-ui-surface="glass"] body[data-app="home"] .home-panel,
+  :root[data-ui-surface="glass"] body[data-app="apps"] .store-controls,
+  :root[data-ui-surface="glass"] body[data-app="apps"] .app-card,
+  :root[data-ui-surface="glass"] body.cc .workspace-card,
+  :root[data-ui-surface="glass"] body.cc .project-box{
+    -webkit-backdrop-filter:blur(9px);
+    backdrop-filter:blur(9px);
+  }
+}
+:root[data-density="compact"]{--ui-space-3:10px;--ui-space-4:13px;--ui-space-5:16px;--ui-control-height:36px}
+:root[data-density="comfortable"]{--ui-space-3:12px;--ui-space-4:16px;--ui-space-5:20px;--ui-control-height:40px}
+:root[data-density="spacious"]{--ui-space-3:15px;--ui-space-4:20px;--ui-space-5:25px;--ui-control-height:44px}
+html,body{font-family:var(--ui-font-body,system-ui,-apple-system,"Segoe UI",sans-serif)}
+body :where(button,input,select,textarea){font-family:inherit}
+body :where(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline-color:var(--ui-accent,var(--accent));outline-offset:3px}
+body :where(.page-title,h1){letter-spacing:-.035em}
+body :where(.page-sub,.hint,.muted){line-height:1.55}
+body :where(.workspace-card,.project-box,.context-item,.project-stat,.v45-card,.v45-scene,.memory-readout,.mini-frame-shell){border-color:var(--ui-border)}
+body :where(.workspace-card,.project-box,.context-item,.project-stat,.v45-card,.v45-scene){border-radius:var(--ui-radius-lg)}
+body :where(.workspace-panel input,.workspace-panel textarea,.workspace-panel select,.chatrow textarea){font-family:var(--ui-font-body)}
+@media(prefers-reduced-motion:reduce){
+  body *,body *::before,body *::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+}
