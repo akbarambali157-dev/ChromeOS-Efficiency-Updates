@@ -54,6 +54,15 @@ function createContext(){
     });
     if(p==='overworld'||p==='calm'){
       var lfo=ctx.createOscillator(),lg=ctx.createGain();lfo.frequency.value=.055;lg.gain.value=120;lfo.connect(lg);lg.connect(filter.frequency);lfo.start();voices.push(lfo);
+      /* A very quiet locally generated, filtered noise bed adds wind-like
+         texture without shipping a recording or keeping a heavy media file. */
+      var frames=Math.floor(ctx.sampleRate*.85),buffer=ctx.createBuffer(1,frames,ctx.sampleRate);
+      var samples=buffer.getChannelData(0),smooth=0;
+      for(var n=0;n<frames;n++){smooth=smooth*.965+(Math.random()*2-1)*.035;samples[n]=smooth;}
+      var breeze=ctx.createBufferSource(),breezeFilter=ctx.createBiquadFilter(),breezeGain=ctx.createGain();
+      breeze.buffer=buffer;breeze.loop=true;breezeFilter.type='lowpass';breezeFilter.frequency.value=p==='overworld'?620:420;
+      breezeGain.gain.value=p==='overworld'?.075:.045;
+      breeze.connect(breezeFilter);breezeFilter.connect(breezeGain);breezeGain.connect(filter);breeze.start();voices.push(breeze);
     }
     return true;
   }catch(e){ctx=null;return false;}
@@ -94,6 +103,15 @@ function tone(kind,preview){
   g.gain.setValueAtTime(preview?.11:Math.max(.0001,state.keyVolume*(kind==='enter'?.36:.23)),ctx.currentTime);
   g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+(preview?.18:.075));
   o.connect(f);f.connect(g);g.connect(preview?master:keyBus);o.start();o.stop(ctx.currentTime+(preview?0.2:0.09));
+  if(p==='overworld'){
+    /* Short pitched wooden/block tap layered under the note. */
+    var tap=ctx.createOscillator(),tapGain=ctx.createGain();
+    tap.type='sine';tap.frequency.setValueAtTime(freq*1.55,ctx.currentTime);
+    tap.frequency.exponentialRampToValueAtTime(Math.max(120,freq*.9),ctx.currentTime+.035);
+    tapGain.gain.setValueAtTime(preview?.035:Math.max(.0001,state.keyVolume*.13),ctx.currentTime);
+    tapGain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.045);
+    tap.connect(tapGain);tapGain.connect(preview?master:keyBus);tap.start();tap.stop(ctx.currentTime+.05);
+  }
 }
 function playKey(kind){
   if(!state.enabled||!state.keyboard||!wake())return;
