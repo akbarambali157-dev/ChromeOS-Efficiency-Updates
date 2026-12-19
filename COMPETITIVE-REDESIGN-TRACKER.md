@@ -130,3 +130,11 @@ Prior status files cited main `7f76a798...` or other intermediate heads. This re
 - Follow-up regression fixed: source contract expects the legacy `tour-dark-transition` token and explicit target-focus call. Retained those compatibility markers without removing the new animation/spotlight behavior.
 - Latest GitHub Actions run: **Mini-app validation #566 passed** for commit `b3ef5cc87c1a6fa8597a5fbde14cf645f39d0276` (https://github.com/akbarambali157-dev/ChromeOS-Efficiency-Updates/actions/runs/47059432062).
 - This passing workflow is automated contract/validation evidence, not a rendered browser screenshot, accessibility audit, or Chromebook/mobile test. Preview visual QA is still a required checkpoint before merge/release.
+
+
+## Main-branch reconciliation — 2026-12-19
+
+- The 2026-12-03 home/dashboard redesign and interactive onboarding/tutorial work are present on current `main` at `5096dcd3a207f8efe486ed98666839ae34221520` (manifest 5.8.1). The earlier note above saying the work was not merged/released is historical as of the branch checkpoint; it is no longer accurate as a statement about current `main`.
+- Automated mini-app validation #568 passed on this main SHA (46 steps); Pages deployment #237 also passed. The earlier Stage D.1 contract failures #559/#561/#565 were corrected before later successful runs #566/#567 and main #568.
+- Home/tour code is merged, but screenshot review, touch/keyboard walkthrough and target Chromebook/mobile visual acceptance remain outstanding. Do not call the redesign release-certified based on CI alone.
+- The authoritative phase list is now `CLAUDE-OVERHAUL-MASTER-PLAN.md` (audit 2026-12-19). This tracker remains the detailed 33-feature ledger and competitive redesign history.
