@@ -3,7 +3,7 @@
 **Audit date:** 19 December 2026  
 **Repository:** `akbarambali157-dev/ChromeOS-Efficiency-Updates`  
 **Default branch:** `main`  
-**Verified main baseline:** `5096dcd3a207f8efe486ed98666839ae34221520`  
+**Verified main baseline:** `0f9f3d1d9dad6a47c5985ccf7cb3487a201e2001`  
 **Manifest:** 5.8.1 · Manifest V3 · minimum Chrome 103  
 **Plan status:** Consolidated backlog; implementation status is recorded per phase below. This document supersedes older overlapping task lists for execution order, but preserves them as reference material.
 
@@ -15,16 +15,16 @@ The repository is not starting from zero. The home dashboard refresh and interac
 
 | Area | Verified state at this audit | What that evidence does not prove |
 |---|---|---|
-| Main source | HEAD `5096dcd...`, last push 3 December 2026 | No device/browser inspection of the rendered UI was available in this audit |
-| Main CI | Mini-app validation #568 passed, 46 steps | Does not prove live provider calls, browser interactions, or device performance |
-| Pages deployment | Deployment #237 succeeded for the same main SHA | A successful deployment is not an extension install/device test |
+| Main source | HEAD `0f9f3d1d9dad6a47c5985ccf7cb3487a201e2001`, after the Phase 1–3 merge and documentation reconciliation on 19 December 2026 | No screenshot-based Chromebook/mobile acceptance was performed in this implementation turn |
+| Main CI | Mini-app validation #576 passed on Phase 1–3 merge commit `e579443cec27ce54cf1465d3ebf0961fe90782d4`, with 48 successful steps | Does not prove live provider calls, browser interactions, or device performance |
+| Pages deployment | Deployment #250 succeeded on latest audited main `0f9f3d1...` | A successful deployment is not an extension install/device test |
 | 33-feature Claude ledger | 19 with merged/implementation evidence; 12 partial/re-audit; 2 audit-required | None are acceptance-certified solely by this ledger |
 | Smart workspace suggestions | PR #60 merged | Chromebook/mobile visual QA still needed |
 | Structured chat output | PR #61 merged; safe Markdown rendering | Feature 28 remains partial: tables, task/data cards, artifact layouts still need work |
 | Mini-app catalogue/runtime | 40 unique apps and 28 extended handlers pass the registry/runtime contract validator | The saved 40-app manual checklist has 56 unchecked boxes; full app-by-app QA is not evidenced in the file |
 | AI Workspace 4.0 | The implementation/spec describe provider, editor, AI Team, research, GitHub, Supabase and Video Studio capabilities | The saved 4.0 QA checklist has 55 unchecked boxes; live provider and device verification remain incomplete |
-| Home/tour | Home redesign and interactive tour code are on main; related contract tests pass | Visual screenshot review, touch testing and actual Chromebook/mobile acceptance are still outstanding |
-| Current main failures | No failing main-branch validation or Pages build was found in the latest Actions sweep | This is not proof that no user-facing runtime bugs exist |
+| Home/tour | Home refresh and interactive tour are on main; PR #63 adds theme-aware borders, action-step recovery, Escape/focus handling, and shared design-system integration. Mini-app CI #576 passed. | Visual screenshot review, touch testing and actual Chromebook/mobile acceptance are still outstanding |
+| Open PRs | Zero open PRs after reconciling and closing #13, #14, #28, #30, #31 and #45; Issue #12 remains open for planned Video Studio work | Old branches were retained for historical evidence, not force-deleted |\n| Current main failures | Latest Mini-app validation #576 passed and Pages deployment #250 passed | This is not proof that no user-facing runtime bugs exist |
 
 **Status vocabulary:**  
 - **Implemented:** code is present in the current main line or a clearly identified merged PR.  
@@ -77,7 +77,7 @@ All six audited open PRs were closed with an individual disposition comment. Non
 
 ### Phase 1 — Home screen and global launcher
 
-**Status:** First implementation is on main (commit `5096dcd...`); visual acceptance and any polish remain.
+**Status:** Home redesign is on main; Phase 1 source improvements merged in PR #63 (commit `e579443...`). Visual acceptance and any polish remain.
 
 1. Visually inspect the redesigned home dashboard at the target 1366×768 desktop/Chromebook size and a narrow phone viewport.
 2. Verify the new two-column/stacked layout, clock/date/search hierarchy, shortcuts, workspaces, notes, tasks, sessions, tools and settings.
@@ -86,12 +86,14 @@ All six audited open PRs were closed with an individual disposition comment. Non
 5. Test personalization controls, theme changes, density, contrast, text size, reduced motion, wallpaper and persisted layout settings.
 6. Check no clipped menus, overlapping controls, horizontal overflow, too-small touch targets or accidental scroll traps.
 7. Capture before/after screenshots and record device, viewport and theme. Decide whether the 5.8.2 candidate is justified only after visual acceptance.
+8. **Global discovery:** verify search/command entry, keyboard shortcut, action names, recent searches, filters, preview/jump-to-source and no-result states. The intended long-term search scope includes conversations/messages, projects, files, Reference Lab items, Artifacts, research and AI Team outputs; do not claim an index or data source is searchable until it is actually connected and permission-filtered.
+9. Validate installed mini-app discovery, category/filter/favourite/recent entry points and a consistent return path from every app/workspace. Keep secondary personalization controls discoverable without dominating the first screen.
 
 **Implementation status:** merged in PR #63. **Acceptance gate still open:** home navigation and primary dashboard tasks must be checked on desktop and narrow touch layout; hidden sections and preferences must be confirmed; screenshot/device findings must be recorded; no release/version bump based solely on CI.
 
 ### Phase 2 — First-run tutorial and interactive Guide
 
-**Status:** Interactive tour is on main and contract CI passed; real-user flow review remains.
+**Status:** Interactive tour is on main; Phase 2 action-step recovery, keyboard escape and responsive improvements merged in PR #63. Real-user flow review remains.
 
 1. Test first-run auto-start and completion persistence; verify the Guide button reliably reopens the tour.
 2. Walk every step: welcome, navigation rail, search/quick actions, shortcuts, workspaces, sessions, notes/tasks, settings and completion.
@@ -100,12 +102,14 @@ All six audited open PRs were closed with an individual disposition comment. Non
 5. Check focus management, keyboard-only use, Escape behavior, screen-reader names, small-screen positioning and reduced-motion behavior.
 6. Verify the tour does not accumulate duplicate hint/spotlight nodes after repeated open/close/replay.
 7. Ensure illustrations and progress states describe real UI features and do not imply capabilities that are absent.
+8. Add optional, contextual first-use tips for attachments, context selection, Research, project folders, reviewed file changes and exports. Tips must be dismissible, replayable from Help/Guide, and must not restart the mandatory first-run tour.
+9. Keep onboarding concise: do not force provider setup or optional workspace configuration before basic launcher navigation works. Show provider setup only when the user enters an AI capability that needs it.
 
 **Implementation status:** the tutorial recovery and keyboard changes merged in PR #63. **Acceptance gate still open:** verify first-run, replay, skip, back, live interactions and reduced-motion paths in a browser; confirm no stuck overlay/focus issue; record manual desktop and mobile results.
 
 ### Phase 3 — Shared design system, navigation language and micro-interactions
 
-**Status:** Partial. Several styles exist, but the project-wide consistency pass is still open.
+**Status:** Initial shared tokens/primitives and Home/Claude adoption merged in PR #63. Full project-wide and 40-mini-app consistency pass remains open.
 
 1. Inventory and reconcile design tokens across launcher, Claude Mini App, workspace panels and 40 mini-apps. Avoid a blanket CSS rewrite.
 2. Standardise typography, spacing, surface hierarchy, borders, semantic colours, radii, icon families and responsive breakpoints.
@@ -114,6 +118,10 @@ All six audited open PRs were closed with an individual disposition comment. Non
 5. Use restrained transitions; respect `prefers-reduced-motion`; avoid continuous/high-cost animation on the 2 GB target.
 6. Review light and dark themes, high contrast, keyboard focus and touch target sizes.
 7. Add visual regression/contract coverage for shared components and preserve existing DOM IDs and storage formats.
+8. Cover dialog/drawer opening and exit, directional menus, tab indicators, copy/save/export feedback, drag/drop affordances, loading skeletons, safe optimistic states and stable chat scrolling. Optimistic UI is permitted only for reversible actions and must roll back on failure.
+9. Define a consistent component contract for icons/icon buttons, dropdowns, menus, tooltips, badges, status indicators, file/message/context cards, toasts and empty/error/loading states. Keep labels and status meaning understandable without colour alone.
+10. Apply layout reflow rather than shrinking desktop columns on tablet/mobile: navigation drawer, context sheet, fixed composer, touch-friendly action menus, file explorer drawer and safe-area spacing. Avoid nested scroll traps.
+11. Use the existing theme catalogue as the palette source. Test all light themes as well as dark modes; avoid hard-coded borders/text that disappear or lose contrast when theme changes.
 
 **Implementation status:** initial shared tokens/primitives and Home/Claude adoption merged in PR #63. **Acceptance gate still open:** extend/verify the system across remaining high-use surfaces, themes and mini-apps; complete keyboard, contrast, reduced-motion and narrow-width review; ensure no existing feature is removed.
 
@@ -123,7 +131,7 @@ All six audited open PRs were closed with an individual disposition comment. Non
 
 - **PR #63** merged to main at `e579443cec27ce54cf1465d3ebf0961fe90782d4`.
 - Source head: `4f51bdc5517e796e429fdff7dce3f608e5e43f00`.
-- GitHub Actions Mini-app validation **#575 passed** on that exact PR head: 46-step workflow, including the existing Stage D.1 contract, new tutorial accessibility/recovery test, new shared design-system/theme test, Claude workspace tests and 40-app runtime/registry validation.
+- GitHub Actions Mini-app validation **#575 passed** on that exact PR head: 48-step workflow, including the existing Stage D.1 contract, new tutorial accessibility/recovery test, new shared design-system/theme test, Claude workspace tests and 40-app runtime/registry validation.
 - Home screen: hard-coded white borders replaced with selected-theme panel borders; hover lift is restricted to hover-capable pointer devices; Settings summary focus and minimum touch area strengthened. Existing dashboard hierarchy/grid remains intact.
 - Tutorial: Next remains available during interactive steps; hidden/missing targets show a fallback; Escape dismisses even when a spotlight target is focused; focus is restored; long/small screens have internal card scrolling; reduced-motion handling now covers pulsing/caret effects.
 - Shared design system: added `new-tab-launcher/design-system.css`, shared spacing/radius/control/surface/text/border/focus/motion tokens and reusable card/toolbar/field/button/status primitives. Loaded on Home and Claude, and applied to high-use Home and Claude cards/controls. This is the initial shared-system adoption, not completion of the future 40-mini-app consistency pass.
@@ -143,6 +151,12 @@ All six audited open PRs were closed with an individual disposition comment. Non
 6. **Dedicated Artifacts workspace (Feature 12):** define artifact record schema and ownership; create/list/open/edit/preview/copy/download/save/version/restore. Type-specific views for document, Markdown, code, HTML, table/data, report, plan and image. Store origin conversation/project and provenance. Keep large artifacts out of an overlong chat scroll.
 7. **Settings UX:** group General, Appearance, AI & models, Chat, Files/workspace, Research, Projects/context, Privacy/data and Advanced; include search, immediate feedback, reset confirmation and useful invalid/disconnected states.
 8. **Accessibility (retained from closed PR #31):** port its unique skip link, focusable semantic `main` landmark and visually hidden H1 through a fresh branch and CI. Current main's Claude workspace HTML still uses a `section` for its main workspace and has no skip link/semantic main landmark.
+9. **Conversation management:** group history into Today, Yesterday, Previous 7 Days and older buckets; provide title/content search, pin/bookmark, inline rename, confirmed delete, contextual actions and bulk selection where practical. Preserve scroll position and project context during navigation; include loading, empty and no-results states.
+10. **Message-level continuity and actions:** expand/collapse long user prompts, expose attachment metadata, and offer only supported actions (copy, edit, retry/regenerate, continue, revise, export, save to project/files, report issue). Add timestamps only when the timestamp is real. Preserve the original prompt during edit/retry and retain important partial output.
+11. **Composer modes:** Chat, Code, Research and Creative may be contextual input/tool presets, not separate engines or hidden model changes. User must be able to override them. Show context usage only when measured/available; distinguish selected files from successfully loaded/packed context.
+12. **Draft and attachment lifecycle:** preserve cursor/selection and drafts per project/conversation; attachments need selected/reading/ready/error/uploading/removable states. Enter/Shift+Enter behaviour must be clear/configurable. Stop must not erase drafts or partial response. Paste/drag-and-drop are included only where the browser and file path support them.
+13. **Artifact data contract:** artifact IDs, schema version, title/type, origin conversation/project, created/updated timestamps, version lineage, verification state and bounded content/reference pointer. The artifact list should link to a preview/editor appropriate to document, code, HTML, Markdown, table/data, report, plan or image. Do not duplicate large binary assets or mark generated outputs verified without actual review.
+14. **Editor extensions (conditional):** syntax highlighting, line numbers, find/replace, bracket matching, tabs, dirty markers, read-only protected mode, word wrap, fullscreen and language detection are candidate improvements only after a measured memory/bundle audit. Do not add a heavy editor simply to tick this list.
 
 **Acceptance gate:** common chat/composer paths, safe output rendering and Artifact lifecycle are tested; long output remains usable; settings save/load correctly; keyboard/touch navigation is complete; no claims of unsupported media/artifact features.
 
@@ -159,6 +173,11 @@ All six audited open PRs were closed with an individual disposition comment. Non
 7. Verify Markdown/CSV/JSON preview and restrictive sandboxed HTML preview; test oversized/unsupported content and cleanup.
 8. Recover interrupted edits and proposals accurately after reload, project switch and storage failures.
 9. Complete keyboard/touch/reduced-motion and small-screen treatment for file tree, editor, diff and context drawers.
+10. Project workspace should expose name/description/instructions, files, conversations, references, Artifacts, tasks, activity and settings, with shortcuts to the most-used resources. Project-scoped data must not leak across projects.
+11. Context Inspector statuses should distinguish ready, partial, unavailable, unsupported, approaching-limit, truncated and too-large; show source/type/availability and preview/open/remove-from-this-request without deleting the original. State clearly whether a source was selected or actually packed into the model request.
+12. File tree acceptance includes create folder, rename, delete confirmation, copy path, refresh/reveal, extension-aware icons, modified/active state, search/type filters, collapsible directories, resizable panels and touch-safe contextual actions.
+13. Preserve encoding/line endings where possible. Detect stale files since the assistant read them; invalidate review/approval when repository, branch, path or file baseline changes. Record per-file success/failure and offer recovery after partial writes.
+14. Text/code/Markdown/image/PDF preview support is format- and size-bounded. HTML must remain sandboxed; unsupported/large content must produce a clear fallback without attempting unbounded parsing.
 
 **Acceptance gate:** project isolation and context packing are tested end-to-end; tasks/files/reviews survive reload; unsafe paths and stale proposals are rejected; Chromebook/mobile flow is documented.
 
@@ -173,6 +192,11 @@ All six audited open PRs were closed with an individual disposition comment. Non
 5. Complete Feature 27 interactive task plans: editable steps, dependencies, approval boundaries, resumable state, stage result/error and clear distinction between planned vs executed actions.
 6. Distinguish the existing bounded work timeline from a notification centre. Add actionable persistent notices for interrupted writes, unsaved work, provider disconnection and recoverable failures; avoid stacking/dismissing critical notices.
 7. Provide run history and saved summaries without exposing private chain-of-thought.
+8. Team dashboard requirements include team purpose, member/agent role, model/provider, task assignment, selected shared context, configuration and run history. Stage cards must reflect actual request and stage state, not inferred internal reasoning.
+9. Support comparison of team contributions: agreement, disagreement, missing information, unique findings, reviewer concerns and final synthesis. Allow pause/resume/cancel/retry failed member/re-run stage/edit assignments/export only where supported by the runtime.
+10. Task Center is distinct from the execution timeline: list active, paused, completed, failed and needs-attention work, with links to owning project/conversation and an available recovery action. Show a persistent notice only when attention is genuinely required.
+11. Ida should present actual task description, current observable operation, elapsed time, completed observable stages and supported controls. Map idle/generating/researching/writing/finalizing/completed/failed/cancelled only to real states. No invented percentages, hidden reasoning, or false progress.
+12. Toasts are for short-lived events (save, copy, export, setting change); persistent notices are for unsaved work, interrupted writes, failed operations, provider disconnects and recoverable background tasks. Avoid notification stacking and do not auto-dismiss critical errors.
 
 **Acceptance gate:** mode labels match actual execution; retries/cancel/partial completion are honest; task plans are editable and approval-gated; notifications distinguish persistent attention from transient toast.
 
@@ -188,6 +212,10 @@ All six audited open PRs were closed with an individual disposition comment. Non
 6. Save a notebook/report into a project with source lineage; reopen and revise without losing provenance.
 7. Complete Reference Lab collections, search, select, attach/clear context, metadata boundaries and source reuse. Remove from current context must not delete the original library item.
 8. Keep source content opt-in and bounded before provider transfer.
+9. Source cards should show title, domain, URL, source type, publication date (when available), retrieved date, access status and only computed relevance values. Provide open, preview, copy URL, save to Reference Lab and remove actions.
+10. Report mode should include executive summary, findings, detailed evidence, contradictions, limitations, unanswered questions, conclusion and source links. Switching Chat View/Report View must not discard conversation or sources.
+11. Optional visualizations (timelines, comparisons, evidence matrices, topic maps) should appear only when the underlying data supports them. Never render decorative charts as verified evidence.
+12. Reference Lab should support collections, saved links/documents/notes/research, tags, recently used/favourites, search and attach-to-project/chat. “Remove from this context” must not delete the library record. Save reviewed answers/artifacts as references with origin and provenance.
 
 **Acceptance gate:** a research task can be completed, source-checked, saved, reopened and exported with citations intact; retrieval-only output is not presented as a completed research report.
 
@@ -203,6 +231,8 @@ All six audited open PRs were closed with an individual disposition comment. Non
 6. Make the product boundary obvious: WebM export is a silent Canvas animatic; it does not create real gameplay footage, generated images, voice/audio or unrestricted video editing.
 7. Preserve user consent and local-only asset handling; test object URL/media cleanup and unsupported codecs.
 8. Follow [Issue #12](https://github.com/akbarambali157-dev/ChromeOS-Efficiency-Updates/issues/12) task gates, including user review windows.
+9. Make Creative Lab a complete writing workspace rather than a set of isolated prompts: start-writing/brainstorm/story/worldbuilding/characters/outline entry points; project overview, notes, chapters and timeline; spacious editor; selection-based improve/expand/simplify/explain/rewrite/continue actions; draft history, compare revisions, save/export and distraction-free mode.
+10. Keep Creative Library assets local by default and connected by stable IDs/metadata. Do not upload binary references just to fill context; require explicit provider/recipient/purpose consent for any future asset transfer. Every advertised output must distinguish a text plan/storyboard/animatic from actual generated media.
 
 **Acceptance gate:** old projects remain compatible; assets remain local unless a clearly disclosed action says otherwise; preview/export is memory bounded and verified on supported browser.
 
