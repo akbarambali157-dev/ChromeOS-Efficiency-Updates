@@ -38,6 +38,6 @@ assert.match(homeController,/launcherSoundscape/);
 assert.match(homeController,/window\.LauncherSoundscape\.configure/);
 assert.match(store,/audio\.preview\('type',null,pack\.sound\)/);
 assert.match(appWorkspace,/launcherSoundscape/,'Mini-app workspace must bridge sound settings');
-assert.match(appFrame,/launcherSoundscape/,'Isolated mini-app frame must receive sound settings');
+assert.match(sound,/event\.data\.payload&&event\.data\.payload\.launcherSoundscape/,'Isolated mini-app frame must consume sound settings from the trusted parent theme message');
 assert.match(appFrameHtml,/src="soundscape\.js"/,'Mini-app frame must load its generated sound controller');
 console.log('Soundscape privacy, opt-in, adaptive profile and mini-app bridge contracts passed.');
