@@ -5,6 +5,8 @@ const home=fs.readFileSync('new-tab-launcher/newtab.html','utf8');
 const claude=fs.readFileSync('new-tab-launcher/claude-app.html','utf8');
 const homeCss=fs.readFileSync('new-tab-launcher/competitive-home.css','utf8');
 const apps=fs.readFileSync('new-tab-launcher/apps.html','utf8');
+const frame=fs.readFileSync('new-tab-launcher/app-frame.html','utf8');
+const frameCss=fs.readFileSync('new-tab-launcher/app-frame.css','utf8');
 const required=['--ui-space-1:','--ui-space-8:','--ui-radius-sm:','--ui-radius-xl:','--ui-control-height:','--ui-page:','--ui-surface-raised:','--ui-border:','--ui-accent:','--ui-danger:','--ui-shadow:'];
 for(const token of required)assert.ok(css.includes(token),'shared design token missing: '+token);
 assert.match(css,/body\.cc\s*\{/,'Claude workspace token adapter missing');
@@ -15,6 +17,12 @@ assert.match(css,/prefers-reduced-motion:reduce/,'shared reduced-motion rules mi
 assert.ok(home.includes('href="design-system.css"'));
 assert.ok(claude.includes('href="design-system.css"'));
 assert.ok(apps.includes('href="design-system.css"'));
+assert.ok(frame.includes('href="design-system.css"'),'sandboxed mini-app frame must load the shared design system');
+assert.match(frame,/<body data-app="apps">/,'mini-app frame must opt in to the shared app theme adapter');
+assert.match(frameCss,/body\[data-app="apps"\] \.app-root \.panel\{[^}]*var\(--ui-surface\)/,'mini-app interior panels must use shared semantic surface tokens');
+assert.match(frameCss,/body\[data-app="apps"\] \.app-root button\{[^}]*var\(--ui-accent\)/,'mini-app controls must use shared accent tokens');
+assert.match(frameCss,/body\[data-app="apps"\] \.app-root :focus-visible/,'mini-app controls must have a shared focus treatment');
+
 assert.ok(home.indexOf('href="design-system.css"')<home.indexOf('href="competitive-home.css"'));
 assert.ok(apps.indexOf('href="design-system.css"')<apps.indexOf('href="apps.css"'));
 assert.match(homeCss,/var\(--ui-border\)/);
