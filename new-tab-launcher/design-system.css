@@ -189,3 +189,30 @@ body[data-app] :where(.status,.hint,.page-sub){color:var(--ui-muted);}
     backdrop-filter:blur(8px);
   }
 }
+
+/* Final cross-surface control contract. Page-specific layouts may remain
+   distinct, while controls, focus, surfaces and component states share one
+   visual language. The sandboxed app frame opts into the same contract. */
+body[data-app] :where(button,.tool,.railbtn,.filebtn,.linkbtn,.primary,.secondary,.ghost,.hero-btn){
+  border-radius:var(--ui-radius-md);
+  font-family:var(--ui-font-body,var(--ui-font));
+}
+body[data-app] :where(button,.tool,.railbtn,.filebtn,.linkbtn):disabled{
+  cursor:not-allowed;
+  opacity:.58;
+}
+body[data-app] :where(input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]),select,textarea){
+  min-height:var(--ui-control-height);
+  background-color:var(--ui-page);
+}
+body[data-app="apps"] .app-root :where(button,input,select,textarea,figure,.panel,pre,.preview){
+  border-radius:var(--ui-radius-md);
+}
+body[data-app="apps"] .app-root :where(.panel,figure,pre,.preview){
+  box-shadow:var(--ui-shadow);
+}
+body[data-app="apps"] .app-root :where(button,input,select,textarea):focus-visible{
+  outline:2px solid var(--ui-accent);
+  outline-offset:3px;
+}
+body[data-app] [hidden]{display:none!important}
