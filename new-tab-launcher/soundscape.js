@@ -107,7 +107,6 @@ function playBrowser(){
   o.connect(g);g.connect(keyBus);o.start();o.stop(ctx.currentTime+.06);activity(.82);
 }
 function syncMedia(){
-  if(!state.pauseOnMedia)return;
   var list=document.querySelectorAll('audio,video'),playing=false;
   for(var i=0;i<list.length;i++){if(!list[i].paused&&!list[i].ended&&list[i].readyState>1){playing=true;break;}}
   mediaPaused=playing;updateMix(.42);
@@ -168,8 +167,7 @@ function preview(kind,which,previewProfile){
   if(temporary){stop();resetAudio();state.profile=previewProfile;}
   if(!createContext()){if(temporary)state.profile=oldProfile;return;}
   if(ctx.state!=='running')ctx.resume().catch(noop);
-  var prev=state.masterVolume;state.masterVolume=Math.max(.3,prev);
-  ramp(master.gain,state.masterVolume,.03);
+  ramp(master.gain,Math.max(.3,state.masterVolume),.03);
   if(which==='ambient'){
     var o=ctx.createOscillator(),g=ctx.createGain(),p=profile();
     o.type=p==='terminal'?'triangle':'sine';o.frequency.value=p==='terminal'?110:p==='arcade'?246.94:p==='calm'?164.81:196;
@@ -177,7 +175,7 @@ function preview(kind,which,previewProfile){
   }else tone(kind||'type',true);
   setTimeout(function(){
     if(temporary){stop();resetAudio();state.profile=oldProfile;if(state.enabled&&focused())wake();}
-    else if(!state.enabled)ramp(master&&master.gain,0,.12);
+    else if(!state.enabled)stop();
   },which==='ambient'?1900:280);
 }
 function setConfig(raw){configure(raw);}
