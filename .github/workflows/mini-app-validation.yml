@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths:
       - 'new-tab-launcher/**'
-      - 'marketplace/catalogue/**'
+      - 'marketplace/**'
       - 'scripts/**'
       - 'README.md'
       - 'CLAUDE_OVERHAUL-*.md'
@@ -19,7 +19,7 @@ on:
   pull_request:
     paths:
       - 'new-tab-launcher/**'
-      - 'marketplace/catalogue/**'
+      - 'marketplace/**'
       - 'scripts/**'
       - 'README.md'
       - 'CLAUDE_OVERHAUL-*.md'
@@ -79,6 +79,8 @@ jobs:
         run: node scripts/test-onboarding-accessibility.mjs
       - name: Test shared design-system and theme contracts
         run: node scripts/test-design-system.mjs
+      - name: Test redesigned home and unified mini-app stores
+        run: node scripts/test-home-redesign.mjs
       - name: Test Claude UI overhaul foundation
         run: node scripts/test-claude-ui-foundation.mjs
       - name: Validate Claude focus mode
