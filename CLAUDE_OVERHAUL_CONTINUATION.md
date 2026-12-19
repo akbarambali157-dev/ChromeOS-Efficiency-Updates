@@ -1,6 +1,6 @@
-# ChromeOS Efficiency Updates — Claude App Overhaul Continuation
+> **Master plan:** [CLAUDE-OVERHAUL-MASTER-PLAN.md](CLAUDE-OVERHAUL-MASTER-PLAN.md) is the consolidated phase list and current execution source of truth (audit: 19 December 2026). This continuation file is retained for detailed implementation history and technical evidence.\n\n# ChromeOS Efficiency Updates — Claude App Overhaul Continuation
 
-**Read this checkpoint before continuing after context loss.** Keep work on `claude-overhaul-recovery` and PR #46. Do not start Batch 5 until Batch 4 is implemented, checkpointed, verified, and the user authorizes moving on.
+**Current authoritative execution plan (updated 19 December 2026):** read [`CLAUDE-OVERHAUL-MASTER-PLAN.md`](CLAUDE-OVERHAUL-MASTER-PLAN.md) first. This file remains the detailed technical/history checkpoint. Its older branch pointers, early instructions and progress entries are historical; always verify current `main` and open PRs before continuing. Batch 5 is completed; follow the master plan's phase order for the remaining roadmap.
 
 ## Release direction / scope
 This is the ongoing Claude mini-app UI and workspace overhaul. Preserve Chromebook/mobile performance, keep dependencies/assets light, and do not silently drop approved scope. User expects autonomous progress in small batches, actual commits and test evidence, and a clear handoff note whenever context may fill.
