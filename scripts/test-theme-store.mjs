@@ -19,7 +19,7 @@ for(const pack of ['Overworld','Terminal Afterdark','Ocean Drift','Arcade Pulse'
   assert.ok(themes.includes("name:'"+pack+"'"),'Theme pack missing: '+pack);
 for(const key of ['launcherThemePacks','activeThemePack','uiPreferences','launcherSoundscape'])
   assert.ok(themes.includes(key),'Theme application is missing '+key);
-assert.match(themes,/function install/);
+assert.match(themes,/installed\.push\(pack\.id\)/,'Install action must persist the selected theme pack');
 assert.match(themes,/function applyPack/);
 assert.match(themes,/function setView/);
 assert.match(themes,/audio\.preview\('type',null,pack\.sound\)/,'Pack sound preview must not enable or persist global sound settings');
