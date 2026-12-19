@@ -136,7 +136,9 @@ and links to Cloudflare's own compatibility checker.
 
 The project is moving toward a staged modernization process: complete audit first, then a dedicated Diagnostics & Performance QA build, reliability/regression fixes, unified UX, project/workspace foundations, AI Team workflow improvements, research and creative integration, performance work, and a later design phase for secure mobile approvals. Major milestones are delivered as test checkpoints; user-device testing is expected before the next milestone is treated as validated.
 
-- [Master consolidated execution plan](CLAUDE-OVERHAUL-MASTER-PLAN.md) — authoritative phase-by-phase backlog, audit findings, open-PR reconciliation and current verification status.
+- [Master consolidated execution plan](CLAUDE-OVERHAUL-MASTER-PLAN.md)
+- [Detailed approved Claude Mini App UI overhaul specification](CLAUDE-MINIAPP-UI-OVERHAUL-PLAN.md)
+- [Roadmap architecture framework](ROADMAP-ARCHITECTURE-FRAMEWORK.md) — authoritative phase-by-phase backlog, audit findings, open-PR reconciliation and current verification status.
 - [Project Atlas roadmap](PROJECT-ATLAS-ROADMAP.md) — staged major/minor/patch releases, priorities, release gates, deferred ideas and project-wide audit scope.
 - [Diagnostics & testing system specification](TESTING-SYSTEM-SPEC.md) — proposed whole-project health checks, performance measurement, app/selector wiring verification, storage checks, background activity visibility, safe test modes and report privacy.
 - [UI redesign specification](UI-REDESIGN-SPEC.md) — screen-by-screen visual audit, competitive benchmarking, shared design system, UX journeys, responsive design, staged implementation and validation.
