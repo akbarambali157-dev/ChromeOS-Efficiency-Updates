@@ -79,8 +79,56 @@ function syncTabs() {
 
 function applyDark() { return registerDark().then(syncTabs).catch(noop); }
 
-chrome.runtime.onInstalled.addListener(function () { applyDark(); touchBorn(); configureAutoSuspend(); });
-chrome.runtime.onStartup.addListener(function () { applyDark(); touchBorn(); configureAutoSuspend(); });
+chrome.runtime.onInstalled.addListener(function () { applyDark(); touchBorn(); configureAutoSuspend(); applySoundscape(); });
+chrome.runtime.onStartup.addListener(function () { applyDark(); touchBorn(); configureAutoSuspend(); applySoundscape(); });
+
+/* ---------- Optional adaptive soundscape ---------- */
+/* Site audio is registered only after the user enables it. The isolated
+   content script reads no page text or typed characters; it reacts only to
+   key categories, clicks, scroll activity, focus and media playback. */
+var SOUND_ID = 'launcher-soundscape';
+function getSoundscape() {
+  return chrome.storage.local.get('launcherSoundscape').then(function (d) {
+    var c=d.launcherSoundscape&&typeof d.launcherSoundscape==='object'?d.launcherSoundscape:{};
+    return {enabled:c.enabled===true};
+  }).catch(function(){return {enabled:false};});
+}
+function registerSoundscape() {
+  return getSoundscape().then(function (cfg) {
+    return chrome.scripting.getRegisteredContentScripts().then(function (all) {
+      var ours=all.filter(function(s){return s.id===SOUND_ID;}).map(function(s){return s.id;});
+      return ours.length?chrome.scripting.unregisterContentScripts({ids:ours}):null;
+    }).then(function(){
+      if(!cfg.enabled)return;
+      return chrome.scripting.registerContentScripts([{
+        id:SOUND_ID,
+        js:['soundscape.js'],
+        matches:['http://*/*','https://*/*'],
+        excludeMatches:['*://challenges.cloudflare.com/*','*://*.challenges.cloudflare.com/*'],
+        runAt:'document_idle',
+        allFrames:false,
+        persistAcrossSessions:true
+      }]);
+    });
+  }).catch(noop);
+}
+function syncSoundscapeTabs() {
+  return Promise.all([getSoundscape(),chrome.tabs.query({url:['http://*/*','https://*/*']})]).then(function(r){
+    var enabled=r[0].enabled;
+    return Promise.all(r[1].map(function(t){
+      if(t.discarded||!t.id)return null;
+      if(enabled)return chrome.scripting.executeScript({target:{tabId:t.id},files:['soundscape.js']}).catch(noop);
+      return chrome.scripting.executeScript({target:{tabId:t.id},func:function(){
+        if(window.LauncherSoundscape)window.LauncherSoundscape.configure({enabled:false});
+      }}).catch(noop);
+    }));
+  }).catch(noop);
+}
+function applySoundscape(){return registerSoundscape().then(syncSoundscapeTabs).catch(noop);}
+chrome.storage.onChanged.addListener(function(changes,area){
+  if(area==='local'&&changes.launcherSoundscape)applySoundscape();
+});
+
 
 /* Validate and send a page-originated API request without duplicating
    credential, payload-size, and response-relay handling. */
@@ -265,6 +313,8 @@ chrome.runtime.onMessage.addListener(function (msg, sender, sendResponse) {
       'x-api-key', 100000, 'Search');
   }
 });
+
+applySoundscape();
 
 /* ---------- Shortcuts ---------- */
 /* Alt+Shift+D flips dark mode for the site in the active tab and remembers the
