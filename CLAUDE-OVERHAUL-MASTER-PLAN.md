@@ -77,7 +77,7 @@ All six audited open PRs were closed with an individual disposition comment. Non
 
 ### Phase 1 — Home screen and global launcher
 
-**Status:** Previous Home fixes merged in PR #63. The new structural redesign is implemented in [PR #64](https://github.com/akbarambali157-dev/ChromeOS-Efficiency-Updates/pull/64); settings are regrouped, theme choices become named swatches, and the dashboard hierarchy is rebuilt while preserving existing control IDs. Screenshot/device acceptance remains open; Phase 1 is not certified complete.
+**Status:** Previous Home fixes merged in PR #63. The complete structural Home redesign and settings reorganization are merged in [PR #64](https://github.com/akbarambali157-dev/ChromeOS-Efficiency-Updates/pull/64), with shared mini-app frame styling completed in [PR #65](https://github.com/akbarambali157-dev/ChromeOS-Efficiency-Updates/pull/65). Screenshot/device acceptance remains open; Phase 1 is not certified complete.
 
 1. Visually inspect the redesigned home dashboard at the target 1366×768 desktop/Chromebook size and a narrow phone viewport.
 2. Verify the redesigned greeting/clock/search/workspace hierarchy, primary shortcuts, separate task/note areas, browser/session utilities and grouped settings navigation.
@@ -89,7 +89,7 @@ All six audited open PRs were closed with an individual disposition comment. Non
 8. **Global discovery:** verify search/command entry, keyboard shortcut, action names, recent searches, filters, preview/jump-to-source and no-result states. The intended long-term search scope includes conversations/messages, projects, files, Reference Lab items, Artifacts, research and AI Team outputs; do not claim an index or data source is searchable until it is actually connected and permission-filtered.
 9. Validate installed mini-app discovery, category/filter/favourite/recent entry points and a consistent return path from every app/workspace. Keep secondary personalization controls discoverable without dominating the first screen.
 
-**Implementation status:** PR #63 delivered initial Home reliability/style changes; the new dashboard structure and settings organization are being delivered in the current redesign branch. **Acceptance gate still open:** confirm primary tasks, preferences, saved settings and hidden sections on desktop and narrow touch layouts; record screenshot/device findings; do not version-bump based only on CI.
+**Implementation status:** PR #64 is merged to main at `41d692c7b62e88bf2972bdefa26790081be989dc`; all 108 pre-existing Home IDs were preserved and the source audit found no unresolved static selectors across the 14 checked Home scripts. **Acceptance gate still open:** confirm primary tasks, preferences, saved settings and hidden sections on desktop and narrow touch layouts; record screenshot/device findings; do not version-bump based only on CI.
 
 ### Phase 2 — First-run tutorial and interactive Guide
 
@@ -111,7 +111,7 @@ All six audited open PRs were closed with an individual disposition comment. Non
 
 ### Phase 3 — Shared design system, navigation language and micro-interactions
 
-**Status:** Initial tokens/primitives and Home/Claude adoption merged in PR #63. The current redesign batch expands semantic tokens and component states, adopts them in Home and the internal Mini-app Store, and mirrors the token contract in the independently deployed public catalogue. Full adoption across all 40 mini-app screens and visual/accessibility acceptance remain open.
+**Status:** Initial tokens/primitives and Home/Claude adoption merged in PR #63. PR #64 applies the shared system to Home, the internal Mini-app Store, workspace shell and public catalogue token adapter. PR #65 loads the same system into the sandboxed app frame so all 40 bundled mini-app screens inherit the active semantic theme, surface, control, focus and reduced-motion tokens. Individual app information architecture has not been redesigned; visual/accessibility acceptance remains open.
 
 1. Inventory and reconcile design tokens across launcher, Claude Mini App, workspace panels and 40 mini-apps. Avoid a blanket CSS rewrite.
 2. Standardise typography, spacing, surface hierarchy, borders, semantic colours, radii, icon families and responsive breakpoints.
@@ -125,7 +125,7 @@ All six audited open PRs were closed with an individual disposition comment. Non
 10. Apply layout reflow rather than shrinking desktop columns on tablet/mobile: navigation drawer, context sheet, fixed composer, touch-friendly action menus, file explorer drawer and safe-area spacing. Avoid nested scroll traps.
 11. Use the existing theme catalogue as the palette source. Test all light themes as well as dark modes; avoid hard-coded borders/text that disappear or lose contrast when theme changes.
 
-**Implementation status:** PR #63 established the initial shared tokens; the current redesign branch extends semantic roles and applies the shared system to Home, the extension store, the mini-app workspace shell and the public catalogue's matching token adapter. This does not yet refactor all 40 individual app interiors. **Acceptance gate still open:** verify light/dark themes, keyboard focus, contrast, reduced motion, responsive layouts and cross-surface consistency; preserve existing app/data contracts.
+**Implementation status:** PR #63 established the initial shared tokens; PR #64 extended semantic roles and applied the system to Home and both catalogue surfaces; PR #65 added the shared stylesheet to `app-frame.html` and semantic component overrides to `app-frame.css`, applying those shared roles inside the 40 sandboxed mini-app screens. App-specific workflows and information architecture remain app-owned. **Acceptance gate still open:** verify light/dark themes, keyboard focus, contrast, reduced motion, responsive layouts and cross-surface consistency; preserve existing app/data contracts.
 
 
 
@@ -143,13 +143,14 @@ All six audited open PRs were closed with an individual disposition comment. Non
 
 #### Home and Mini-app Store redesign checkpoint — 19 December 2026
 
-- [PR #64 — Redesign Home and unify mini-app store surfaces](https://github.com/akbarambali157-dev/ChromeOS-Efficiency-Updates/pull/64) is open from branch `feat/home-redesign-shared-store`; tested head `d4825b4bc3d959b8d2b2dc84a4d1f3693e9fa163`.
-- GitHub Actions Mini-app validation **#581 passed** on that exact head with **49 successful steps and no failed steps**, including JavaScript syntax checks, the preserved Stage D.1 contract, shared design-system checks, the new Home/store regression test and the existing mini-app shell contract.
+- [PR #64 — Redesign Home and unify mini-app store surfaces](https://github.com/akbarambali157-dev/ChromeOS-Efficiency-Updates/pull/64) merged at `41d692c7b62e88bf2972bdefa26790081be989dc`; tested head `9809eed8ca47064dccdad8bfc0efb778df4de0cb`.
+- GitHub Actions Mini-app validation **#582 passed** on the final PR #64 head with **49 successful steps and no failed steps**. Main-branch validation **#583 passed** on merge commit `41d692c...`.
 - Home is restructured around greeting/clock, search, workspace context and a responsive dashboard; shortcuts, browser tools, tasks, sessions and notes have clearer separate roles. Settings now has seven anchored groups, and theme swatches include readable names.
 - Source audit confirmed **all 108 pre-existing Home HTML IDs remain** and no static ID selectors across 14 Home scripts were left unresolved. The existing Home settings, backup, workspace, task, notes and shortcut bindings were not renamed.
-- The internal Mini-app Store and restricted workspace shell load the shared design system. The public catalogue mirrors its semantic token values with a local adapter appropriate to its separate static deployment root. Catalogue and app-install logic were not changed.
+- The internal Mini-app Store and restricted workspace shell load the shared design system. The public catalogue mirrors its semantic token values with a local adapter appropriate to its separate static deployment root. Catalogue and app-install logic were not changed. The public marketplace deployment on the PR #64 merge commit reached Vercel production `READY`.
 - The richer tutorial animation/storytelling pass (animated previews, spotlight transitions and guided feature demonstrations) is **deferred by user request** and is not included in PR #64. Existing tutorial behavior remains unchanged.
-- **Still pending:** visual review at 1366×768 and narrow mobile widths, light/dark theme checks, touch/keyboard review, actual Chromebook performance and user acceptance. The 40 individual mini-app interiors have not all been refactored to the shared system in this batch.
+- [PR #65 — Apply shared design system inside all mini-app screens](https://github.com/akbarambali157-dev/ChromeOS-Efficiency-Updates/pull/65) merged at `b359445da9d584fcca3f863bf01351680c53bea0`; tested head `473086f05bf70c3e99018bd320b37b6e8ea25465`. GitHub Actions Mini-app validation **#584 passed** with **49 successful steps and no failed steps**. The sandbox CSP, iframe restrictions, parent-to-frame theme message and app data bridge were preserved. Main validation **#585** and GitHub Pages workflow **#255** were queued at checkpoint time; the Vercel public marketplace production deployment for `b359445...` was `READY`.
+- **Still pending:** visual review at 1366×768 and narrow mobile widths, light/dark theme checks, touch/keyboard review, actual Chromebook performance and user acceptance. PR #65 supplies a shared visual foundation to every sandboxed mini-app screen; individual app information architecture and workflows remain app-owned.
 
 ### Phase 4 — Claude Mini App: chat, composer, output and Artifacts
 
