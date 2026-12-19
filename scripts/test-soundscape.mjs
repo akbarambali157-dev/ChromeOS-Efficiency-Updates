@@ -11,6 +11,8 @@ const appFrame=fs.readFileSync('new-tab-launcher/app-frame.js','utf8');
 const appFrameHtml=fs.readFileSync('new-tab-launcher/app-frame.html','utf8');
 
 assert.match(sound,/AudioContext|webkitAudioContext/,'Generated sound engine needs Web Audio');
+assert.match(sound,/locally generated, filtered noise bed/,'Overworld/Calm profiles need an original generated ambient texture');
+assert.match(sound,/wooden\/block tap/,'Overworld keyboard profile needs its own block-like key transient');
 for(const profile of ['overworld','terminal','calm','arcade'])
   assert.ok(sound.includes(profile),'Missing sound profile: '+profile);
 assert.match(sound,/github\.dev/,'Auto profile should recognise github.dev');
