@@ -4,7 +4,7 @@
 **Plan owner:** Project maintainer
 **Target:** Claude Mini App within ChromeOS Efficiency Updates
 **Plan type:** Major redesign and usability/performance initiative
-**Implementation status:** Not started; this document records the approved scope and is not evidence that any feature has already been implemented.
+**Implementation status:** Historical approved-scope specification preserved from PR #28. Current implementation status and phase order are tracked in `CLAUDE-OVERHAUL-MASTER-PLAN.md`; this file records requirements and is not evidence that every listed feature is implemented.
 **Design priority:** Premium, coherent, highly interactive, accessible, responsive, and lightweight on the target Chromebook.
 
 > This is the master specification for the Claude Mini App redesign. Existing capabilities must be preserved, audited, and integrated. Implementation should be staged, verified, and regression-tested; no feature should be declared complete solely because its UI has been coded.
