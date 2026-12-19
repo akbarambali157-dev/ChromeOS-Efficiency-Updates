@@ -138,3 +138,12 @@ Prior status files cited main `7f76a798...` or other intermediate heads. This re
 - Automated mini-app validation #568 passed on this main SHA (46 steps); Pages deployment #237 also passed. The earlier Stage D.1 contract failures #559/#561/#565 were corrected before later successful runs #566/#567 and main #568.
 - Home/tour code is merged, but screenshot review, touch/keyboard walkthrough and target Chromebook/mobile visual acceptance remain outstanding. Do not call the redesign release-certified based on CI alone.
 - The authoritative phase list is now `CLAUDE-OVERHAUL-MASTER-PLAN.md` (audit 2026-12-19). This tracker remains the detailed 33-feature ledger and competitive redesign history.
+
+
+## Phase 1–3 source checkpoint — 2026-12-19
+
+- PR #63 merged to main at `e579443cec27ce54cf1465d3ebf0961fe90782d4`; exact PR-head validation #575 passed.
+- Home dashboard now uses theme-derived panel borders instead of hard-coded white outlines, hover motion is pointer-aware, and settings summary focus/height are improved.
+- The interactive tutorial's action-step Next escape hatch is visible, missing targets degrade with an explanatory fallback, Escape works when a highlighted control has focus, opener focus is restored, and reduced-motion/short-viewport support is improved.
+- A new shared `design-system.css` defines tokens and reusable primitives and is loaded by Home and Claude. This is initial adoption; whole-project/40-mini-app adoption and device visual acceptance remain open.
+- No screenshots, actual Chromebook performance samples or live provider results are claimed by the automated checks.
