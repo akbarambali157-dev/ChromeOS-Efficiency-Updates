@@ -52,3 +52,20 @@ body.cc input,body.cc textarea,body.cc select{accent-color:var(--ui-accent)}
   body[data-app="home"] button,body[data-app="home"] a,body[data-app="home"] input,body[data-app="home"] select,body[data-app="home"] textarea,
   body.cc button,body.cc a,body.cc input,body.cc select,body.cc textarea{scroll-behavior:auto!important;transition:none!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
 }
+
+/* Adopt the shared primitives on the highest-use home and workspace surfaces. */
+body[data-app="home"] #layout-shortcuts,body[data-app="home"] #layout-tools,
+body[data-app="home"] #layout-sessions,body[data-app="home"] #layout-notes,
+body[data-app="home"] #layout-tasks,body[data-app="home"] .workspace-switcher,
+body[data-app="home"] .home-settings{border-color:var(--ui-border);border-radius:var(--ui-radius-xl)}
+body[data-app="home"] .railbtn,body[data-app="home"] .tool,
+body[data-app="home"] #taskForm input,body[data-app="home"] #taskForm button,
+body[data-app="home"] #workspaceSelect{border-radius:var(--ui-radius-md);min-height:var(--ui-control-height)}
+body[data-app="home"] #layout-notes textarea{border-radius:var(--ui-radius-lg)}
+body.cc .workspace-card,body.cc .project-box,body.cc .project-dashboard-head,
+body.cc .project-stat,body.cc .context-item,body.cc .v45-card,
+body.cc .v45-scene,body.cc .v45-character{border-color:var(--ui-border);border-radius:var(--ui-radius-lg)}
+body.cc .mini,body.cc .ghost,body.cc .primary,body.cc .workspace-actions button,
+body.cc .chatrow button{border-radius:var(--ui-radius-sm);min-height:var(--ui-control-height)}
+body.cc .workspace-panel input,body.cc .workspace-panel textarea,
+body.cc .workspace-panel select,body.cc .chatrow textarea{border-radius:var(--ui-radius-md)}
