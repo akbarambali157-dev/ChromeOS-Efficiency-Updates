@@ -17,11 +17,13 @@ function clean(raw){
   };
 }
 function isCodeHost(){
-  var h=String(location.hostname||'').toLowerCase();
-  return h==='github.dev'||/\.github\.dev$/.test(h)||h==='vscode.dev'||/\.vscode\.dev$/.test(h)||
+  var h=String(location.hostname||'').toLowerCase(),body=document.body;
+  var launcherCodePage=!!(body&&(body.classList.contains('cc')||body.getAttribute('data-app')==='github'));
+  return launcherCodePage||h==='github.dev'||/\.github\.dev$/.test(h)||h==='vscode.dev'||/\.vscode\.dev$/.test(h)||
     h==='github.com'&&/\/codespaces(?:\/|$)/i.test(location.pathname)||
-    /(^|\.)githubpreview\.dev$/.test(h)||h==='gitpod.io'||/\.gitpod\.io$/.test(h)||
-    h==='replit.com'||/\.replit\.com$/.test(h)||h==='stackblitz.com'||/\.stackblitz\.com$/.test(h);
+    h==='codespaces.new'||/\.codespaces\.new$/.test(h)||/(^|\.)githubpreview\.dev$/.test(h)||
+    h==='gitpod.io'||/\.gitpod\.io$/.test(h)||h==='replit.com'||/\.replit\.com$/.test(h)||
+    h==='stackblitz.com'||/\.stackblitz\.com$/.test(h);
 }
 function profile(){
   if(state.profile!=='auto')return state.profile;
@@ -68,7 +70,7 @@ function wake(){
   if(!state.enabled||!focused())return false;
   if(!createContext())return false;
   if(ctx.state!=='running')ctx.resume().catch(noop);
-  active=true;updateMix(.68);return true;
+  active=true;syncMedia();updateMix(.68);return true;
 }
 function activity(level){
   if(!state.enabled||!state.ambient)return;
@@ -127,8 +129,11 @@ function onScroll(){activity(.52);}
 function onMedia(){syncMedia();}
 function syncFocus(){
   if(!ctx)return;
-  if(!focused()){ramp(master&&master.gain,0,.12);ramp(ambientBus&&ambientBus.gain,0,.25);return;}
-  if(state.enabled&&ctx.state==='running')updateMix(.48);
+  if(!focused()){stop();return;}
+  if(state.enabled){
+    if(ctx.state!=='running')ctx.resume().then(function(){syncMedia();updateMix(.48);}).catch(noop);
+    else{syncMedia();updateMix(.48);}
+  }
 }
 function bind(){
   document.addEventListener('keydown',onKey,true);
