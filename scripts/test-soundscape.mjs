@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+
+const sound=fs.readFileSync('new-tab-launcher/soundscape.js','utf8');
+const background=fs.readFileSync('new-tab-launcher/background.js','utf8');
+const home=fs.readFileSync('new-tab-launcher/newtab.html','utf8');
+const homeController=fs.readFileSync('new-tab-launcher/home-personalization.js','utf8');
+const store=fs.readFileSync('new-tab-launcher/theme-store.js','utf8');
+const appWorkspace=fs.readFileSync('new-tab-launcher/app-workspace.js','utf8');
+const appFrame=fs.readFileSync('new-tab-launcher/app-frame.js','utf8');
+const appFrameHtml=fs.readFileSync('new-tab-launcher/app-frame.html','utf8');
+
+assert.match(sound,/AudioContext|webkitAudioContext/,'Generated sound engine needs Web Audio');
+for(const profile of ['overworld','terminal','calm','arcade'])
+  assert.ok(sound.includes(profile),'Missing sound profile: '+profile);
+assert.match(sound,/github\.dev/,'Auto profile should recognise github.dev');
+assert.match(sound,/codespaces/,'Auto profile should recognise Codespaces');
+assert.match(sound,/vscode\.dev/,'Auto profile should recognise VS Code web');
+assert.match(sound,/pauseOnMedia/,'Ambient pause control missing');
+assert.match(sound,/document\.visibilityState/,'Hidden pages must not keep sound playing');
+assert.match(sound,/target\.type.*password/,'Password inputs must not trigger key audio');
+assert.doesNotMatch(sound,/target\.value|target\.textContent|localStorage\.setItem/,'Sound engine must not capture or persist typed page content');
+assert.doesNotMatch(sound,/fetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon/,'Audio engine must be local and network-free');
+assert.match(background,/launcher-soundscape/);
+assert.match(background,/registerSoundscape/);
+assert.match(background,/enabled===true/,'Dynamic website sound injection must require explicit opt-in');
+assert.match(background,/challenges\.cloudflare\.com/);
+assert.match(home,/id="soundEnabled"/);
+assert.match(home,/id="soundAmbient"/);
+assert.match(home,/id="soundKeyboard"/);
+assert.match(home,/id="soundBrowser"/);
+assert.match(home,/id="soundProfile"/);
+assert.match(home,/id="soundMasterVolume"/);
+assert.match(home,/id="soundAmbientVolume"/);
+assert.match(home,/id="soundKeyVolume"/);
+assert.ok(home.indexOf('src="soundscape.js"')<home.indexOf('src="home-personalization.js"'),'Sound controller must load before settings controller');
+assert.match(homeController,/launcherSoundscape/);
+assert.match(homeController,/window\.LauncherSoundscape\.configure/);
+assert.match(store,/audio\.preview\('type',null,pack\.sound\)/);
+assert.match(appWorkspace,/launcherSoundscape/,'Mini-app workspace must bridge sound settings');
+assert.match(appFrame,/launcherSoundscape/,'Isolated mini-app frame must receive sound settings');
+assert.match(appFrameHtml,/src="soundscape\.js"/,'Mini-app frame must load its generated sound controller');
+console.log('Soundscape privacy, opt-in, adaptive profile and mini-app bridge contracts passed.');
