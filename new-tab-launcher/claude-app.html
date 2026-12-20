@@ -100,7 +100,16 @@
         <div class="workspace-panel-head"><h2>Phone companion</h2><p>Pair a phone securely with this open Claude workspace. Chat uses the configured AI provider; files travel over an encrypted WebRTC data channel and are never silently inserted into a project.</p></div>
         <div class="workspace-actions"><button type="button" class="primary" id="deviceCreatePair">Create pairing link</button><button type="button" class="ghost" id="deviceDisconnect" disabled>Disconnect phone</button><span id="deviceStatus" class="status" aria-live="polite">Not connected.</span></div>
         <label for="devicePairLink">Private pairing link (share only with your own phone)</label><input id="devicePairLink" class="workspace-input" type="text" readonly placeholder="Create a pairing link to begin"><div class="workspace-actions"><button type="button" class="ghost" id="deviceCopyPair" disabled>Copy link</button><span id="deviceExpiry" class="status"></span></div>
-        <div class="workspace-actions"><label for="deviceFileInput">Send a file to the phone</label><input id="deviceFileInput" type="file"><button type="button" class="ghost" id="deviceSendFile" disabled>Send selected file</button></div>
+                <section class="device-offline-panel">
+          <h3>Offline LAN transfer</h3>
+          <p>Turn on Personal Hotspot on the phone (or connect both devices to the same Wi‑Fi), then connect the laptop to that network. No internet relay is used for this mode.</p>
+          <div class="workspace-actions"><button type="button" class="ghost" id="deviceCreateOffline">Create offline offer</button><button type="button" class="ghost" id="deviceCopyOfflineOffer" disabled>Copy offer</button></div>
+          <label for="deviceOfflineOffer">Private offer · paste this into the phone companion</label><textarea id="deviceOfflineOffer" class="workspace-input" rows="5" readonly placeholder="Create an offline offer to begin"></textarea>
+          <label for="deviceOfflineAnswer">Answer from the phone</label><textarea id="deviceOfflineAnswer" class="workspace-input" rows="4" placeholder="Paste the phone's offline answer here"></textarea>
+          <div class="workspace-actions"><button type="button" class="primary" id="deviceApplyOfflineAnswer" disabled>Connect offline</button><span id="deviceOfflineStatus" class="status" aria-live="polite">Offer/answer text stays on your devices; do not share it publicly.</span></div>
+          <p class="hintline">This does not turn on a hotspot automatically. It uses the local Wi‑Fi network only. The offer/answer contains connection metadata; files and chat are sent separately over the encrypted peer channel.</p>
+        </section>
+<div class="workspace-actions"><label for="deviceFileInput">Send a file to the phone</label><input id="deviceFileInput" type="file"><button type="button" class="ghost" id="deviceSendFile" disabled>Send selected file</button></div>
         <div id="deviceTransferList" class="workspace-output" aria-live="polite"></div>
         <p class="hintline">Keep this workspace and the phone companion open while connected. Pairing uses a short-lived private link and a server-assisted WebRTC handshake. A restrictive network may block a direct connection; files are transferred peer-to-peer only after the secure data channel opens.</p>
       </section>
