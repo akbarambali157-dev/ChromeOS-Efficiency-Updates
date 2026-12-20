@@ -382,7 +382,7 @@ These are strategic milestones, not tasks to start before Phases 0–11 are prio
 
 ## 6. Phase 3 extension — global customization, wallpaper randomizer, Jukebox and media UI
 
-**Status:** Implemented on draft PR #66; CI run #641 passed 52/52 steps on tested commit `3ad1535a0ef74e2abc21457f4d936e688dc37afb`. This is not yet release-accepted: the latest extension install still needs real Chromebook visual/audio testing.
+**Status:** Implemented on draft PR #66; CI run #641 passed 52/52 steps on tested commit `3ad1535a0ef74e2abc21457f4d936e688dc37afb`; final documentation head `cc7a1d0b4ced934be1f9fdc55caa30107a04790a` passed run #642, also 52/52. This is not yet release-accepted: the latest extension install still needs real Chromebook visual/audio testing.
 
 ### Implemented scope
 - Global theme/design preferences: theme and custom palette, density, type size, contrast, motion, radius, surface, depth and font; bridged to the sandboxed mini-app frame without changing its trust boundary.
