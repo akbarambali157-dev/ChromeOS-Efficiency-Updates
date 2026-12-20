@@ -12,7 +12,7 @@ assert.match(source, /if \(name === '_Review'\) continue;/, 'must skip review ou
 assert.match(source, /async function streamsEqual\(/, 'must verify copied file bytes');
 assert.match(source, /if \(out\.size !== src\.size \|\| !\(await streamsEqual\(src, out\)\)\)/, 'must reject mismatched review copies');
 assert.match(html, /Copy selected to _Review/, 'UI must call the operation a copy');
-assert.match(html, /originals stay in place|original files stay in place/i, 'UI must tell users original files remain');
+assert.match(html, /never moves, renames or deletes originals/i, 'UI must tell users original files remain unchanged');
 assert.doesNotMatch(source, /f\.parent\.removeEntry\s*\(/, 'must never delete the source via its parent handle');
 assert.doesNotMatch(source, /root\.removeEntry\s*\(/, 'must never delete user files or directories from the selected root');
 assert.match(help, /Original files are never moved or deleted/i, 'in-extension help must match safe copy-only behaviour');
