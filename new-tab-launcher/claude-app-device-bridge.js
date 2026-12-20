@@ -75,7 +75,7 @@ function handleMessage(data){
  var msg;try{msg=JSON.parse(String(data));}catch(ignore){status('Received an invalid phone message.',true);return;}
  if(msg.kind==='chat'){
   if(!app||!app.handleCompanionMessage){sendData(JSON.stringify({kind:'chat_ack',message:'Claude workspace is not available.'})).catch(function(){});return;}
-  app.handleCompanionMessage(msg.message).then(function(){sendData(JSON.stringify({kind:'chat_ack',message:'Message delivered to Claude on the laptop.'})).catch(function(){});}).catch(function(e){sendData(JSON.stringify({kind:'chat_ack',message:e.message||'Could not submit the phone message.'})).catch(function(){});});
+  app.handleCompanionMessage(msg.message).then(function(result){if(!result||!result.queued)sendData(JSON.stringify({kind:'chat_ack',message:'Instruction accepted by Claude on the laptop.'})).catch(function(){});}).catch(function(e){sendData(JSON.stringify({kind:'chat_ack',message:e.message||'Could not submit the phone message.'})).catch(function(){});});
  }else if(msg.kind==='file_start'){
   if(incoming){sendData(JSON.stringify({kind:'file_error',message:'Another file is still being received.'})).catch(function(){});return;}
   var f=msg.file||{};if(!Number.isFinite(f.size)||f.size<0||f.size>MAX_FILE){sendData(JSON.stringify({kind:'file_error',message:'File exceeds the 25 MB transfer limit.'})).catch(function(){});return;}
