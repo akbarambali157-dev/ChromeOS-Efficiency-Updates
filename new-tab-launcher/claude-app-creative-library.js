@@ -2,7 +2,7 @@
    Binary assets stay in IndexedDB; list rendering reads metadata only. */
 (function(g){
 'use strict';
-var DB='cc-creative-library',VERSION=3,MAX_ASSETS=500,MAX_BATCH=8,PAGE=30,MAX_ANALYSIS=12000,MAX_CREATIONS=100,MAX_CREATION_BYTES=100*1024;
+var DB='cc-creative-library',VERSION=4,MAX_ASSETS=500,MAX_BATCH=8,PAGE=30,MAX_ANALYSIS=12000,MAX_CREATIONS=100,MAX_CREATION_BYTES=100*1024;
 var LIMITS={image:15*1024*1024,video:50*1024*1024,text:2*1024*1024,document:20*1024*1024};
 var db=null,dbPromise=null,app=null,root=null,ui=null,assets=[],collections=[],profiles=[],selectedId='',selectedProfileId='',objectUrl='',pageLimit=PAGE,openGeneration=0,active=false;
 function uid(){return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);}
@@ -83,6 +83,7 @@ function openDb(){
    if(!d.objectStoreNames.contains('profiles'))d.createObjectStore('profiles',{keyPath:'id'});
    if(!d.objectStoreNames.contains('experiments'))d.createObjectStore('experiments',{keyPath:'id'});
    if(!d.objectStoreNames.contains('creations'))d.createObjectStore('creations',{keyPath:'id'});
+   if(!d.objectStoreNames.contains('artifacts'))d.createObjectStore('artifacts',{keyPath:'id'});
   };
   request.onsuccess=function(){db=request.result;db.onversionchange=function(){db.close();db=null;dbPromise=null;};resolve(db);};
   request.onerror=function(){dbPromise=null;reject(request.error||new Error('Could not open Creative Library storage.'));};
@@ -304,6 +305,25 @@ function saveCreation(record){
  return openDb().then(function(){return getAll('creations');}).then(function(all){if(!all.some(function(x){return x.id===safe.id;})&&all.length>=MAX_CREATIONS)throw new Error('Creation limit reached (100). Delete an older record before adding another.');return put('creations',safe);}).then(function(){return safe;});
 }
 function deleteCreation(id){return openDb().then(function(){return txRun('creations','readwrite',function(tx){return tx.objectStore('creations').delete(String(id||''));});});}
+var MAX_ARTIFACTS=100,MAX_ARTIFACT_CONTENT=50000,MAX_ARTIFACT_VERSIONS=5,MAX_ARTIFACT_BYTES=220*1024;
+function listArtifacts(){return openDb().then(function(){return getAll('artifacts');}).then(function(items){return items.filter(function(x){return x&&typeof x.id==='string';}).slice(0,MAX_ARTIFACTS).sort(function(a,b){return(Number(b.updatedAt)||0)-(Number(a.updatedAt)||0);});});}
+function saveArtifact(record){
+ if(!record||typeof record!=='object')return Promise.reject(new Error('A valid artifact record is required.'));
+ var id=String(record.id||uid()).slice(0,80),title=String(record.title||'').trim().slice(0,120),content=String(record.content||'').slice(0,MAX_ARTIFACT_CONTENT),type=['text','markdown','code','html','data','report','plan'].indexOf(record.type)>=0?record.type:'text',priorVersions=Array.isArray(record.versions)?record.versions.slice(-MAX_ARTIFACT_VERSIONS):[],createdAt=Number(record.createdAt)||Date.now(),now=Date.now();
+ if(!title)return Promise.reject(new Error('Give the artifact a title before saving.'));
+ var previous=priorVersions.length?priorVersions[priorVersions.length-1]:null,versions=priorVersions.slice();
+ if(!previous||String(previous.content||'')!==content){
+  versions.push({id:uid(),label:String(record.versionLabel||(versions.length?'Revision '+(versions.length+1):'Initial version')).slice(0,80),content:content,createdAt:now,sourceConversationId:String(record.sourceConversationId||previous&&previous.sourceConversationId||'').slice(0,100)});
+  versions=versions.slice(-MAX_ARTIFACT_VERSIONS);
+ }
+ var safe={id:id,title:title,type:type,content:content,sourceConversationId:String(record.sourceConversationId||'').slice(0,100),createdAt:createdAt,updatedAt:now,versions:versions,versionCount:versions.length};
+ var bytes=new TextEncoder().encode(JSON.stringify(safe)).length;
+ if(content.length>=MAX_ARTIFACT_CONTENT&&String(record.content||'').length>MAX_ARTIFACT_CONTENT)return Promise.reject(new Error('Artifact content exceeds the 50,000 character limit.'));
+ if(bytes>MAX_ARTIFACT_BYTES)return Promise.reject(new Error('Artifact and its saved versions exceed the 220 KB storage limit. Shorten the content or remove older versions.'));
+ return openDb().then(function(){return getAll('artifacts');}).then(function(all){if(!all.some(function(x){return x.id===id;})&&all.length>=MAX_ARTIFACTS)throw new Error('Artifact limit reached (100). Delete an older artifact before adding another.');return put('artifacts',safe);}).then(function(){return safe;});
+}
+function deleteArtifact(id){return openDb().then(function(){return txRun('artifacts','readwrite',function(tx){return tx.objectStore('artifacts').delete(String(id||''));});});}
+
 
 function open(appInstance){
  app=appInstance||app;root=document.getElementById('creativeLibraryRoot');if(!root)return Promise.reject(new Error('Creative Library panel is missing.'));
@@ -314,5 +334,5 @@ function open(appInstance){
 function suspend(){active=false;openGeneration++;if(ui&&ui.detail){var video=ui.detail.querySelector('video');if(video){try{video.pause();}catch(ignore){}}}releasePreview();}
 function close(){suspend();if(db){db.close();db=null;dbPromise=null;}}
 g.addEventListener('pagehide',suspend);
-g.CCCreativeLibrary=Object.freeze({open:open,openCatalog:openCatalog,listReferences:listReferences,listProfiles:listProfiles,listExperiments:listExperiments,saveExperiment:saveExperiment,deleteExperiment:deleteExperiment,listCreations:listCreations,saveCreation:saveCreation,deleteCreation:deleteCreation,suspend:suspend,close:close,test:Object.freeze({classifyFile:classifyFile,mimeFor:mimeFor,validateFile:validateFile,normalizeTags:normalizeTags,matchesAsset:matchesAsset,sortAssets:sortAssets,mergeAsset:mergeAsset,formatBytes:formatBytes,limits:LIMITS,maxAssets:MAX_ASSETS,maxImportBatch:MAX_BATCH,maxTextAnalysis:MAX_ANALYSIS})});
+g.CCCreativeLibrary=Object.freeze({open:open,openCatalog:openCatalog,listReferences:listReferences,listProfiles:listProfiles,listExperiments:listExperiments,saveExperiment:saveExperiment,deleteExperiment:deleteExperiment,listCreations:listCreations,saveCreation:saveCreation,deleteCreation:deleteCreation,listArtifacts:listArtifacts,saveArtifact:saveArtifact,deleteArtifact:deleteArtifact,suspend:suspend,close:close,test:Object.freeze({classifyFile:classifyFile,mimeFor:mimeFor,validateFile:validateFile,normalizeTags:normalizeTags,matchesAsset:matchesAsset,sortAssets:sortAssets,mergeAsset:mergeAsset,formatBytes:formatBytes,limits:LIMITS,maxAssets:MAX_ASSETS,maxImportBatch:MAX_BATCH,maxTextAnalysis:MAX_ANALYSIS,maxArtifacts:MAX_ARTIFACTS,maxArtifactContent:MAX_ARTIFACT_CONTENT,maxArtifactVersions:MAX_ARTIFACT_VERSIONS,maxArtifactBytes:MAX_ARTIFACT_BYTES})});
 })(window);
