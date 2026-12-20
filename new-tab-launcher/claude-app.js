@@ -598,11 +598,21 @@
     return new Promise(function (resolve, reject) {
       var objective='Find current, reliable web sources that answer: '+String(q).slice(0,900);
       var queries=queriesFor(q);if(queries.length===1)queries.push((queries[0]+' overview').slice(0,200));
-      function dispatch(body,retried){
+      var simplified=false;
+      function dispatch(body,attempt){
         chrome.runtime.sendMessage({type:'search',key:pcKey,body:body},function(res){
-          if(chrome.runtime.lastError||!res){reject(new Error('Parallel relay unavailable: '+((chrome.runtime.lastError&&chrome.runtime.lastError.message)||'no response')));return;}
+          var runtimeError=chrome.runtime.lastError;
+          if(runtimeError||!res){
+            if(attempt<2){setTimeout(function(){dispatch(body,attempt+1);},500*(attempt+1));return;}
+            reject(new Error('Parallel relay unavailable after 3 attempts: '+((runtimeError&&runtimeError.message)||'no response')));
+            return;
+          }
           var code=Number(res.status)||0,raw=String(res.text==null?'':res.text);
-          if(code===400&&!retried){dispatch({objective:objective,search_queries:queries.slice(0,3),mode:'fast'},true);return;}
+          if(code===400&&!simplified){simplified=true;dispatch({objective:objective,search_queries:queries.slice(0,3),mode:'fast'},0);return;}
+          if((code===429||code===502||code===503||code===504)&&attempt<2){
+            var retryAfter=Math.min(4000,Math.max(0,Number(res.retryAfterMs)||0));
+            setTimeout(function(){dispatch(body,attempt+1);},retryAfter||700*Math.pow(2,attempt));return;
+          }
           try{
             if(!window.CCParallelSearch||typeof window.CCParallelSearch.parseResponse!=='function')throw new Error('Parallel Search response normalizer is unavailable. Reload the extension and try again.');
             resolve(window.CCParallelSearch.parseResponse(code,raw,{contentType:res.contentType||'',requestId:res.requestId||''}));
@@ -612,7 +622,7 @@
           }
         });
       }
-      dispatch({objective:objective,search_queries:queries.slice(0,3),mode:'fast',advanced_settings:{max_results:5}},false);
+      dispatch({objective:objective,search_queries:queries.slice(0,3),mode:'fast',advanced_settings:{max_results:5}},0);
     });
   }
   /* Turn Parallel's results into a compact system block. Excerpts come back as
@@ -1182,81 +1192,6 @@
         return (instruction+notes+taskContext+a.map(function (f) { return '--- ' + f.name + (activeFile && f.id === activeFile.id ? ' (active editor)' : '') + ' ---\n' + f.content; }).join('\n\n')).slice(0, FILE_BUDGET);
       },
       getWorkspaceFolders: function () { var d=projectData[activeProjectId]||{};return Array.isArray(d.workspaceFolders)?d.workspaceFolders.slice():[]; },
-      createWorkspaceFolder: function (path) { var safe=safeWorkspacePath(path);if(!safe)return Promise.resolve(false);var d=projectData[activeProjectId]||{},folders=Array.isArray(d.workspaceFolders)?d.workspaceFolders.slice():[],targetProjectId=activeProjectId;if(folders.some(function(x){return String(x).toLowerCase()===safe.toLowerCase();}))return Promise.resolve(false);folders.push(safe);var previous=d.workspaceFolders;d.workspaceFolders=folders;projectData[targetProjectId]=d;return new Promise(function(resolve){chrome.storage.local.set({ccProjectData:projectData},function(){if(activeProjectId!==targetProjectId){resolve(false);return;}if(chrome.runtime.lastError){if(previous===undefined)delete d.workspaceFolders;else d.workspaceFolders=previous;projectData[targetProjectId]=d;say('chatStatus','Could not save the new folder. Changes were rolled back.',true);resolve(false);return;}renderFiles();resolve(true);});}); },
-      getWorkspaceFiles: function () { return files.map(function(f){return {id:f.id,name:f.name,attached:f.attached!==false,active:!!(activeFile&&activeFile.id===f.id),characters:(f.content||'').length};}); },
-      searchWorkspaceFiles: function (query, options) {
-        options=options||{};query=String(query||'');if(!query.trim()||query.length>300)throw new Error('Search text must contain 1–300 characters.');
-        var pathFilter=String(options.pathContains||'').toLowerCase(),limit=Math.min(80,Math.max(1,Number(options.maxResults)||40));
-        var needle=options.caseSensitive===true?query:query.toLowerCase(),results=[],total=0,scanned=0;
-        var blocked=/(^|\/)(?:\.env(?:\..*)?|credentials(?:\.json)?|secrets?(?:\.[^/]*)?|id_rsa|id_ed25519|.*\.pem|.*\.key)$/i;
-        files.forEach(function(f){
-          var path=String(f.name||'');if(blocked.test(path)||(pathFilter&&path.toLowerCase().indexOf(pathFilter)<0))return;
-          var lines=String(f.content||'').split(/\r?\n/);scanned++;
-          for(var i=0;i<lines.length;i++){
-            var line=lines[i],candidate=options.caseSensitive===true?line:line.toLowerCase();
-            if(candidate.indexOf(needle)>=0){total++;if(results.length<limit)results.push({path:path,line:i+1,excerpt:line.slice(0,500)});}
-          }
-        });
-        return {query:query,filesScanned:scanned,totalMatches:total,returned:results.length,truncated:total>results.length,matches:results};
-      },
-      applyWorkspaceFileChanges: function (changes) {
-        if(!Array.isArray(changes)||!changes.length||changes.length>12)return Promise.reject(new Error('Apply 1–12 reviewed file changes at a time.'));
-        var targetProjectId=activeProjectId,previousFiles=files.map(function(f){return Object.assign({},f);}),previousActiveId=activeFile&&activeFile.id||null,seen=Object.create(null),prepared=[],total=0;
-        if(workspaceWriteBusy)return Promise.reject(new Error('Another workspace write is already being saved. Wait for it to finish.'));
-        try{
-          changes.forEach(function(change){
-            var path=String(change&&change.path||''),content=String(change&&change.content===undefined?'':change.content),safe=safeWorkspacePath(path);
-            if(!safe||safe!==path||/(^|\/)(?:\.env(?:\..*)?|credentials(?:\.json)?|secrets?(?:\.[^/]*)?|id_rsa|id_ed25519|.*\.pem|.*\.key)$/i.test(path))throw new Error('Unsafe or unsupported path: '+path);
-            if(content.length>1048576)throw new Error('File exceeds the 1 MiB limit: '+path);
-            total+=content.length;if(total>4*1024*1024)throw new Error('Batch exceeds the 4 MiB total limit.');
-            var key=path.toLowerCase();if(seen[key])throw new Error('Duplicate path in approved changes: '+path);seen[key]=true;
-            var existing=files.filter(function(f){return String(f.name||'').toLowerCase()===key;})[0];
-            if(change.expectedExists===true&&(!existing||existing.content!==change.expectedBefore))throw new Error('File changed since review; create a fresh proposal: '+path);
-            if(change.expectedExists===false&&existing)throw new Error('A file now exists at this path; review a fresh proposal: '+path);
-            if(change.expectedExists===undefined&&change.expectedBefore!==undefined&&existing&&existing.content!==change.expectedBefore)throw new Error('File changed since review: '+path);
-            prepared.push({path:path,content:content,existing:existing||null});
-          });
-          if(files.length+prepared.filter(function(x){return !x.existing;}).length>MAX_FILES)throw new Error('Project file limit reached ('+MAX_FILES+').');
-        }catch(e){return Promise.reject(e);}
-        workspaceWriteBusy=true;
-        prepared.forEach(function(change){
-          if(change.existing){change.existing.content=change.content;}
-          else files.unshift({id:uid(),name:change.path,content:change.content,attached:true});
-        });
-        var first=prepared[0],activeTarget=files.filter(function(f){return f.name===first.path;})[0];if(activeTarget)activeFile=activeTarget;
-        return new Promise(function(resolve,reject){
-          persistFiles(function(ok){
-            workspaceWriteBusy=false;
-            if(activeProjectId!==targetProjectId){reject(new Error('The active project changed during save. Reopen the original project and verify its files.'));return;}
-            if(!ok){
-              files=previousFiles;activeFile=files.filter(function(f){return f.id===previousActiveId;})[0]||files[0]||null;renderFiles();loadEditor();
-              reject(new Error('The browser could not persist the approved changes. All in-memory changes were rolled back.'));
-              return;
-            }
-            renderFiles();loadEditor();setDirty(false);
-            if($('contextStatus'))$('contextStatus').textContent=files.filter(function(f){return f.attached!==false;}).length+' files in context';
-            say('chatStatus','Saved '+prepared.length+' reviewed file change(s) to this project.');
-            resolve({saved:true,changedFiles:prepared.length,paths:prepared.map(function(x){return x.path;})});
-          });
-        });
-      },
-      writeWorkspaceFile: function (path,content) { var safe=safeWorkspacePath(path);if(!safe||typeof content!=='string'||content.length>1048576)return false;var f=files.filter(function(x){return x.name===safe;})[0];if(!f)return false;var before=f.content,targetProjectId=activeProjectId;f.content=content;if(activeFile&&activeFile.id===f.id)$('editor').value=content;persistFiles(function(ok){if(activeProjectId!==targetProjectId)return;if(!ok){f.content=before;if(activeFile&&activeFile.id===f.id)$('editor').value=before;renderFiles();loadEditor();say('chatStatus','Edit could not be saved; original file content was restored.',true);}else{renderFiles();setDirty(false);}});return true; },
-      readWorkspaceFile: function (path) { var safe=safeWorkspacePath(path);if(!safe)return null;var f=files.filter(function(x){return x.name===safe;})[0];return f?{name:f.name,content:f.content,active:!!(activeFile&&activeFile.id===f.id),attached:f.attached!==false}:null; },
-      createWorkspaceFolder: function (path) {
-        var safe=safeWorkspacePath(String(path||'')+'/.keep');
-        if(!safe||files.length>=MAX_FILES)return false;
-        var folder=safe.slice(0,-6);
-        if(files.some(function(f){return f.name===folder||f.name.indexOf(folder+'/')===0;}))return true;
-        if(files.some(function(f){return folder.indexOf(f.name+'/')===0;}))return false;
-        var targetProjectId=activeProjectId,previousFiles=files.map(function(f){return Object.assign({},f);});
-        files.unshift({id:uid(),name:safe,content:'',attached:false});
-        persistFiles(function(ok){
-          if(activeProjectId!==targetProjectId)return;
-          if(ok){renderFiles();say('chatStatus','Created project folder: '+folder);}
-          else{files=previousFiles;renderFiles();say('chatStatus','Folder creation failed; project state was restored.',true);}
-        });
-        return true;
-      },
       getContextDetails: function () {
         var p=projects.filter(function(x){return x.id===activeProjectId;})[0]||{};
         var messages=activeLog&&Array.isArray(activeLog.messages)?activeLog.messages:[],historyChars=messages.reduce(function(n,m){return n+String(m&&m.content||'').length;},0),windowMessages=messages.slice(-HISTORY),windowChars=windowMessages.reduce(function(n,m){return n+String(m&&m.content||'').length;},0),instructions=String(p.instructions||'').slice(0,3000),notes=String(p.notes||'').slice(0,4000),tasks=Array.isArray(p.tasks)?p.tasks.slice(0,50):[],taskChars=tasks.reduce(function(n,t){return n+String(t.title||'').slice(0,200).length;},0),packing=analyzeContextPacking(files,activeFile&&activeFile.id,FILE_BUDGET);
