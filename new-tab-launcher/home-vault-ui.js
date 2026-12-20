@@ -1,0 +1,11 @@
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);},input=$('vaultPassphrase'),confirm=$('vaultPassphraseConfirm'),unlock=$('vaultUnlockBtn'),lock=$('vaultLockBtn'),status=$('vaultStatus');
+if(!input||!unlock||!window.LauncherVault)return;
+function say(t,error){status.textContent=t||'';status.className='status'+(error?' err':'');}
+function refresh(){window.LauncherVault.status().then(function(s){lock.disabled=!s.enabled||!s.unlocked;if(!s.enabled)say(s.legacyCount?'No vault yet. '+s.legacyCount+' existing credential(s) can be migrated.':'No encrypted vault has been created yet.');else if(s.unlocked)say('Vault unlocked · '+s.credentialCount+' encrypted credential(s) · auto-lock in about '+s.idleMinutes+' minute(s) of inactivity.');else say('Vault locked · unlock once in this browser session to use saved credentials throughout the launcher.');}).catch(function(){say('Could not read vault status. Reload Home and try again.',true);});}
+unlock.addEventListener('click',function(){var p=input.value,c=confirm&&confirm.value;if(!p){say('Enter your vault passphrase.',true);input.focus();return;}unlock.disabled=true;window.LauncherVault.status().then(function(s){if(s.enabled)return window.LauncherVault.unlock(p).then(function(v){return{created:false,count:v.count};});if(p!==c)throw new Error('The two passphrases do not match.');return window.LauncherVault.enable(p).then(function(v){return{created:true,count:v.migrated};});}).then(function(v){input.value='';if(confirm)confirm.value='';say(v.created?'Encrypted vault created. '+v.count+' existing credential(s) were migrated and verified.':'Vault unlocked. Saved credentials are ready in other workspaces.');refresh();}).catch(function(e){say(e.message||'Could not unlock the vault.',true);}).then(function(){unlock.disabled=false;});});
+lock.addEventListener('click',function(){window.LauncherVault.lock().then(function(){input.value='';if(confirm)confirm.value='';say('Vault locked.');refresh();}).catch(function(){say('Could not lock the vault.',true);});});
+window.addEventListener('focus',refresh);if(chrome.storage.onChanged)chrome.storage.onChanged.addListener(function(changes,area){if((area==='local'&&changes.launcherCredentialVault)||(area==='session'&&changes.launcherVaultSession))refresh();});
+refresh();
+})();
