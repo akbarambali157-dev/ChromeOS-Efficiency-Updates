@@ -83,6 +83,6 @@ activeProjectId='demo';
 const remote=await parse(tools.execute(app,'project_read_file',{path:'remote/a.js'}));
 assert.equal(remote.content,'remote file');
 const connector=await parse(tools.execute(app,'connector_drive_search',{query:'budget'}));
-assert.equal(connector.name,'connector_drive_search');assert.equal(calls.connector.length,1);
+assert.equal(connector.name,'connector_drive_search');assert.deepEqual(calls.connector.map(x=>x.name),['connector_whatsapp_inbox','connector_drive_search']);
 await assert.rejects(()=>tools.execute({getProjectInfo:()=>null},'project_list_files',{}),/open a project/i);
 console.log('Project-wide workspace tools, safe paths, batch approval and connector forwarding tests passed.');
