@@ -10,15 +10,28 @@ function sendAssistant(text){
  return settings().then(function(config){if(!config.sendAssistantReplies)return false;var id='assistant-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6);return set({ccCompanionOutbox:{id:id,text:content,createdAt:Date.now()}}).then(function(){return true;});});
 }
 function notify(title,detail,level,key){if(g.CCNotifications)g.CCNotifications.add({title:title,detail:detail,level:level||'info',source:'companion',dedupeKey:key||''}).catch(function(){});}
+function emitMessage(message){
+ if(!message||!message.id||message.id===lastMessageId)return Promise.resolve(false);
+ lastMessageId=message.id;
+ return settings().then(function(config){
+  if(config.allowPhoneMessages){g.dispatchEvent(new CustomEvent('cc-companion-message',{detail:{id:message.id,text:String(message.text||'').slice(0,4000),createdAt:message.createdAt||Date.now()}}));notify('Message received from your iPhone','A paired-phone message was handed to Claude because you enabled that permission.','info','phone-message:'+message.id);}
+  else notify('Phone message received','A paired phone sent a message, but permission to start Claude requests is off. Open Phone Companion on the laptop to review permissions.','warning','phone-message-blocked:'+message.id);
+  return set({ccCompanionLastInboxDelivered:String(message.id)}).then(function(){return new Promise(function(resolve){chrome.storage.local.remove('ccCompanionInbox',function(){resolve(true);});});});
+ }).catch(function(e){notify('Phone message not handed to Claude','The companion permission could not be checked. No assistant request was started. '+String(e&&e.message||'').slice(0,180),'warning','phone-message-settings-error');return false;});
+}
+function emitFile(file){
+ if(!file||!file.id||file.id===lastFileId)return Promise.resolve(false);
+ lastFileId=file.id;
+ g.dispatchEvent(new CustomEvent('cc-companion-file',{detail:file}));
+ notify('File received from your iPhone','A file is ready for you to save or import into the current project.','info','phone-file:'+file.id);
+ return set({ccCompanionLastFileDelivered:String(file.id)}).then(function(){return true;}).catch(function(){return false;});
+}
 function onStorage(changes,area){
  if(area!=='local')return;
- if(changes.ccCompanionInbox&&changes.ccCompanionInbox.newValue){
-  var message=changes.ccCompanionInbox.newValue;if(message.id&&message.id!==lastMessageId){lastMessageId=message.id;settings().then(function(config){if(config.allowPhoneMessages){g.dispatchEvent(new CustomEvent('cc-companion-message',{detail:{id:message.id,text:String(message.text||'').slice(0,4000),createdAt:message.createdAt||Date.now()}}));notify('Message received from your iPhone','A paired-phone message was handed to Claude because you enabled that permission.','info','phone-message:'+message.id);}else notify('Phone message received','A paired phone sent a message, but permission to start Claude requests is off. Open Phone Companion on the laptop to review permissions.','warning','phone-message-blocked:'+message.id);}).catch(function(){notify('Phone message not handed to Claude','The companion permission could not be checked. No assistant request was started.','warning','phone-message-settings-error');});}
- }
- if(changes.ccCompanionIncomingFile&&changes.ccCompanionIncomingFile.newValue){
-  var file=changes.ccCompanionIncomingFile.newValue;if(file.id&&file.id!==lastFileId){lastFileId=file.id;g.dispatchEvent(new CustomEvent('cc-companion-file',{detail:file}));notify('File received from your iPhone','A file is ready for you to save or import into the current project.','info','phone-file:'+file.id);}
- }
+ if(changes.ccCompanionInbox&&changes.ccCompanionInbox.newValue)emitMessage(changes.ccCompanionInbox.newValue);
+ if(changes.ccCompanionIncomingFile&&changes.ccCompanionIncomingFile.newValue)emitFile(changes.ccCompanionIncomingFile.newValue);
 }
 if(chrome&&chrome.storage&&chrome.storage.onChanged)chrome.storage.onChanged.addListener(onStorage);
-g.CCCompanionBridge=Object.freeze({sendAssistant:sendAssistant,getSettings:settings,test:Object.freeze({onStorage:onStorage})});
+g.CCCompanionBridge=Object.freeze({sendAssistant:sendAssistant,getSettings:settings,test:Object.freeze({onStorage:onStorage,emitMessage:emitMessage,emitFile:emitFile})});
+get(['ccCompanionInbox','ccCompanionIncomingFile','ccCompanionLastInboxDelivered','ccCompanionLastFileDelivered']).then(function(v){if(v.ccCompanionInbox&&v.ccCompanionInbox.id!==v.ccCompanionLastInboxDelivered)emitMessage(v.ccCompanionInbox);if(v.ccCompanionIncomingFile&&v.ccCompanionIncomingFile.id!==v.ccCompanionLastFileDelivered)emitFile(v.ccCompanionIncomingFile);}).catch(function(e){notify('Phone companion inbox unavailable','Pending phone messages or files could not be checked. '+String(e&&e.message||'').slice(0,180),'warning','phone-inbox-load-error');});
 })(window);
