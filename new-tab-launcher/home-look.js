@@ -77,6 +77,19 @@
 
   var collections = [], activeCollection = '', rotationOn = false;
   var validWallIds = WALLS.map(function (w) { return w[0]; });
+  var photoCount = 0;
+  function photoDb() { return new Promise(function(resolve,reject){ var r=indexedDB.open('launcher-wallpapers',1); r.onupgradeneeded=function(){if(!r.result.objectStoreNames.contains('photos'))r.result.createObjectStore('photos',{keyPath:'id'});}; r.onsuccess=function(){resolve(r.result);}; r.onerror=function(){reject(r.error||Error('Photo library unavailable.'));}; }); }
+  function photoPut(record) { return photoDb().then(function(db){return new Promise(function(resolve,reject){var tx=db.transaction('photos','readwrite');tx.objectStore('photos').put(record);tx.oncomplete=function(){db.close();resolve();};tx.onerror=function(){db.close();reject(tx.error||Error('Could not save photo.'));};});}); }
+  function photoDelete(id) { return photoDb().then(function(db){return new Promise(function(resolve,reject){var tx=db.transaction('photos','readwrite');tx.objectStore('photos').delete(id);tx.oncomplete=function(){db.close();resolve();};tx.onerror=function(){db.close();reject(tx.error||Error('Could not delete photo.'));};});}); }
+  function photoName(id) { return id.indexOf('photo:')===0 ? 'Photo · '+id.slice(6,14) : id; }
+  function validEntry(id) { return validWallIds.indexOf(id)>=0 || /^photo:[a-z0-9-]{6,80}$/i.test(id); }
+  function randomEntry(c) { if(!c||!c.wallpapers.length)return null; var current=''; chrome.storage.local.get('wallpaperRotationLast',function(d){current=d.wallpaperRotationLast||'';}); var options=c.wallpapers.filter(function(id){return id!==current;}); if(!options.length)options=c.wallpapers; return options[Math.floor(Math.random()*options.length)]; }
+  function applyEntry(entry) {
+    if(/^photo:/.test(entry)) { chrome.storage.local.set({wallpaperPhotoCurrent:entry,wallMode:'custom',wallpaperRotationLast:entry});
+      try{localStorage.setItem('wallMode','custom');}catch(e){}
+      photoDb().then(function(db){return new Promise(function(resolve,reject){var tx=db.transaction('photos','readonly'),r=tx.objectStore('photos').get(entry.slice(6));r.onsuccess=function(){db.close();resolve(r.result);};r.onerror=function(){db.close();reject(r.error);};});}).then(function(record){if(!record||!record.blob)throw Error('That photo is no longer in your wallpaper library.');if(window.__launcherWallObjectUrl)URL.revokeObjectURL(window.__launcherWallObjectUrl);window.__launcherWallObjectUrl=URL.createObjectURL(record.blob);window.setCustomWall(window.__launcherWallObjectUrl);window.setWall('custom');}).catch(function(){collectionSay('Could not load this photo. It may have been removed.',true);});
+    } else { chrome.storage.local.set({wallpaperPhotoCurrent:'',wallpaperRotationLast:entry}); chooseWall(entry); }
+  }
   function collectionSay(msg, err) {
     var el = $('wallCollectionStatus'); el.textContent = msg || '';
     el.className = 'status' + (err ? ' err' : '');
@@ -106,6 +119,8 @@
     $('wallCollectionDelete').disabled = !c;
     $('wallRotate').disabled = !c || c.wallpapers.length < 2;
     $('wallRotate').checked = !!rotationOn && !!c && c.wallpapers.length > 1;
+    $('wallCollectionPhotos').disabled = !c || c.wallpapers.length >= 20;
+    $('wallCollectionCreate').disabled = collections.length >= 8;
   }
   function currentBuiltInWall() {
     var id = ls('wallMode') || 'aurora'; return validWallIds.indexOf(id) >= 0 ? id : '';
@@ -120,7 +135,7 @@
       seenNames[name] = true; if (id) seenIds[id] = true; return true;
     }).map(function (c, i) {
       return { id: String(c.id || ('wall-' + i)).slice(0, 48), name: c.name.trim().slice(0, 24),
-        wallpapers: c.wallpapers.filter(function (id, i, a) { return validWallIds.indexOf(id) >= 0 && a.indexOf(id) === i; }).slice(0, 20) };
+        wallpapers: c.wallpapers.filter(function (id, i, a) { return validEntry(id) && a.indexOf(id) === i; }).slice(0, 20) };
     }) : [];
     activeCollection = collections.some(function (c) { return c.id === data.activeWallpaperCollection; })
       ? data.activeWallpaperCollection : (collections[0] ? collections[0].id : '');
@@ -149,13 +164,25 @@
   });
   function applyCollectionNext() {
     var c = selectedCollection(); if (!c || !c.wallpapers.length) return;
-    var index = c.wallpapers.indexOf(ls('wallMode') || '');
-    var next = c.wallpapers[(index + 1) % c.wallpapers.length];
-    chooseWall(next); collectionSay('Applied ' + next + ' from ' + c.name + '.');
+    var next = randomEntry(c);
+    if (!next) return;
+    applyEntry(next); collectionSay('Randomly selected '+photoName(next)+' from '+c.name+'.');
   }
   $('wallCollectionApply').addEventListener('click', applyCollectionNext);
+  $('wallCollectionPhotos').addEventListener('change',function(e){
+    var c=selectedCollection(),files=Array.prototype.slice.call(e.target.files||[]);e.target.value='';
+    if(!c||!files.length)return;
+    var remaining=Math.max(0,20-c.wallpapers.length);if(!remaining){collectionSay('This collection already has 20 wallpapers.',true);return;}
+    files=files.filter(function(f){return /^image\\//i.test(f.type)&&f.size<=20*1048576;}).slice(0,remaining);
+    if(!files.length){collectionSay('Choose image files smaller than 20 MB each.',true);return;}
+    var chain=Promise.resolve(),added=0;
+    files.forEach(function(file){chain=chain.then(function(){var url=URL.createObjectURL(file),img=new Image();return new Promise(function(resolve,reject){img.onload=function(){try{if(!img.naturalWidth||!img.naturalHeight||img.naturalWidth*img.naturalHeight>40000000)throw Error('Image dimensions are too large.');var scale=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.max(1,Math.round(img.naturalWidth*scale)),h=Math.max(1,Math.round(img.naturalHeight*scale)),cv=document.createElement('canvas');cv.width=w;cv.height=h;var ctx=cv.getContext('2d');if(!ctx)throw Error('Canvas unavailable.');ctx.drawImage(img,0,0,w,h);cv.toBlob(function(blob){URL.revokeObjectURL(url);if(!blob){reject(Error('Could not process image.'));return;}var id='photo-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);photoPut({id:id,name:file.name.slice(0,100),blob:blob,addedAt:Date.now()}).then(function(){c.wallpapers.push('photo:'+id);added++;resolve();}).catch(reject);},'image/jpeg',.78);}catch(err){URL.revokeObjectURL(url);reject(err);}};img.onerror=function(){URL.revokeObjectURL(url);reject(Error('Could not open image.'));};img.src=url;});});});
+    chain.then(function(){saved(added+' personal wallpaper photo'+(added===1?'':'s')+' added to '+c.name+'.');}).catch(function(){saved(added+' photo(s) added. One or more remaining files could not be processed.');collectionSay('Some images could not be saved. Check available device storage.',true);});
+  });
   $('wallCollectionDelete').addEventListener('click', function () {
     var c = selectedCollection(); if (!c || !window.confirm('Delete the wallpaper collection "' + c.name + '"?')) return;
+    var photoIds=c.wallpapers.filter(function(id){return /^photo:/.test(id);}).map(function(id){return id.slice(6);});
+    Promise.all(photoIds.map(photoDelete)).catch(function(){});
     collections = collections.filter(function (item) { return item.id !== c.id; });
     activeCollection = collections[0] ? collections[0].id : ''; rotationOn = false; saved('Wallpaper collection deleted.');
   });
