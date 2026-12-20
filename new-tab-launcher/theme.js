@@ -424,6 +424,36 @@
   window.setWall = setWall;
   window.setCustomWall = function (url) { custom = url || ''; };
 
+  function applyPhotoReference(reference) {
+    if (typeof reference !== 'string' || reference.indexOf('photo:') !== 0) return false;
+    var id = reference.slice(6);
+    if (!id || id.length > 80) return false;
+    try {
+      var request = indexedDB.open('launcher-wallpapers', 1);
+      request.onupgradeneeded = function () {
+        if (!request.result.objectStoreNames.contains('photos')) request.result.createObjectStore('photos', { keyPath: 'id' });
+      };
+      request.onsuccess = function () {
+        var db = request.result;
+        if (!db.objectStoreNames.contains('photos')) { db.close(); return; }
+        var tx = db.transaction('photos', 'readonly');
+        var get = tx.objectStore('photos').get(id);
+        get.onsuccess = function () {
+          var record = get.result;
+          db.close();
+          if (!record || !record.blob) return;
+          if (window.__launcherWallObjectUrl) URL.revokeObjectURL(window.__launcherWallObjectUrl);
+          window.__launcherWallObjectUrl = URL.createObjectURL(record.blob);
+          custom = window.__launcherWallObjectUrl;
+          setWall('custom');
+        };
+        get.onerror = function () { db.close(); };
+      };
+      request.onerror = function () {};
+      return true;
+    } catch (e) { return false; }
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     /* Day/night is resolved before the wallpaper is chosen so the two agree. */
     if (ls('themeMode') === 'auto') {
@@ -432,27 +462,33 @@
       try { localStorage.setItem('theme', at); } catch (e) {}
     }
     var mode = ls('wallMode');
-    chrome.storage.local.get(['wallpaper', 'wallpaperCollections', 'activeWallpaperCollection', 'wallpaperRotation', 'wallpaperRotationIndex'], function (d) {
+    chrome.storage.local.get(['wallpaper', 'wallpaperCollections', 'activeWallpaperCollection', 'wallpaperRotation', 'wallpaperRotationLast', 'wallpaperPhotoCurrent'], function (d) {
       custom = d.wallpaper || '';
       if (!mode) mode = custom ? 'custom' : (THEME_WALL[ls('theme')] || 'aurora');
-      /* One rotation step per new-tab startup; no timers or background worker. */
+      var selected = d.wallpaperPhotoCurrent || '';
       if (d.wallpaperRotation && Array.isArray(d.wallpaperCollections)) {
         var active = d.wallpaperCollections.filter(function (c) { return c && c.id === d.activeWallpaperCollection; })[0];
-        var ids = active && Array.isArray(active.wallpapers) ? active.wallpapers.filter(function (id, i, a) {
-          return MODES.indexOf(id) >= 0 && id !== 'custom' && a.indexOf(id) === i;
+        var seen = {};
+        var entries = active && Array.isArray(active.wallpapers) ? active.wallpapers.filter(function (entry) {
+          if (typeof entry !== 'string' || seen[entry]) return false;
+          seen[entry] = true;
+          return (MODES.indexOf(entry) >= 0 && entry !== 'custom') || /^photo:[a-z0-9-]{6,80}$/i.test(entry);
         }).slice(0, 20) : [];
-        if (ids.length > 1) {
-          /* The saved wallpaper is the source of truth. A single global index
-             can point at the wrong item after switching to a collection with
-             a different order or length. Derive the next item from the current
-             wallpaper so each collection rotates independently. */
-          var currentMode = typeof d.wallMode === 'string' ? d.wallMode : mode;
-          var currentIndex = ids.indexOf(currentMode);
-          var nextIndex = currentIndex >= 0 ? (currentIndex + 1) % ids.length : 0;
-          mode = ids[nextIndex];
-          chrome.storage.local.set({ wallpaperRotationIndex: nextIndex, wallMode: mode });
+        if (entries.length > 1) {
+          var last = typeof d.wallpaperRotationLast === 'string' ? d.wallpaperRotationLast : '';
+          var candidates = entries.filter(function (entry) { return entry !== last; });
+          if (!candidates.length) candidates = entries;
+          selected = candidates[Math.floor(Math.random() * candidates.length)];
+          chrome.storage.local.set({ wallpaperRotationLast: selected });
         }
       }
+      if (selected && /^photo:/.test(selected) && applyPhotoReference(selected)) {
+        chrome.storage.local.set({ wallpaperPhotoCurrent: selected, wallMode: 'custom' });
+        try { localStorage.setItem('wallMode', 'custom'); } catch (e) {}
+        return;
+      }
+      if (selected && MODES.indexOf(selected) >= 0 && selected !== 'custom') mode = selected;
+      if (mode === 'custom' && d.wallpaperPhotoCurrent && /^photo:/.test(d.wallpaperPhotoCurrent) && applyPhotoReference(d.wallpaperPhotoCurrent)) return;
       try { localStorage.setItem('wallMode', mode); } catch (e) {}
       setWall(mode);
     });
