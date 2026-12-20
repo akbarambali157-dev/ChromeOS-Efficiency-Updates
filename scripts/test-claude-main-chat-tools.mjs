@@ -7,8 +7,11 @@ assert.match(app,/requestAssistantWithTools\(msgs,0\)/,'Main chat must route req
 assert.match(app,/WORKSPACE AND PROJECT TOOLS:/,'Main chat system prompt must describe available tools');
 assert.match(app,/renderChatFolderProposal/,'Main chat must surface project-file proposal review');
 assert.match(app,/toolCount>=8/,'Tool calls must have a bounded limit');
-assert.match(app,/applyProposal\(proposalId\)/,'File proposals must require explicit user approval');
-assert.match(adapter,/approvalRequired:true/,'Project tool write proposals must be approval-gated');
+assert.match(app,/autoApplyProposalIfEnabled/,'File proposals must follow the explicit optional auto-apply preference');
+assert.match(app,/ccAutoApplyWorkspaceChanges/,'Automatic file writes must be a user-controlled stored setting');
+assert.match(app,/forceReview/,'failed automatic writes must remain available for manual review');
+assert.match(adapter,/approvalRequired:true/,'Project tool write proposals must enter the guarded proposal workflow');
+assert.match(app,/ccAutoApplyChanges/,'the user must be able to change the auto-apply permission in settings');
 assert.match(adapter,/project_propose_file/,'Adapter must include a write-proposal tool');assert.match(adapter,/workspace_read_file/,'Internal workspace read tools are available');
 assert.match(adapter,/workspace_search_files/,'Internal workspace literal grep is available');
 assert.match(adapter,/workspace_read_files/,'Internal workspace multi-file read is available');
