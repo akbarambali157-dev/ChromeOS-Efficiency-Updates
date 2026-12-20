@@ -586,21 +586,26 @@
     return new Promise(function (resolve, reject) {
       var objective='Find current, reliable web sources that answer: '+String(q).slice(0,900);
       var queries=queriesFor(q);if(queries.length===1)queries.push((queries[0]+' overview').slice(0,200));
-      function dispatch(body,retried){
-        chrome.runtime.sendMessage({type:'search',key:pcKey,body:body},function(res){
-          if(chrome.runtime.lastError||!res){reject(new Error('Parallel relay unavailable: '+((chrome.runtime.lastError&&chrome.runtime.lastError.message)||'no response')));return;}
-          var code=Number(res.status)||0,raw=String(res.text==null?'':res.text);
-          if(code===400&&!retried){dispatch({objective:objective,search_queries:queries.slice(0,3),mode:'fast'},true);return;}
-          try{
-            if(!window.CCParallelSearch||typeof window.CCParallelSearch.parseResponse!=='function')throw new Error('Parallel Search response normalizer is unavailable. Reload the extension and try again.');
-            resolve(window.CCParallelSearch.parseResponse(code,raw,{contentType:res.contentType||'',requestId:res.requestId||''}));
-          }catch(e){
-            if(e&&e.diagnostic){e.message+='\\n'+e.diagnostic;}
-            reject(e);
-          }
+      function run(body,formatRetried){
+        return window.CCParallelSearch.retry(function(){
+          return new Promise(function(resolveAttempt,rejectAttempt){
+            chrome.runtime.sendMessage({type:'search',key:pcKey,body:body},function(res){
+              if(chrome.runtime.lastError||!res){var unavailable=new Error('Parallel relay unavailable: '+((chrome.runtime.lastError&&chrome.runtime.lastError.message)||'no response'));unavailable.status=0;rejectAttempt(unavailable);return;}
+              var code=Number(res.status)||0,raw=String(res.text==null?'':res.text);
+              try{
+                if(!window.CCParallelSearch||typeof window.CCParallelSearch.parseResponse!=='function')throw new Error('Parallel Search response normalizer is unavailable. Reload the extension and try again.');
+                resolveAttempt(window.CCParallelSearch.parseResponse(code,raw,{contentType:res.contentType||'',requestId:res.requestId||''}));
+              }catch(e){rejectAttempt(e);}
+            });
+          });
+        },{maxAttempts:3,baseDelayMs:700}).catch(function(e){
+          var recoverableFormat=e&&(e.status===400||e.status===422||e.kind==='malformed_json'||e.kind==='empty'||e.kind==='invalid_shape');
+          if(!formatRetried&&recoverableFormat)return run({objective:objective,search_queries:queries.slice(0,3),mode:'fast'},true);
+          if(e&&e.diagnostic)e.message+='\\n'+e.diagnostic;
+          throw e;
         });
       }
-      dispatch({objective:objective,search_queries:queries.slice(0,3),mode:'fast',advanced_settings:{max_results:5}},false);
+      run({objective:objective,search_queries:queries.slice(0,3),mode:'fast',advanced_settings:{max_results:5}},false).then(resolve,reject);
     });
   }
   /* Turn Parallel's results into a compact system block. Excerpts come back as
