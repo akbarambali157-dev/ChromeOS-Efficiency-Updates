@@ -143,7 +143,9 @@
             return Object.assign({}, c, { wallpapers: (c.wallpapers || []).filter(function (id) { return typeof id === 'string' && id.indexOf('photo:') !== 0; }) });
           }).filter(function (c) { return c.wallpapers.length > 0; });
         }
+        var hadLocalPhotoWallpaper = !!data.wallpaperPhotoCurrent;
         data.wallpaperPhotoCurrent = '';
+        if (hadLocalPhotoWallpaper && data.wallMode === 'custom' && !data.wallpaper) data.wallMode = 'aurora';
         if (data.wallpaperRotationLast && String(data.wallpaperRotationLast).indexOf('photo:') === 0) data.wallpaperRotationLast = '';
         delete data.launcherThemeMusic;
         var blob = new Blob([JSON.stringify({ app: 'my-launcher', v: 1, data: data }, null, 2)], { type: 'application/json' });
