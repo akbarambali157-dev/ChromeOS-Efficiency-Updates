@@ -786,6 +786,29 @@
     if(parts.length>6||parts.some(function(part){return invalidPathSegment(part)||part.length>60;}))return null;
     return parts.join('/');
   }
+  function createWorkspaceFolder(path) {
+    return new Promise(function(resolve){
+      var safe=safeWorkspacePath(path),targetId=activeProjectId;
+      if(!safe){resolve(false);return;}
+      var previous=projectData[targetId]||{},current=Array.isArray(previous.workspaceFolders)?previous.workspaceFolders.slice():[];
+      var lower=safe.toLowerCase();
+      if(current.some(function(p){return String(p).toLowerCase()===lower;})){resolve(true);return;}
+      if(files.some(function(f){return String(f.name||'').toLowerCase()===lower;})){resolve(false);return;}
+      var parts=safe.split('/'),next=[];
+      for(var i=1;i<=parts.length;i++){
+        var item=parts.slice(0,i).join('/');
+        if(!current.some(function(p){return String(p).toLowerCase()===item.toLowerCase();})&&!next.some(function(p){return p.toLowerCase()===item.toLowerCase();}))next.push(item);
+      }
+      if(current.length+next.length>200){resolve(false);return;}
+      projectData[targetId]=Object.assign({},previous,{workspaceFolders:current.concat(next)});
+      chrome.storage.local.set({ccProjectData:projectData},function(){
+        if(chrome.runtime.lastError){projectData[targetId]=previous;resolve(false);return;}
+        if(activeProjectId===targetId)renderFiles();
+        resolve(true);
+      });
+    });
+  }
+
   function uniqueWorkspaceName(path) {
     var used={};files.forEach(function(f){used[String(f.name||'').toLowerCase()]=true;});
     if(!used[path.toLowerCase()])return path;
@@ -1203,6 +1226,72 @@
       getProjectInfo: function () {
         var p=projects.filter(function(x){return x.id===activeProjectId;})[0]||{};
         return {id:p.id,name:p.name,instructions:p.instructions||'',tasks:Array.isArray(p.tasks)?p.tasks.slice():[],notes:p.notes||'',fileCount:files.length,conversationCount:logs.length};
+      },
+
+      getWorkspaceFiles: function () { return files.map(function(f){return {id:f.id,name:f.name,attached:f.attached!==false,active:!!(activeFile&&f.id===activeFile.id),characters:(f.content||'').length};}); },
+      readWorkspaceFile: function (path) {
+        var safe=safeWorkspacePath(path);if(!safe)return null;
+        var file=files.filter(function(f){return f.name===safe;})[0];
+        return file?{name:file.name,content:file.content,active:!!(activeFile&&activeFile.id===file.id),attached:file.attached!==false}:null;
+      },
+      searchWorkspaceFiles: function (query,options) {
+        options=options||{};query=String(query||'');if(!query.trim()||query.length>300)throw new Error('Search text must contain 1–300 characters.');
+        var pathFilter=String(options.pathContains||'').toLowerCase(),limit=Math.min(80,Math.max(1,Number(options.maxResults)||40));
+        var needle=options.caseSensitive===true?query:query.toLowerCase(),results=[],total=0,scanned=0;
+        var blocked=/(^|\/)(?:\.env(?:\..*)?|credentials(?:\.json)?|secrets?(?:\.[^/]*)?|id_rsa|id_ed25519|.*\.pem|.*\.key)$/i;
+        files.forEach(function(file){
+          var path=String(file.name||'');if(blocked.test(path)||(pathFilter&&path.toLowerCase().indexOf(pathFilter)<0))return;
+          var lines=String(file.content||'').split(/\r?\n/);scanned++;
+          for(var i=0;i<lines.length;i++){
+            var line=lines[i],candidate=options.caseSensitive===true?line:line.toLowerCase();
+            if(candidate.indexOf(needle)>=0){total++;if(results.length<limit)results.push({path:path,line:i+1,excerpt:line.slice(0,500)});}
+          }
+        });
+        return {query:query,filesScanned:scanned,totalMatches:total,returned:results.length,truncated:total>results.length,matches:results};
+      },
+      createWorkspaceFolder: function (path) { return createWorkspaceFolder(path); },
+      applyWorkspaceFileChanges: function (changes) {
+        if(!Array.isArray(changes)||!changes.length||changes.length>12)return Promise.reject(new Error('Apply 1–12 reviewed file changes at a time.'));
+        var targetId=activeProjectId,previousFiles=files.map(function(f){return Object.assign({},f);}),previousActiveId=activeFile&&activeFile.id||null,seen=Object.create(null),prepared=[],total=0;
+        if(workspaceWriteBusy)return Promise.reject(new Error('Another workspace write is already being saved.'));
+        try{
+          changes.forEach(function(change){
+            var path=String(change&&change.path||''),content=String(change&&change.content===undefined?'':change.content),safe=safeWorkspacePath(path);
+            if(!safe||safe!==path||/(^|\/)(?:\.env(?:\..*)?|credentials(?:\.json)?|secrets?(?:\.[^/]*)?|id_rsa|id_ed25519|.*\.pem|.*\.key)$/i.test(path))throw new Error('Unsafe or unsupported path: '+path);
+            if(content.length>1048576)throw new Error('File exceeds the 1 MiB limit: '+path);
+            total+=content.length;if(total>4*1024*1024)throw new Error('Batch exceeds the 4 MiB total limit.');
+            var key=path.toLowerCase();if(seen[key])throw new Error('Duplicate path in approved changes: '+path);seen[key]=true;
+            var existing=files.filter(function(f){return String(f.name||'').toLowerCase()===key;})[0];
+            if(change.expectedExists===true&&(!existing||existing.content!==change.expectedBefore))throw new Error('File changed since review; create a fresh proposal: '+path);
+            if(change.expectedExists===false&&existing)throw new Error('A file now exists at this path; review a fresh proposal: '+path);
+            if(change.expectedExists===true&&!existing)throw new Error('File was removed since review: '+path);
+            var parent=path.split('/');parent.pop();
+            for(var i=1;i<parent.length;i++){var parentPath=parent.slice(0,i).join('/');if(files.some(function(f){return String(f.name||'').toLowerCase()===parentPath.toLowerCase();}))throw new Error('A parent folder path is occupied by a file: '+parentPath);}
+            prepared.push({path:path,content:content,existing:existing||null});
+          });
+          if(files.length+prepared.filter(function(x){return !x.existing;}).length>MAX_FILES)throw new Error('Project file limit reached ('+MAX_FILES+').');
+        }catch(e){return Promise.reject(e);}
+        workspaceWriteBusy=true;
+        prepared.forEach(function(change){
+          if(change.existing)change.existing.content=change.content;
+          else files.unshift({id:uid(),name:change.path,content:change.content,attached:true});
+        });
+        var first=prepared[0],target=files.filter(function(f){return f.name===first.path;})[0];if(target)activeFile=target;
+        return new Promise(function(resolve,reject){
+          persistFiles(function(ok){
+            workspaceWriteBusy=false;
+            if(activeProjectId!==targetId){reject(new Error('Project changed during save. Verify the original project before continuing.'));return;}
+            if(!ok){
+              files=previousFiles;activeFile=files.filter(function(f){return f.id===previousActiveId;})[0]||files[0]||null;
+              renderFiles();loadEditor();setDirty(false);
+              reject(new Error('Browser storage rejected the reviewed changes. In-memory edits were rolled back.'));
+              return;
+            }
+            renderFiles();loadEditor();setDirty(false);
+            if($('contextStatus'))$('contextStatus').textContent=files.filter(function(f){return f.attached!==false;}).length+' files in context';
+            resolve({saved:true,changedFiles:prepared.length,paths:prepared.map(function(x){return x.path;})});
+          });
+        });
       },
       getProjects: function () { return {activeId:activeProjectId,projects:projects.map(function(p){return {id:p.id,name:p.name||'Untitled project',updatedAt:p.updatedAt||p.createdAt||0};})}; },
       switchProject: function (id) { if(!projects.some(function(p){return p.id===id;}))return false;snapshotProject();loadProject(id);return true; },
