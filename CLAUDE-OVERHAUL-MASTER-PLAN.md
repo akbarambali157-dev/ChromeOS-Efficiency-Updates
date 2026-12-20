@@ -378,3 +378,34 @@ These are strategic milestones, not tasks to start before Phases 0–11 are prio
 - [Performance baseline guide](PERFORMANCE-BASELINE.md), [Stage B manual QA](PROJECT-ATLAS-STAGE-B-MANUAL-QA.md), [Stage C reliability checkpoint](STAGE-C-RELIABILITY-CHECKPOINT.md) and [UI redesign spec](UI-REDESIGN-SPEC.md).
 
 **Source-of-truth rule:** this master plan is the consolidated execution list as of 19 December 2026. The detailed approved UX plan and architecture framework are retained as supporting specifications; they do not override this execution order. Older plans/checkpoints remain historical evidence and detailed specifications; when they disagree on status or order, refresh them against current `main` and follow this document until a newer master plan is committed.
+
+
+## 6. Phase 3 extension — global customization, wallpaper randomizer, Jukebox and media UI
+
+**Status:** Implemented on draft PR #66; CI run #641 passed 52/52 steps on tested commit `3ad1535a0ef74e2abc21457f4d936e688dc37afb`. This is not yet release-accepted: the latest extension install still needs real Chromebook visual/audio testing.
+
+### Implemented scope
+- Global theme/design preferences: theme and custom palette, density, type size, contrast, motion, radius, surface, depth and font; bridged to the sandboxed mini-app frame without changing its trust boundary.
+- Theme Store remains a tab within Mini-app Store. Current packs: Overworld, Terminal Afterdark, Deep Space, Arcade Pulse and Quiet Paper. Ocean Drift was replaced because the theme set had too much overlap.
+- Wallpaper collections combine built-in scenes and locally uploaded images. Images are downscaled and stored in IndexedDB. Rotation is optional, random and avoids repeating the previous pick. JSON settings backup excludes the binary images and strips their references.
+- Original local soundscape uses Web Audio. Sound is opt-in; profiles cover browsing, coding, calm and arcade. Coding context includes GitHub, Codespaces, github.dev, GitLab, VS Code web and supported browser IDEs.
+- Keyboard sound modes: shared sound, subtle semitone variation (±1/±2) or manually assigned sounds per mapped key; presets are soft, wood, click, bell and muted. Search focus/click has a short sound. No typed value is captured or stored.
+- Jukebox extension page is reachable through toolbar popup and Home settings. Local audio is kept in IndexedDB. Player includes play/pause, next/previous, shuffle/repeat, seek/volume, inline title/artist edit, and per-theme soundtrack assignment. Theme soundtrack playback requires a user action; the Jukebox tab must remain open during playback.
+- Bottom-left, theme-aware rolling-disc now-playing/finished toast uses local player metadata or website Media Session/audio/video metadata where exposed. Track metadata is best-effort on third-party sites.
+- Site dark mode no longer inverts the whole page; it targets light surfaces/text and preserves image, SVG, video and canvas artwork. Dynamic content is observed. Complex sites still need manual review.
+- Theme animation timing is less repetitive and reduced-motion is respected.
+
+### Validation
+- Added `scripts/test-jukebox-experience.mjs`; expanded Theme Store, soundscape and Home regression tests; wired the new suite into the mini-app validation workflow.
+- Run #641: 52/52 successful workflow steps on the tested PR head.
+- No browser screenshot, ChromeOS sound-quality, or third-party site compatibility test has been completed in this environment. Keep PR #66 draft/unmerged until user review and manual device acceptance.
+
+### Manual acceptance checklist
+1. Install the branch build and review Home/settings/Theme Store/Jukebox at desktop and narrow touch widths.
+2. Upload personal photos; create a collection with built-in and personal entries; test random rotation across new tabs and confirm it does not repeat consecutively.
+3. Test all keyboard modes, presets, search feedback, coding ambience on GitHub/Codespaces and mute/focus/media-pause behavior.
+4. Import local audio, edit metadata, test queue navigation/shuffle/repeat/seek, theme assignment, bottom-left toast and end notification.
+5. Review dark mode on representative light sites, native dark sites, image-heavy pages and dynamically loaded content; confirm per-site exclusions still work.
+6. Verify backups intentionally exclude image/audio binaries and safely restore built-in settings without broken personal-media references.
+
+**Release rule:** do not merge, bump manifest version or mark Phase 3 device-accepted until the user has reviewed the actual extension and the manual checklist is signed off.
