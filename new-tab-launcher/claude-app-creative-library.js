@@ -2,7 +2,7 @@
    Binary assets stay in IndexedDB; list rendering reads metadata only. */
 (function(g){
 'use strict';
-var DB='cc-creative-library',VERSION=2,MAX_ASSETS=500,MAX_BATCH=8,PAGE=30,MAX_ANALYSIS=12000;
+var DB='cc-creative-library',VERSION=3,MAX_ASSETS=500,MAX_BATCH=8,PAGE=30,MAX_ANALYSIS=12000,MAX_CREATIONS=100,MAX_CREATION_BYTES=100*1024;
 var LIMITS={image:15*1024*1024,video:50*1024*1024,text:2*1024*1024,document:20*1024*1024};
 var db=null,dbPromise=null,app=null,root=null,ui=null,assets=[],collections=[],profiles=[],selectedId='',selectedProfileId='',objectUrl='',pageLimit=PAGE,openGeneration=0,active=false;
 function uid(){return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);}
@@ -82,6 +82,7 @@ function openDb(){
    if(!d.objectStoreNames.contains('collections'))d.createObjectStore('collections',{keyPath:'id'});
    if(!d.objectStoreNames.contains('profiles'))d.createObjectStore('profiles',{keyPath:'id'});
    if(!d.objectStoreNames.contains('experiments'))d.createObjectStore('experiments',{keyPath:'id'});
+   if(!d.objectStoreNames.contains('creations'))d.createObjectStore('creations',{keyPath:'id'});
   };
   request.onsuccess=function(){db=request.result;db.onversionchange=function(){db.close();db=null;dbPromise=null;};resolve(db);};
   request.onerror=function(){dbPromise=null;reject(request.error||new Error('Could not open Creative Library storage.'));};
@@ -293,6 +294,17 @@ function saveExperiment(record){
  return openDb().then(function(){return getAll('experiments');}).then(function(all){if(!all.some(function(x){return x.id===safe.id;})&&all.length>=100)throw new Error('Saved experiment limit reached (100).');return put('experiments',safe);}).then(function(){return safe;});
 }
 function deleteExperiment(id){return openDb().then(function(){return txRun('experiments','readwrite',function(tx){return tx.objectStore('experiments').delete(String(id||''));});});}
+function listCreations(){return openDb().then(function(){return getAll('creations');}).then(function(v){return v.filter(function(x){return x&&typeof x.id==='string';}).slice(0,MAX_CREATIONS).sort(function(a,b){return(Number(b.updatedAt)||0)-(Number(a.updatedAt)||0);});});}
+function saveCreation(record){
+ if(!record||typeof record!=='object')return Promise.reject(new Error('A valid Creation Lab record is required.'));
+ var safe={id:String(record.id||uid()).slice(0,80),title:String(record.title||'').trim().slice(0,100),format:String(record.format||'story').slice(0,30),logline:String(record.logline||'').slice(0,800),premise:String(record.premise||'').slice(0,5000),world:String(record.world||'').slice(0,5000),characters:String(record.characters||'').slice(0,8000),outline:String(record.outline||'').slice(0,10000),draft:String(record.draft||'').slice(0,40000),notes:String(record.notes||'').slice(0,4000),referenceIds:Array.isArray(record.referenceIds)?record.referenceIds.slice(0,5).map(function(x){return String(x).slice(0,80);}):[],createdAt:Number(record.createdAt)||Date.now(),updatedAt:Date.now()};
+ var size=new TextEncoder().encode(JSON.stringify(safe)).length;
+ if(!safe.title)return Promise.reject(new Error('Give the creation a title before saving.'));
+ if(size>MAX_CREATION_BYTES)return Promise.reject(new Error('Creation exceeds the 100 KB per-record limit. Shorten the draft or split it into chapters.'));
+ return openDb().then(function(){return getAll('creations');}).then(function(all){if(!all.some(function(x){return x.id===safe.id;})&&all.length>=MAX_CREATIONS)throw new Error('Creation limit reached (100). Delete an older record before adding another.');return put('creations',safe);}).then(function(){return safe;});
+}
+function deleteCreation(id){return openDb().then(function(){return txRun('creations','readwrite',function(tx){return tx.objectStore('creations').delete(String(id||''));});});}
+
 function open(appInstance){
  app=appInstance||app;root=document.getElementById('creativeLibraryRoot');if(!root)return Promise.reject(new Error('Creative Library panel is missing.'));
  var generation=++openGeneration;active=true;
@@ -302,5 +314,5 @@ function open(appInstance){
 function suspend(){active=false;openGeneration++;if(ui&&ui.detail){var video=ui.detail.querySelector('video');if(video){try{video.pause();}catch(ignore){}}}releasePreview();}
 function close(){suspend();if(db){db.close();db=null;dbPromise=null;}}
 g.addEventListener('pagehide',suspend);
-g.CCCreativeLibrary=Object.freeze({open:open,openCatalog:openCatalog,listReferences:listReferences,listProfiles:listProfiles,listExperiments:listExperiments,saveExperiment:saveExperiment,deleteExperiment:deleteExperiment,suspend:suspend,close:close,test:Object.freeze({classifyFile:classifyFile,mimeFor:mimeFor,validateFile:validateFile,normalizeTags:normalizeTags,matchesAsset:matchesAsset,sortAssets:sortAssets,mergeAsset:mergeAsset,formatBytes:formatBytes,limits:LIMITS,maxAssets:MAX_ASSETS,maxImportBatch:MAX_BATCH,maxTextAnalysis:MAX_ANALYSIS})});
+g.CCCreativeLibrary=Object.freeze({open:open,openCatalog:openCatalog,listReferences:listReferences,listProfiles:listProfiles,listExperiments:listExperiments,saveExperiment:saveExperiment,deleteExperiment:deleteExperiment,listCreations:listCreations,saveCreation:saveCreation,deleteCreation:deleteCreation,suspend:suspend,close:close,test:Object.freeze({classifyFile:classifyFile,mimeFor:mimeFor,validateFile:validateFile,normalizeTags:normalizeTags,matchesAsset:matchesAsset,sortAssets:sortAssets,mergeAsset:mergeAsset,formatBytes:formatBytes,limits:LIMITS,maxAssets:MAX_ASSETS,maxImportBatch:MAX_BATCH,maxTextAnalysis:MAX_ANALYSIS})});
 })(window);
