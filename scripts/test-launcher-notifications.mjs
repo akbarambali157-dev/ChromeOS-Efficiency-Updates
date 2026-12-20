@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+
+const source=fs.readFileSync('new-tab-launcher/claude-app-notifications.js','utf8');
+const page=fs.readFileSync('new-tab-launcher/notifications.js','utf8');
+const background=fs.readFileSync('new-tab-launcher/background.js','utf8');
+const nav=fs.readFileSync('new-tab-launcher/nav.js','utf8');
+let sent=null;
+const chrome={runtime:{lastError:null,sendMessage(message,callback){sent=message;callback({ok:true,persisted:true,displayed:true,notificationId:'n1'});}}};
+const context={window:{chrome},chrome,Promise,String};
+vm.runInNewContext(source,context);
+const api=context.window.CCNotifications;
+assert.ok(api);
+const result=await api.add({title:'Saved',message:'The project is ready.',category:'workspace',level:'success'});
+assert.equal(result.persisted,true);assert.equal(sent.type,'launcherNotificationAdd');
+assert.equal(sent.notification.title,'Saved');assert.equal(sent.notification.category,'workspace');
+await assert.rejects(()=>api.add({title:'Empty',message:'  '}),/empty/i);
+assert.match(background,/launcherNotifications/);assert.match(background,/chrome\.notifications\.create/);assert.match(background,/launcherNotificationAdd/);assert.match(background,/slice\(0,150\)/);
+assert.match(page,/markAllRead/);assert.match(page,/notificationFilter/);assert.match(page,/Dismiss/);assert.match(page,/chrome\.storage\.onChanged/);
+assert.match(nav,/navNotifications/);assert.match(nav,/launcherNotifications/);
+const html=fs.readFileSync('new-tab-launcher/notifications.html','utf8');
+assert.match(html,/notifications\.js/);assert.match(html,/notifications\.css/);
+console.log('Notification persistence, native alert and notification-centre contracts passed.');
