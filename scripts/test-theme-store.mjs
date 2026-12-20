@@ -31,7 +31,7 @@ assert.match(themeEngine,/id: 'blockworld', name: 'Overworld'/);
 assert.match(themeEngine,/var BLOCKWORLD = svg/);
 assert.match(themeEngine,/mode === 'blockworld'/);
 assert.match(themeEngine,/wallpaperRotationLast/,'Wallpaper rotation should persist the last random selection');
-assert.match(themeEngine,/Math\\.random\\(\\)/,'Wallpaper rotation should select randomly');
+assert.ok(themeEngine.includes('Math.random()'),'Wallpaper rotation should select randomly');
 assert.match(themeEngine,/applyPhotoReference/,'Personal photo references should load from IndexedDB');
 assert.match(home,/id="wallCollectionPhotos"/,'Users should be able to add personal photos to collections');
 assert.match(wallpaperCss,/:root\[data-theme="blockworld"\]/);
