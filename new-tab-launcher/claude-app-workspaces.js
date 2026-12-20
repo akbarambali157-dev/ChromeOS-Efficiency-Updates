@@ -66,6 +66,30 @@
       .then(function(){recreationLoadPromise=null;if(current==='recreation'&&g.CCRecreationLab)g.CCRecreationLab.open(app).catch(function(e){var r=$('recreationLabRoot');if(r)r.textContent='Recreation Lab could not open: '+(e.message||e);});})
       .catch(function(e){recreationLoadPromise=null;var r=$('recreationLabRoot');if(r)r.textContent='Recreation Lab could not load: '+(e.message||e);});
   }
+  var notificationUnsubscribe=null;
+  function renderNotifications(){
+    var root=$('notificationList');if(!root||!g.CCNotifications)return;
+    g.CCNotifications.list().then(function(items){
+      if(!root.isConnected)return;
+      root.textContent='';
+      var unread=items.filter(function(x){return !x.read;}).length,dot=$('notificationUnreadDot');
+      if(dot)dot.hidden=!unread;
+      if(!items.length){root.appendChild(card('All clear','No workspace notifications have been recorded yet.'));status('notificationsStatus','0 notifications.');return;}
+      status('notificationsStatus',unread+' unread · '+items.length+' retained locally.');
+      items.forEach(function(item){
+        var article=node('article',undefined,'notification-item '+(item.level||'info')+(item.read?' read':''));
+        var top=node('div',undefined,'notification-item-head'),heading=node('h3',item.title),stamp=new Date(Number(item.createdAt)||Date.now());
+        var time=node('time',stamp.toLocaleString());time.dateTime=stamp.toISOString();top.appendChild(heading);top.appendChild(time);article.appendChild(top);
+        article.appendChild(node('p',item.detail||'No further details.'));
+        var actions=node('div',undefined,'notification-item-actions');
+        if(!item.read){var read=node('button','Mark read','ghost');read.type='button';read.addEventListener('click',function(){g.CCNotifications.markRead(item.id).then(renderNotifications).catch(function(e){status('notificationsStatus','Could not update notification: '+e.message,true);});});actions.appendChild(read);}
+        var share=node('button','Share to WhatsApp','ghost');share.type='button';share.addEventListener('click',function(){share.disabled=true;g.CCNotifications.shareWhatsApp(item).then(function(){status('notificationsStatus','WhatsApp draft opened. Review the recipient and send manually.');}).catch(function(e){status('notificationsStatus',e.message,true);}).then(function(){share.disabled=false;});});actions.appendChild(share);
+        var dismiss=node('button','Dismiss','ghost');dismiss.type='button';dismiss.addEventListener('click',function(){g.CCNotifications.dismiss(item.id).then(renderNotifications).catch(function(e){status('notificationsStatus','Could not dismiss notification: '+e.message,true);});});actions.appendChild(dismiss);
+        article.appendChild(actions);root.appendChild(article);
+      });
+    }).catch(function(e){status('notificationsStatus','Notifications could not be loaded: '+(e.message||'storage unavailable'),true);});
+  }
+  function openNotifications(){renderNotifications();if(!notificationUnsubscribe&&g.CCNotifications&&g.CCNotifications.subscribe)notificationUnsubscribe=g.CCNotifications.subscribe(renderNotifications);}
   function setWorkspace(name) {
     var previous=current;
     if(previous==='creative'&&name!=='creative'&&g.CCCreativeLibrary&&g.CCCreativeLibrary.suspend)g.CCCreativeLibrary.suspend();
@@ -76,12 +100,12 @@
     $('editor').hidden=true;
     $('tabName').parentNode.hidden=true;
     $('contextStatus').hidden=true;
-    $('workspaceTitle').textContent={team:'AI Team',research:'Web Research',github:'GitHub Workspace',supabase:'Supabase Workspace',video:'Video Studio',creative:'Creative Library',recreation:'Recreation Lab',project:'Project Dashboard'}[name]||name;
-    $('workspaceSubtitle').textContent={team:'Coordinated model calls with independent review',research:'Search current web sources and inspect the results',github:'Read repositories and inspect files using your GitHub token',supabase:'Read table rows through the Supabase Data API and RLS',video:'Create a storyboard and lightweight animatic',creative:'Local references, reusable style profiles and project links',recreation:'Structured experiments using local references and style guidance',project:'Project tasks, notes and context'}[name]||'';
+    $('workspaceTitle').textContent={team:'AI Team',research:'Web Research',notifications:'Notifications',github:'GitHub Workspace',supabase:'Supabase Workspace',video:'Video Studio',creative:'Creative Library',recreation:'Recreation Lab',project:'Project Dashboard'}[name]||name;
+    $('workspaceSubtitle').textContent={team:'Coordinated model calls with independent review',research:'Search current web sources and inspect the results',notifications:'Recoverable failures, reminders and agent events',github:'Read repositories and inspect files using your GitHub token',supabase:'Read table rows through the Supabase Data API and RLS',video:'Create a storyboard and lightweight animatic',creative:'Local references, reusable style profiles and project links',recreation:'Structured experiments using local references and style guidance',project:'Project tasks, notes and context'}[name]||'';
     document.querySelectorAll('[data-workspace]').forEach(function(p){p.hidden=p.getAttribute('data-workspace')!==name;});
     document.querySelectorAll('.actbtn').forEach(function(b){b.classList.remove('on');});
-    var button={team:'paneTeam',research:'paneResearch',github:'paneGitHub',supabase:'paneSupabase',video:'paneVideo',creative:'paneCreative',recreation:'paneRecreation',project:'paneProject'}[name]; if(button)$(button).classList.add('on');
-    if(name==='team') initTeam(); if(name==='video'&&g.CCVideoStudio&&g.CCVideoStudio.open)g.CCVideoStudio.open(); if(name==='creative')loadCreativeLibrary(); if(name==='recreation')loadRecreationLab();
+    var button={team:'paneTeam',research:'paneResearch',notifications:'paneNotifications',github:'paneGitHub',supabase:'paneSupabase',video:'paneVideo',creative:'paneCreative',recreation:'paneRecreation',project:'paneProject'}[name]; if(button)$(button).classList.add('on');
+    if(name==='notifications')openNotifications(); if(name==='team') initTeam(); if(name==='video'&&g.CCVideoStudio&&g.CCVideoStudio.open)g.CCVideoStudio.open(); if(name==='creative')loadCreativeLibrary(); if(name==='recreation')loadRecreationLab();
   }
   function renderProjectSuggestions(project) {
     var box=$('projectSuggestions');if(!box)return;box.textContent='';
@@ -400,14 +424,14 @@
     $('paneProject').addEventListener('click',function(){setWorkspace('project');refreshProject();});
     $('projectTaskForm').addEventListener('submit',addProjectTask);
     $('projectNotes').addEventListener('input',function(){if(projectNotesTimer)clearTimeout(projectNotesTimer);projectNotesTimer=setTimeout(saveProjectNotes,500);});
-    ['paneTeam','paneResearch','paneReference','paneGitHub','paneSupabase','paneVideo','paneCreative','paneRecreation'].forEach(function(id){$(id).addEventListener('click',function(){var name={paneTeam:'team',paneResearch:'research',paneReference:'reference',paneGitHub:'github',paneSupabase:'supabase',paneVideo:'video',paneCreative:'creative',paneRecreation:'recreation'}[id];setWorkspace(name);});});
+    ['paneTeam','paneResearch','paneNotifications','paneReference','paneGitHub','paneSupabase','paneVideo','paneCreative','paneRecreation'].forEach(function(id){$(id).addEventListener('click',function(){var name={paneTeam:'team',paneResearch:'research',paneNotifications:'notifications',paneReference:'reference',paneGitHub:'github',paneSupabase:'supabase',paneVideo:'video',paneCreative:'creative',paneRecreation:'recreation'}[id];setWorkspace(name);});});
     $('teamProvider').addEventListener('change',function(){settings().then(function(s){modelOpts($('teamModel'),$('teamProvider').value,s.model);});});
     $('reviewProvider').addEventListener('change',function(){settings().then(function(s){modelOpts($('reviewModel'),$('reviewProvider').value,s.model);});});
     $('workerProvider').addEventListener('change',function(){settings().then(function(s){modelOpts($('workerModel'),$('workerProvider').value,$('workerProvider').value==='brewkeg'?'claude-haiku-5-5':s.model);});});
     $('paneFiles').addEventListener('click',editorWorkspace);$('workspaceBack').addEventListener('click',function(){setWorkspace('project');refreshProject();});
     $('runTeam').addEventListener('click',runTeam);$('cancelTeam').addEventListener('click',function(){cancelRun=true;status('teamStatus','Cancellation requested; the current provider call will finish, then the workflow will stop at its next checkpoint.');});
     $('teamTestLead').addEventListener('click',function(){testTeamRole('lead');});$('teamTestReviewer').addEventListener('click',function(){testTeamRole('reviewer');});$('teamTestWorker').addEventListener('click',function(){testTeamRole('worker');});
-    $('runResearch').addEventListener('click',runResearch);$('paneReference').addEventListener('click',function(){loadReferenceLibrary(false);});$('referenceSearch').addEventListener('input',renderReferenceLab);$('referenceRefresh').addEventListener('click',function(){loadReferenceLibrary(true);});$('referenceClear').addEventListener('click',clearReferences);$('referenceAttach').addEventListener('click',attachReferences);$('researchClear').addEventListener('click',clearResearch);$('ghLoad').addEventListener('click',loadGithub);$('ghSearch').addEventListener('click',searchGithub);$('ghCreateBranch').addEventListener('click',createGithubBranch);$('ghCreatePR').addEventListener('click',createGithubPR);
+    $('paneNotifications').addEventListener('click',function(){setWorkspace('notifications');});$('notificationsMarkAll').addEventListener('click',function(){g.CCNotifications.markAllRead().then(renderNotifications).catch(function(e){status('notificationsStatus',e.message,true);});});$('notificationsClearRead').addEventListener('click',function(){g.CCNotifications.clearRead().then(renderNotifications).catch(function(e){status('notificationsStatus',e.message,true);});});$('runResearch').addEventListener('click',runResearch);$('paneReference').addEventListener('click',function(){loadReferenceLibrary(false);});$('referenceSearch').addEventListener('input',renderReferenceLab);$('referenceRefresh').addEventListener('click',function(){loadReferenceLibrary(true);});$('referenceClear').addEventListener('click',clearReferences);$('referenceAttach').addEventListener('click',attachReferences);$('researchClear').addEventListener('click',clearResearch);$('ghLoad').addEventListener('click',loadGithub);$('ghSearch').addEventListener('click',searchGithub);$('ghCreateBranch').addEventListener('click',createGithubBranch);$('ghCreatePR').addEventListener('click',createGithubPR);
     $('sbBrowse').addEventListener('click',browseSupabase);$('sbSave').addEventListener('click',saveSupabase);$('sbPAT').addEventListener('change',saveSupabaseManagementToken);$('sbListProjects').addEventListener('click',listSupabaseProjects);$('sbProjectDetails').addEventListener('click',getSupabaseProjectDetails);$('sbRunQuery').addEventListener('click',runSupabaseReadOnlyQuery);$('sbFunctions').addEventListener('click',listSupabaseFunctions);$('sbBuckets').addEventListener('click',listSupabaseBuckets);$('sbLogs').addEventListener('click',querySupabaseLogs);
     if($('dashboardOpenProject'))$('dashboardOpenProject').addEventListener('click',function(){var id=$('dashboardProjectSelect').value;if(app&&app.switchProject&&app.switchProject(id)){editorWorkspace();}});
     if($('ghDisconnect'))$('ghDisconnect').addEventListener('click',function(){if(!confirm('Disconnect GitHub from this extension?'))return;chrome.storage.local.remove('ghToken',function(){$('ghOutput').textContent='';status('ghStatus','GitHub disconnected.');});});
