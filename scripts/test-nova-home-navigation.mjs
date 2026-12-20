@@ -12,7 +12,7 @@ assert.match(home,/href="assistant\.html#aiSettings">Nova API settings<\/a>/);
 assert.match(assistant,/location\.hash === '#aiSettings'/);
 assert.match(assistant,/settingsPanel\.open = true/);
 assert.match(assistant,/scrollIntoView/);
-assert.match(assistant,/\\$('cKey'\)\.focus\(\)/);
+assert.match(assistant,/\$\('cKey'\)\.focus\(\)/);
 assert.match(assistantHtml,/id="aiSettings"/);
 assert.match(assistantHtml,/id="cKey"/);
 assert.match(homeCss,/\.nova-home-link/);
