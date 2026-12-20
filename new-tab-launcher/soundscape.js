@@ -8,7 +8,7 @@ function clamp(n,min,max){n=Number(n);return Number.isFinite(n)?Math.max(min,Mat
 function clean(raw){
   raw=raw&&typeof raw==='object'?raw:{};
   return{
-    enabled:raw.enabled===true,ambient:raw.ambient!==false,keyboard:raw.keyboard!==false,browser:raw.browser===true,
+    enabled:raw.enabled===true,ambient:raw.ambient!==false,keyboard:raw.keyboard!==false,browser:raw.browser!==false,
     profile:['auto','overworld','terminal','calm','arcade'].indexOf(raw.profile)>=0?raw.profile:'auto',
     masterVolume:clamp(raw.masterVolume===undefined?.7:raw.masterVolume,0,1),
     ambientVolume:clamp(raw.ambientVolume===undefined?.18:raw.ambientVolume,0,.45),
