@@ -10,7 +10,7 @@ function internalFiles(app){if(!app||typeof app.getWorkspaceFiles!=='function')t
 function validRelative(path){
  if(typeof path!=='string'||!path||path.length>500||path.charAt(0)==='/'||path.indexOf(':')!==-1||path.indexOf(String.fromCharCode(92))!==-1)return false;
  var parts=path.split('/');
- return parts.length<=8&&parts.every(function(p){return p&&p!=='.'&&p!=='..'&&p.length<=100&&!/[<>:"|?*]/.test(p)&&!p.split('').some(function(ch){return ch.charCodeAt(0)<32;});});
+ return parts.length<=6&&parts.every(function(p){return p&&p!=='.'&&p!=='..'&&p.length<=60&&!/[<>:"|?*]/.test(p)&&!p.split('').some(function(ch){return ch.charCodeAt(0)<32;});});
 }
 function sensitivePath(path){return /(^|\/)(?:\.env(?:\..*)?|credentials(?:\.json)?|secrets?(?:\.[^/]*)?|id_rsa|id_ed25519|.*\.pem|.*\.key)$/i.test(String(path||''));}
 var definitions=[
