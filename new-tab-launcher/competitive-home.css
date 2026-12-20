@@ -447,3 +447,11 @@ body[data-app="home"] #settings-style>.hint,body[data-app="home"] #settings-soun
  body[data-app="home"] .sound-levels{grid-template-columns:1fr;gap:10px}
  body[data-app="home"] .settings-inline-row{gap:8px}
 }
+
+
+/* Direct access to Nova and its provider settings from Home. */
+body[data-app="home"] .home-intro-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-left:auto}
+body[data-app="home"] .nova-home-link{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:0 13px;border:1px solid var(--accent);border-radius:9px;background:var(--accent);color:var(--bg)!important;text-decoration:none;font-size:12px;font-weight:750;white-space:nowrap}
+body[data-app="home"] .nova-home-link.secondary{background:transparent;color:var(--text)!important;border-color:var(--line)}
+body[data-app="home"] .nova-home-link:hover{filter:brightness(1.08)}
+@media(max-width:640px){body[data-app="home"] .home-intro-actions{width:100%;justify-content:flex-start;margin:12px 0 0}body[data-app="home"] .nova-home-link{flex:1}}
