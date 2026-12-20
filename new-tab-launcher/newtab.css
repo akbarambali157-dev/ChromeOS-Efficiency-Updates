@@ -852,3 +852,9 @@ body.sidebar-collapsed .nav-brand{justify-content:center;padding-left:0;padding-
 .home-notification-button[hidden]{display:none}
 .home-clock{display:flex;align-items:center;flex-direction:column}
 @media(max-width:640px){.home-notification-button{margin-top:10px}.home-clock{align-items:center}}
+
+.home-notification-toast{position:fixed;z-index:10000;right:18px;bottom:18px;width:min(420px,calc(100vw - 36px));max-height:120px;overflow:auto;padding:13px 15px;border:1px solid var(--accent);border-radius:13px;background:var(--panel);color:var(--text);box-shadow:0 14px 42px rgba(0,0,0,.28);font-size:12px;line-height:1.5;cursor:pointer;animation:homeNoticeIn .18s ease-out}
+.home-notification-toast[hidden]{display:none}
+.home-notification-toast:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@keyframes homeNoticeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.home-notification-toast{animation:none}}
