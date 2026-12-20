@@ -17,12 +17,15 @@ function sameSecret(secret,hashHex){
  if(typeof hashHex!=='string'||!/^[a-f0-9]{64}$/i.test(hashHex))return false;
  return crypto.timingSafeEqual(hashSecret(secret),Buffer.from(hashHex,'hex'));
 }
-async function readSession(sid,secret){
+async function readSession(sid,secret,role){
  if(!/^[a-f0-9]{32}$/.test(String(sid||'')))return null;
  const raw=await redis(['GET','launcher:companion:session:'+sid]);
  if(!raw)return null;
  let data;try{data=JSON.parse(raw);}catch(ignore){return null;}
- if(!data||data.expiresAt<Date.now()||!sameSecret(secret,data.secretHash))return null;
+ if(!data||data.expiresAt<Date.now())return null;
+ if(role==='desktop'&&!sameSecret(secret,data.desktopSecretHash))return null;
+ if(role==='phone'&&!sameSecret(secret,data.phoneSecretHash))return null;
+ if(role!=='desktop'&&role!=='phone')return null;
  return data;
 }
 function bearer(req){
