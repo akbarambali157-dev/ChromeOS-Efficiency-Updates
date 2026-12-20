@@ -16,7 +16,7 @@
   var ccKey = '', model = 'claude-sonnet-5-5', provider = 'brewkeg', openAIKey = '', anthropicKey = '', ghToken = '', pcKey = '';
   var ccEffort = 'medium', ccReasoningMode = 'standard';
   var webOn = false, chatH = 250, planNext = false;
-  var saveTimer = null, busy = false, lastCodeApply = null, pendingFileEdits = [];
+  var saveTimer = null, busy = false, lastCodeApply = null, pendingFileEdits = [], workspaceWriteBusy = false;
 
   /* Context limits. The chat used to send only the open file, trimmed to 6000
      characters, and ten messages of history. That is why long answers looked
@@ -135,6 +135,7 @@
   function loadProject(id) {
     if(typeof flushDraftForContext==='function')flushDraftForContext();
     if(window.CCWorkspaces&&window.CCWorkspaces.flushProjectNotes)window.CCWorkspaces.flushProjectNotes();
+    if(workspaceWriteBusy){say('chatStatus','A reviewed file batch is being saved. Wait for the save to finish before switching projects.',true);return;}
     activeProjectId=id;var data=projectData[id]||{};
     files=Array.isArray(data.files)?data.files.filter(function(f){return f&&typeof f.id==='string'&&typeof f.name==='string'&&typeof f.content==='string'&&safeWorkspacePath(f.name);}).slice(0,MAX_FILES):[];
     pendingFileEdits=Array.isArray(data.pendingFileEdits)?data.pendingFileEdits.filter(function(e){if(!e||typeof e.fileId!=='string')return false;var f=files.filter(function(x){return x.id===e.fileId;})[0];return f&&typeof e.file==='string'&&e.file===f.name&&typeof e.before==='string'&&typeof e.after==='string'&&e.before.length<=1048576&&e.after.length<=1048576&&(!e.originTask||typeof e.originTask==='string'&&e.originTask.length<=4000)&&(!e.projectId||e.projectId===id);}).slice(0,5):[];
@@ -365,7 +366,7 @@
     var match=String(output||'').match(/```file-edits\s*([\s\S]*?)```/i);
     if(!match)return {text:output,edits:[]};
     var payload;try{payload=JSON.parse(match[1]);}catch(e){throw new Error('The assistant proposed file edits, but its file-edits JSON was invalid. Ask it to regenerate the changes.');}
-    if(!payload||!Array.isArray(payload.edits)||!payload.edits.length||payload.edits.length>5)throw new Error('A file-edit proposal must contain between 1 and 5 edits.');
+    if(!payload||!Array.isArray(payload.edits)||!payload.edits.length||payload.edits.length>12)throw new Error('A file-edit proposal must contain between 1 and 12 edits.');
     var seen={},edits=payload.edits.map(function(item){
       if(!item||typeof item.file!=='string'||typeof item.content!=='string')throw new Error('A proposed edit is missing its file name or complete file content.');
       if(seen[item.file])throw new Error('The assistant proposed the same file more than once: '+item.file);seen[item.file]=true;
@@ -511,7 +512,7 @@
     return requestAssistantWithResearch(messages,0).then(function(out){
       var marker='[[PROJECT_TOOL_CALL]]',at=out.indexOf(marker);
       if(at<0)return out;
-      if(toolCount>=4)return 'Project-folder tool limit reached (4 calls). Tool results so far are retained; ask for a focused next step.';
+      if(toolCount>=8)return 'Project tool limit reached (8 calls). Tool results so far are retained; ask for a focused next step.';
       var raw=out.slice(at+marker.length).trim(),call;
       try{call=JSON.parse(raw);}catch(e){return 'The assistant returned an invalid project tool call. No file operation was performed.';}
       if(!call||typeof call.name!=='string'||!call.arguments||typeof call.arguments!=='object'||Array.isArray(call.arguments))return 'The assistant returned a malformed project tool call. No file operation was performed.';
@@ -1160,6 +1161,62 @@
       getWorkspaceFolders: function () { var d=projectData[activeProjectId]||{};return Array.isArray(d.workspaceFolders)?d.workspaceFolders.slice():[]; },
       createWorkspaceFolder: function (path) { var safe=safeWorkspacePath(path);if(!safe)return Promise.resolve(false);var d=projectData[activeProjectId]||{},folders=Array.isArray(d.workspaceFolders)?d.workspaceFolders.slice():[],targetProjectId=activeProjectId;if(folders.some(function(x){return String(x).toLowerCase()===safe.toLowerCase();}))return Promise.resolve(false);folders.push(safe);var previous=d.workspaceFolders;d.workspaceFolders=folders;projectData[targetProjectId]=d;return new Promise(function(resolve){chrome.storage.local.set({ccProjectData:projectData},function(){if(activeProjectId!==targetProjectId){resolve(false);return;}if(chrome.runtime.lastError){if(previous===undefined)delete d.workspaceFolders;else d.workspaceFolders=previous;projectData[targetProjectId]=d;say('chatStatus','Could not save the new folder. Changes were rolled back.',true);resolve(false);return;}renderFiles();resolve(true);});}); },
       getWorkspaceFiles: function () { return files.map(function(f){return {id:f.id,name:f.name,attached:f.attached!==false,active:!!(activeFile&&activeFile.id===f.id),characters:(f.content||'').length};}); },
+      searchWorkspaceFiles: function (query, options) {
+        options=options||{};query=String(query||'');if(!query.trim()||query.length>300)throw new Error('Search text must contain 1–300 characters.');
+        var pathFilter=String(options.pathContains||'').toLowerCase(),limit=Math.min(80,Math.max(1,Number(options.maxResults)||40));
+        var needle=options.caseSensitive===true?query:query.toLowerCase(),results=[],total=0,scanned=0;
+        var blocked=/(^|\/)(?:\.env(?:\..*)?|credentials(?:\.json)?|secrets?(?:\.[^/]*)?|id_rsa|id_ed25519|.*\.pem|.*\.key)$/i;
+        files.forEach(function(f){
+          var path=String(f.name||'');if(blocked.test(path)||(pathFilter&&path.toLowerCase().indexOf(pathFilter)<0))return;
+          var lines=String(f.content||'').split(/\r?\n/);scanned++;
+          for(var i=0;i<lines.length;i++){
+            var line=lines[i],candidate=options.caseSensitive===true?line:line.toLowerCase();
+            if(candidate.indexOf(needle)>=0){total++;if(results.length<limit)results.push({path:path,line:i+1,excerpt:line.slice(0,500)});}
+          }
+        });
+        return {query:query,filesScanned:scanned,totalMatches:total,returned:results.length,truncated:total>results.length,matches:results};
+      },
+      applyWorkspaceFileChanges: function (changes) {
+        if(!Array.isArray(changes)||!changes.length||changes.length>12)return Promise.reject(new Error('Apply 1–12 reviewed file changes at a time.'));
+        var targetProjectId=activeProjectId,previousFiles=files.map(function(f){return Object.assign({},f);}),previousActiveId=activeFile&&activeFile.id||null,seen=Object.create(null),prepared=[],total=0;
+        if(workspaceWriteBusy)return Promise.reject(new Error('Another workspace write is already being saved. Wait for it to finish.'));
+        try{
+          changes.forEach(function(change){
+            var path=String(change&&change.path||''),content=String(change&&change.content===undefined?'':change.content),safe=safeWorkspacePath(path);
+            if(!safe||safe!==path||/(^|\/)(?:\.env(?:\..*)?|credentials(?:\.json)?|secrets?(?:\.[^/]*)?|id_rsa|id_ed25519|.*\.pem|.*\.key)$/i.test(path))throw new Error('Unsafe or unsupported path: '+path);
+            if(content.length>1048576)throw new Error('File exceeds the 1 MiB limit: '+path);
+            total+=content.length;if(total>4*1024*1024)throw new Error('Batch exceeds the 4 MiB total limit.');
+            var key=path.toLowerCase();if(seen[key])throw new Error('Duplicate path in approved changes: '+path);seen[key]=true;
+            var existing=files.filter(function(f){return String(f.name||'').toLowerCase()===key;})[0];
+            if(change.expectedExists===true&&(!existing||existing.content!==change.expectedBefore))throw new Error('File changed since review; create a fresh proposal: '+path);
+            if(change.expectedExists===false&&existing)throw new Error('A file now exists at this path; review a fresh proposal: '+path);
+            if(change.expectedExists===undefined&&change.expectedBefore!==undefined&&existing&&existing.content!==change.expectedBefore)throw new Error('File changed since review: '+path);
+            prepared.push({path:path,content:content,existing:existing||null});
+          });
+          if(files.length+prepared.filter(function(x){return !x.existing;}).length>MAX_FILES)throw new Error('Project file limit reached ('+MAX_FILES+').');
+        }catch(e){return Promise.reject(e);}
+        workspaceWriteBusy=true;
+        prepared.forEach(function(change){
+          if(change.existing){change.existing.content=change.content;}
+          else files.unshift({id:uid(),name:change.path,content:change.content,attached:true});
+        });
+        var first=prepared[0],activeTarget=files.filter(function(f){return f.name===first.path;})[0];if(activeTarget)activeFile=activeTarget;
+        return new Promise(function(resolve,reject){
+          persistFiles(function(ok){
+            workspaceWriteBusy=false;
+            if(activeProjectId!==targetProjectId){reject(new Error('The active project changed during save. Reopen the original project and verify its files.'));return;}
+            if(!ok){
+              files=previousFiles;activeFile=files.filter(function(f){return f.id===previousActiveId;})[0]||files[0]||null;renderFiles();loadEditor();
+              reject(new Error('The browser could not persist the approved changes. All in-memory changes were rolled back.'));
+              return;
+            }
+            renderFiles();loadEditor();setDirty(false);
+            if($('contextStatus'))$('contextStatus').textContent=files.filter(function(f){return f.attached!==false;}).length+' files in context';
+            say('chatStatus','Saved '+prepared.length+' reviewed file change(s) to this project.');
+            resolve({saved:true,changedFiles:prepared.length,paths:prepared.map(function(x){return x.path;})});
+          });
+        });
+      },
       writeWorkspaceFile: function (path,content) { var safe=safeWorkspacePath(path);if(!safe||typeof content!=='string'||content.length>1048576)return false;var f=files.filter(function(x){return x.name===safe;})[0];if(!f)return false;var before=f.content,targetProjectId=activeProjectId;f.content=content;if(activeFile&&activeFile.id===f.id)$('editor').value=content;persistFiles(function(ok){if(activeProjectId!==targetProjectId)return;if(!ok){f.content=before;if(activeFile&&activeFile.id===f.id)$('editor').value=before;renderFiles();loadEditor();say('chatStatus','Edit could not be saved; original file content was restored.',true);}else{renderFiles();setDirty(false);}});return true; },
       readWorkspaceFile: function (path) { var safe=safeWorkspacePath(path);if(!safe)return null;var f=files.filter(function(x){return x.name===safe;})[0];return f?{name:f.name,content:f.content,active:!!(activeFile&&activeFile.id===f.id),attached:f.attached!==false}:null; },
       getContextDetails: function () {
