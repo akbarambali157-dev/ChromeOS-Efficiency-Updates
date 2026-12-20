@@ -110,3 +110,20 @@ body.miniapp-open{overflow:hidden}
 .theme-store-note{display:flex;gap:10px;align-items:flex-start;margin-top:18px;padding:12px 14px;border:1px solid var(--ui-border);border-radius:10px;background:var(--ui-surface);color:var(--ui-muted);font-size:11px;line-height:1.5}
 .theme-store-note strong{flex:0 0 auto;color:var(--ui-text)}
 @media(max-width:700px){.store-tabs{margin-bottom:15px}.theme-store-heading{align-items:flex-start;flex-direction:column;gap:8px}.theme-pack-grid{grid-template-columns:1fr}.theme-pack-preview{height:120px}.theme-pack-note{display:block}.theme-store-note{display:block}.theme-store-note strong{display:block;margin-bottom:4px}}
+
+
+/* Vercel catalogue update controls use the same semantic tokens as Store cards. */
+.apps-heading-actions{display:grid;justify-items:end;gap:10px;flex:0 0 auto}
+.apps-heading-actions .store-principles{justify-content:flex-end}
+#checkMarketplaceUpdates{min-height:36px}
+#checkMarketplaceUpdates.has-updates{border-color:var(--ui-accent);color:var(--ui-accent)}
+.store-updates-panel[hidden]{display:none}
+.store-updates-panel{margin:0 0 18px;padding:16px 18px;border:1px solid var(--ui-border);border-radius:var(--ui-radius-lg);background:var(--ui-surface)}
+.store-updates-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.store-updates-heading h2{margin:0;font-size:17px;letter-spacing:-.025em}
+.store-updates-heading .eyebrow{margin:0 0 5px}
+.store-updates-list{display:grid;gap:6px;margin:10px 0;padding-left:19px;color:var(--ui-text);font-size:12px;line-height:1.5}
+.store-updates-list:empty{display:none}
+.store-updates-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px}
+.store-updates-actions .app-status{margin:0}
+@media(max-width:720px){.apps-heading-actions{justify-items:start;margin-top:14px}.apps-heading-actions .store-principles{justify-content:flex-start}.store-updates-panel{padding:14px}}
