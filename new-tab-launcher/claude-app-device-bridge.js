@@ -132,9 +132,13 @@ function bind(){
 }
 function open(appInstance){app=appInstance||app;bind();return Promise.resolve({available:true,relay:API});}
 function suspend(){}
+function notifyPhone(title,message){
+ if(!session.sid||!session.secret)return Promise.resolve({sent:false,reason:'not_paired'});
+ return api('/push-send',{method:'POST',headers:{Authorization:'Bearer '+session.secret,'Content-Type':'application/json'},body:JSON.stringify({sid:session.sid,title:String(title||'Claude task finished'),message:String(message||'Your laptop AI workspace has finished a task.')})});
+}
 function send(payload){
  if(!channel||channel.readyState!=='open')return false;
  try{channel.send(JSON.stringify(payload));return true;}catch(e){status('Could not send an update to the phone: '+e.message,true);return false;}
 }
-g.CCDeviceBridge=Object.freeze({open:open,suspend:suspend,send:send,test:Object.freeze({maxFileBytes:MAX_FILE,signalTypes:['offer','answer','ice']})});
+g.CCDeviceBridge=Object.freeze({open:open,suspend:suspend,send:send,notifyPhone:notifyPhone,test:Object.freeze({maxFileBytes:MAX_FILE,signalTypes:['offer','answer','ice']})});
 })(window);
