@@ -16,7 +16,7 @@
   var ccKey = '', model = 'claude-sonnet-5-5', provider = 'brewkeg', openAIKey = '', anthropicKey = '', ghToken = '', pcKey = '';
   var ccEffort = 'medium', ccReasoningMode = 'standard';
   var webOn = false, chatH = 250, chatW = 390, planNext = false;
-  var saveTimer = null, busy = false, lastCodeApply = null, pendingFileEdits = [], workspaceWriteBusy = false, companionReplyPending = false;
+  var saveTimer = null, busy = false, lastCodeApply = null, pendingFileEdits = [], workspaceWriteBusy = false, activeMessageSource = 'workspace', queuedMessages = [], queueSequence = 0;
 
   /* Context limits. The chat used to send only the open file, trimmed to 6000
      characters, and ten messages of history. That is why long answers looked
@@ -643,23 +643,64 @@
       'rely on one, and say so plainly when they do not answer the question.\n\n' + lines.join('\n\n');
   }
 
-  function send(text) {
-    if (busy) {if(companionReplyPending&&window.CCDeviceBridge){window.CCDeviceBridge.send({kind:'assistant_reply',message:'The laptop AI workspace is busy with another request. Please try again shortly.'});companionReplyPending=false;}return;}
+  function renderQueuedMessages() {
+    var root=$('chatQueue');if(!root)return;root.textContent='';root.hidden=!queuedMessages.length;
+    if(!queuedMessages.length)return;
+    var title=document.createElement('div');title.className='chat-queue-title';
+    title.textContent=queuedMessages.length+' instruction'+(queuedMessages.length===1?'':'s')+' waiting until the current task finishes';root.appendChild(title);
+    queuedMessages.forEach(function(item,index){
+      var row=document.createElement('div');row.className='chat-queue-item';
+      var copy=document.createElement('span');copy.className='chat-queue-copy';
+      var source=document.createElement('small');source.textContent=(item.source==='phone'?'PHONE':'THIS DEVICE')+' · '+(index+1);
+      var message=document.createElement('span');message.textContent=item.text.slice(0,240);
+      copy.appendChild(source);copy.appendChild(message);
+      var remove=document.createElement('button');remove.type='button';remove.className='chat-queue-remove';remove.textContent='Remove';
+      remove.setAttribute('aria-label','Remove queued instruction '+(index+1));
+      remove.addEventListener('click',function(){queuedMessages=queuedMessages.filter(function(q){return q.id!==item.id;});renderQueuedMessages();});
+      row.appendChild(copy);row.appendChild(remove);root.appendChild(row);
+    });
+  }
+  function queueMessage(text,source) {
+    var value=String(text||'').trim();if(!value)return{accepted:false,reason:'empty'};
+    if(queuedMessages.length>=12){
+      var message='The instruction queue is full (12). Remove an item before adding another.';
+      if(source==='phone'&&window.CCDeviceBridge)window.CCDeviceBridge.send({kind:'chat_ack',message:message});
+      say('chatStatus',message,true);return{accepted:false,reason:'queue_full',message:message};
+    }
+    var item={id:'queued-'+(++queueSequence)+'-'+Date.now().toString(36),text:value,source:source||'workspace',createdAt:Date.now()};
+    queuedMessages.push(item);renderQueuedMessages();
+    var result={accepted:true,queued:true,position:queuedMessages.length,message:'Queued. I will handle this after the current task finishes.'};
+    if(item.source==='phone'&&window.CCDeviceBridge)window.CCDeviceBridge.send({kind:'chat_ack',message:'Queued at position '+result.position+'. I will handle this after the current task finishes.'});
+    say('chatStatus',result.message);return result;
+  }
+  function processQueuedMessages() {
+    if(busy||!queuedMessages.length)return;
+    var next=queuedMessages.shift();renderQueuedMessages();
+    send(next.text,{source:next.source,fromQueue:true});
+  }
+  function sendPhoneReply(message) {
+    if(activeMessageSource==='phone'&&window.CCDeviceBridge)window.CCDeviceBridge.send({kind:'assistant_reply',message:String(message||'').slice(0,12000)});
+  }
+  function send(text, options) {
+    options=options||{};text=String(text||'').trim();if(!text)return{accepted:false,reason:'empty'};
+    var source=options.source||'workspace';
+    if(busy)return queueMessage(text,source);
     pendingFileEdits=[];$('insertCode').disabled=true;$('insertCode').textContent='Review code';
     var planMode = false;
     if(/^\/plan(?:\s|$)/i.test(text)){
       text=text.replace(/^\/plan\s*/i,'').trim();
-      if(!text){planNext=true;pushMessage('user','/plan');pushMessage('assistant','Plan mode is ready. Send your task next and I will return a plan before implementation.');return;}
+      if(!text){planNext=true;pushMessage('user','/plan');pushMessage('assistant','Plan mode is ready. Send your task next and I will return a plan before implementation.');return{accepted:true,queued:false};}
       planMode=true;
     }
     if(planNext){planMode=true;planNext=false;}
     if (!(provider === 'brewkeg' ? ccKey : provider === 'openai' ? openAIKey : anthropicKey)) {
       pushMessage('assistant', 'Add the selected provider key in Settings before sending.');
-      if(companionReplyPending&&window.CCDeviceBridge){window.CCDeviceBridge.send({kind:'assistant_reply',message:'Add the selected provider key in Settings before sending.'});companionReplyPending=false;}
+      if(source==='phone'&&window.CCDeviceBridge)window.CCDeviceBridge.send({kind:'assistant_reply',message:'Add the selected provider key in Settings before sending.'});
       return;
     }
+    activeMessageSource=source;
     busy = true;
-    $('sendBtn').disabled = true;
+    $('sendBtn').disabled = false;$('sendBtn').textContent='Queue';
     cstat('');
     if(window.CCActivity)CCActivity.begin('Thinking',text.slice(0,90));
     pushMessage('user', text);
@@ -706,19 +747,20 @@
       return requestAssistantWithTools(msgs,0);
     }).then(function (out) {
       var proposal=parseFileEdits(out);pendingFileEdits=proposal.edits;pendingFileEdits.forEach(function(e){e.projectId=activeProjectId;e.originLogId=activeLog&&activeLog.id||null;e.originTask=String(text||'').slice(0,4000);e.createdAt=Date.now();});$('insertCode').disabled=!pendingFileEdits.length;$('insertCode').textContent=pendingFileEdits.length?'Review changes ('+pendingFileEdits.length+')':'Review code';if(pendingFileEdits.length)persistFiles(function(ok){if(!ok)say('chatStatus','Proposals are available for review but could not be saved for recovery.',true);});
-      if(window.CCActivity)CCActivity.phase('Preparing final response'); pushMessage('assistant', proposal.text);if(companionReplyPending&&window.CCDeviceBridge){window.CCDeviceBridge.send({kind:'assistant_reply',message:proposal.text});companionReplyPending=false;}
+      if(window.CCActivity)CCActivity.phase('Preparing final response'); pushMessage('assistant', proposal.text);sendPhoneReply(proposal.text);
     }).catch(function (e) {
       var m = e.message || 'Something went wrong.';
       if (m.indexOf('net:') === 0) m = 'Could not reach the model. Check your internet connection.';
       if(e&&e.requestStage&&typeof e.elapsedMs==='number')m+='\\n\\nRequest diagnostics: '+e.requestStage+' · '+Math.round(e.elapsedMs/1000)+'s elapsed'+(e.status?' · HTTP '+e.status:'');
       if(e&&e.partialText){
-        var partialMessage=e.partialText+'\n\n[The response was cut off. Automatic continuation could not finish it.]';pushMessage('assistant',partialMessage);if(companionReplyPending&&window.CCDeviceBridge){window.CCDeviceBridge.send({kind:'assistant_reply',message:partialMessage});companionReplyPending=false;}
+        var partialMessage=e.partialText+'\n\n[The response was cut off. Automatic continuation could not finish it.]';pushMessage('assistant',partialMessage);sendPhoneReply(partialMessage);
         cstat('Continuation stopped: '+m,true);
-      } else {pushMessage('assistant', m);if(companionReplyPending&&window.CCDeviceBridge){window.CCDeviceBridge.send({kind:'assistant_reply',message:m});companionReplyPending=false;}}
+      } else {pushMessage('assistant', m);sendPhoneReply(m);}
     }).then(function () {
       if(window.CCActivity)CCActivity.end();
-      busy = false;
-      $('sendBtn').disabled = false;
+      busy = false;activeMessageSource='workspace';
+      $('sendBtn').disabled = false;$('sendBtn').textContent='Send';
+      processQueuedMessages();
     });
   }
 
@@ -1355,10 +1397,7 @@
         var input=$('chatIn'),form=$('chatForm');
         if(!input||!form)return Promise.reject(new Error('The Claude chat workspace is not available.'));
         if(busy)return Promise.reject(new Error('The laptop AI workspace is busy. Try again when the current request finishes.'));
-        companionReplyPending=true;
-        input.value=text;
-        form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
-        return Promise.resolve({accepted:true});
+        return Promise.resolve(send(text,{source:'phone'}));
       }
     };
     CCWorkspaces.setApp(window.CCApp);CCWorkspaces.init();CCWorkspaces.setWorkspace('project');CCWorkspaces.refreshProject();
