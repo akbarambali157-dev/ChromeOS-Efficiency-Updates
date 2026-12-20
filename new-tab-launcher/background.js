@@ -310,7 +310,7 @@ function saveLauncherNotification(raw,sendResponse){
   });
   return true;
 }
-chrome.notifications.onClicked.addListener(function(id){
+if (chrome.notifications && chrome.notifications.onClicked) chrome.notifications.onClicked.addListener(function(id){
   chrome.tabs.create({url:chrome.runtime.getURL('notifications.html#'+encodeURIComponent(id))}).catch(noop);
 });
 chrome.runtime.onMessage.addListener(function (msg, sender, sendResponse) {
