@@ -16,7 +16,7 @@
   var ccKey = '', model = 'claude-sonnet-5-5', provider = 'brewkeg', openAIKey = '', anthropicKey = '', ghToken = '', pcKey = '';
   var ccEffort = 'medium', ccReasoningMode = 'standard';
   var webOn = false, chatH = 250, planNext = false;
-  var saveTimer = null, busy = false, lastCodeApply = null, pendingFileEdits = [], workspaceWriteBusy = false;
+  var saveTimer = null, busy = false, lastCodeApply = null, pendingFileEdits = [], workspaceWriteBusy = false, companionReplyPending = false;
 
   /* Context limits. The chat used to send only the open file, trimmed to 6000
      characters, and ten messages of history. That is why long answers looked
@@ -644,6 +644,7 @@
     if(planNext){planMode=true;planNext=false;}
     if (!(provider === 'brewkeg' ? ccKey : provider === 'openai' ? openAIKey : anthropicKey)) {
       pushMessage('assistant', 'Add the selected provider key in Settings before sending.');
+      if(companionReplyPending&&window.CCDeviceBridge){window.CCDeviceBridge.send({kind:'assistant_reply',message:'Add the selected provider key in Settings before sending.'});companionReplyPending=false;}
       return;
     }
     busy = true;
@@ -694,15 +695,15 @@
       return requestAssistantWithTools(msgs,0);
     }).then(function (out) {
       var proposal=parseFileEdits(out);pendingFileEdits=proposal.edits;pendingFileEdits.forEach(function(e){e.projectId=activeProjectId;e.originLogId=activeLog&&activeLog.id||null;e.originTask=String(text||'').slice(0,4000);e.createdAt=Date.now();});$('insertCode').disabled=!pendingFileEdits.length;$('insertCode').textContent=pendingFileEdits.length?'Review changes ('+pendingFileEdits.length+')':'Review code';if(pendingFileEdits.length)persistFiles(function(ok){if(!ok)say('chatStatus','Proposals are available for review but could not be saved for recovery.',true);});
-      if(window.CCActivity)CCActivity.phase('Preparing final response'); pushMessage('assistant', proposal.text);
+      if(window.CCActivity)CCActivity.phase('Preparing final response'); pushMessage('assistant', proposal.text);if(companionReplyPending&&window.CCDeviceBridge){window.CCDeviceBridge.send({kind:'assistant_reply',message:proposal.text});companionReplyPending=false;}
     }).catch(function (e) {
       var m = e.message || 'Something went wrong.';
       if (m.indexOf('net:') === 0) m = 'Could not reach the model. Check your internet connection.';
       if(e&&e.requestStage&&typeof e.elapsedMs==='number')m+='\\n\\nRequest diagnostics: '+e.requestStage+' · '+Math.round(e.elapsedMs/1000)+'s elapsed'+(e.status?' · HTTP '+e.status:'');
       if(e&&e.partialText){
-        pushMessage('assistant',e.partialText+'\n\n[The response was cut off. Automatic continuation could not finish it.]');
+        var partialMessage=e.partialText+'\n\n[The response was cut off. Automatic continuation could not finish it.]';pushMessage('assistant',partialMessage);if(companionReplyPending&&window.CCDeviceBridge){window.CCDeviceBridge.send({kind:'assistant_reply',message:partialMessage});companionReplyPending=false;}
         cstat('Continuation stopped: '+m,true);
-      } else pushMessage('assistant', m);
+      } else {pushMessage('assistant', m);if(companionReplyPending&&window.CCDeviceBridge){window.CCDeviceBridge.send({kind:'assistant_reply',message:m});companionReplyPending=false;}}
     }).then(function () {
       if(window.CCActivity)CCActivity.end();
       busy = false;
@@ -1303,6 +1304,7 @@
         if(!text)return Promise.reject(new Error('The phone message was empty.'));
         var input=$('chatIn'),form=$('chatForm');
         if(!input||!form)return Promise.reject(new Error('The Claude chat workspace is not available.'));
+        companionReplyPending=true;
         input.value=text;
         form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
         return Promise.resolve({accepted:true});
