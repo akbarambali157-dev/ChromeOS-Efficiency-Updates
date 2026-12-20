@@ -3,7 +3,7 @@
 if(window.__launcherSoundscapeInstance)return;
 window.__launcherSoundscapeInstance=true;
 var noop=function(){},ctx=null,master=null,ambientBus=null,keyBus=null,filter=null,voices=[],active=false,mediaPaused=false,idleTimer=null,lastKeyAt=0;
-var state={enabled:false,ambient:true,keyboard:true,browser:true,profile:'auto',masterVolume:.7,ambientVolume:.18,keyVolume:.26,adaptive:true,pauseOnMedia:true};
+var state={enabled:false,ambient:true,keyboard:true,browser:true,profile:'auto',masterVolume:.7,ambientVolume:.18,keyVolume:.26,adaptive:true,pauseOnMedia:true,keyMode:'shared',keyPreset:'soft',pitchRange:2,keyMap:{},codingAmbientOnly:false};
 function clamp(n,min,max){n=Number(n);return Number.isFinite(n)?Math.max(min,Math.min(max,n)):min;}
 function clean(raw){
   raw=raw&&typeof raw==='object'?raw:{};
@@ -13,7 +13,12 @@ function clean(raw){
     masterVolume:clamp(raw.masterVolume===undefined?.7:raw.masterVolume,0,1),
     ambientVolume:clamp(raw.ambientVolume===undefined?.18:raw.ambientVolume,0,.45),
     keyVolume:clamp(raw.keyVolume===undefined?.26:raw.keyVolume,0,.5),
-    adaptive:raw.adaptive!==false,pauseOnMedia:raw.pauseOnMedia!==false
+    adaptive:raw.adaptive!==false,pauseOnMedia:raw.pauseOnMedia!==false,
+    keyMode:['shared','varied','mapped'].indexOf(raw.keyMode)>=0?raw.keyMode:'shared',
+    keyPreset:['soft','wood','click','bell','muted'].indexOf(raw.keyPreset)>=0?raw.keyPreset:'soft',
+    pitchRange:Number(raw.pitchRange)===1?1:2,
+    keyMap:(function(){var map={},source=raw.keyMap&&typeof raw.keyMap==='object'?raw.keyMap:{};Object.keys(source).slice(0,40).forEach(function(k){if(/^(Key[A-Z]|Digit[0-9]|Enter|Space|Backspace|Tab|Comma|Period|Minus|Equal)$/.test(k)&&['soft','wood','click','bell','muted'].indexOf(source[k])>=0)map[k]=source[k];});return map;})(),
+    codingAmbientOnly:raw.codingAmbientOnly===true
   };
 }
 function isCodeHost(){
@@ -70,7 +75,8 @@ function createContext(){
 function updateMix(activity){
   if(!ctx||!master)return;
   var activeFocus=focused();
-  var allowAmbient=state.enabled&&state.ambient&&activeFocus&&!(state.pauseOnMedia&&mediaPaused);
+  var codingContext=isCodeHost();
+  var allowAmbient=state.enabled&&state.ambient&&activeFocus&&!(state.pauseOnMedia&&mediaPaused)&&(!state.codingAmbientOnly||codingContext);
   ramp(master.gain,state.enabled&&activeFocus?state.masterVolume:0,.12);
   var level=state.adaptive?clamp(activity===undefined?.58:activity,.22,1):1;
   ramp(ambientBus.gain,allowAmbient?state.ambientVolume*level:0,.9);
@@ -88,35 +94,58 @@ function activity(level){
   if(idleTimer)clearTimeout(idleTimer);
   idleTimer=setTimeout(function(){updateMix(.48);},4200);
 }
-function tone(kind,preview){
+function soundSpec(preset,kind){
+  var specs={
+   soft:{freq:640,wave:'sine',filter:1800,decay:.075},
+   wood:{freq:390,wave:'triangle',filter:1050,decay:.095},
+   click:{freq:1180,wave:'square',filter:2600,decay:.035},
+   bell:{freq:880,wave:'sine',filter:3000,decay:.16},
+   muted:{freq:245,wave:'triangle',filter:650,decay:.11}
+  };
+  var spec=specs[preset]||specs.soft;
+  var ratio=kind==='enter'?.78:kind==='backspace'?1.16:kind==='space'?.92:1;
+  return {freq:spec.freq*ratio,wave:spec.wave,filter:spec.filter,decay:spec.decay};
+}
+function tone(kind,preview,keyCode){
   if(!ctx||!keyBus)return;
-  var p=profile(),freq;
-  if(kind==='enter')freq=p==='overworld'?330:196;
-  else if(kind==='backspace')freq=p==='overworld'?523:392;
-  else if(kind==='space')freq=p==='overworld'?440:246.94;
-  else freq=p==='terminal'?740:p==='arcade'?988:660;
+  var p=profile(),preset=state.keyPreset,offset=0;
+  if(keyCode&&state.keyMode==='mapped')preset=state.keyMap[keyCode]||preset;
+  if(keyCode&&state.keyMode==='varied'){
+    var hash=0;for(var i=0;i<keyCode.length;i++)hash=(hash*31+keyCode.charCodeAt(i))|0;
+    var steps=state.pitchRange;
+    offset=((Math.abs(hash)%((steps*2)+1))-steps);
+  }
+  var spec=soundSpec(preset,kind),freq=spec.freq*Math.pow(2,offset/12);
+  if(p==='terminal')freq*=.92;
+  if(p==='arcade')freq*=1.12;
   var o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();
-  o.type=p==='terminal'?'square':p==='arcade'?'triangle':'triangle';
-  f.type='lowpass';f.frequency.value=p==='terminal'?2100:1450;f.Q.value=.5;
+  o.type=spec.wave;f.type='lowpass';f.frequency.value=spec.filter;f.Q.value=.45;
   o.frequency.setValueAtTime(freq,ctx.currentTime);
-  o.frequency.exponentialRampToValueAtTime(Math.max(90,freq*(kind==='enter'?.62:.78)),ctx.currentTime+.065);
-  g.gain.setValueAtTime(preview?.11:Math.max(.0001,state.keyVolume*(kind==='enter'?.36:.23)),ctx.currentTime);
-  g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+(preview?.18:.075));
-  o.connect(f);f.connect(g);g.connect(preview?master:keyBus);o.start();o.stop(ctx.currentTime+(preview?0.2:0.09));
-  if(p==='overworld'){
-    /* Short pitched wooden/block tap layered under the note. */
+  o.frequency.exponentialRampToValueAtTime(Math.max(70,freq*(kind==='enter'?.68:.82)),ctx.currentTime+spec.decay*.62);
+  var peak=preview?.12:Math.max(.0001,state.keyVolume*(kind==='enter'?.34:.22));
+  g.gain.setValueAtTime(peak,ctx.currentTime);
+  g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+spec.decay);
+  o.connect(f);f.connect(g);g.connect(preview?master:keyBus);o.start();o.stop(ctx.currentTime+spec.decay+.01);
+  if(p==='overworld'&&preset==='wood'){
     var tap=ctx.createOscillator(),tapGain=ctx.createGain();
-    tap.type='sine';tap.frequency.setValueAtTime(freq*1.55,ctx.currentTime);
-    tap.frequency.exponentialRampToValueAtTime(Math.max(120,freq*.9),ctx.currentTime+.035);
-    tapGain.gain.setValueAtTime(preview?.035:Math.max(.0001,state.keyVolume*.13),ctx.currentTime);
-    tapGain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.045);
-    tap.connect(tapGain);tapGain.connect(preview?master:keyBus);tap.start();tap.stop(ctx.currentTime+.05);
+    tap.type='sine';tap.frequency.setValueAtTime(freq*1.35,ctx.currentTime);
+    tap.frequency.exponentialRampToValueAtTime(Math.max(100,freq*.9),ctx.currentTime+.035);
+    tapGain.gain.setValueAtTime(preview?.025:Math.max(.0001,state.keyVolume*.09),ctx.currentTime);
+    tapGain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.05);
+    tap.connect(tapGain);tapGain.connect(preview?master:keyBus);tap.start();tap.stop(ctx.currentTime+.055);
   }
 }
-function playKey(kind){
+function playKey(kind,keyCode){
   if(!state.enabled||!state.keyboard||!wake())return;
-  var now=Date.now();if(now-lastKeyAt<34)return;lastKeyAt=now;
-  tone(kind,false);activity(1);
+  var now=Date.now();if(now-lastKeyAt<30)return;lastKeyAt=now;
+  tone(kind,false,keyCode);activity(1);
+}
+function playSearch(){
+  if(!state.enabled||!state.browser||!wake())return;
+  var o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();
+  o.type='sine';o.frequency.setValueAtTime(720,ctx.currentTime);o.frequency.exponentialRampToValueAtTime(940,ctx.currentTime+.075);
+  f.type='lowpass';f.frequency.value=2200;g.gain.setValueAtTime(Math.max(.0001,state.keyVolume*.16),ctx.currentTime);
+  g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.12);o.connect(f);f.connect(g);g.connect(keyBus);o.start();o.stop(ctx.currentTime+.13);activity(.78);
 }
 function playBrowser(){
   if(!state.enabled||!state.browser||!wake())return;
@@ -135,12 +164,13 @@ function onKey(e){
   var target=e.target;
   if(target&&target.tagName==='INPUT'&&String(target.type).toLowerCase()==='password')return;
   var kind=e.key==='Enter'?'enter':e.key==='Backspace'?'backspace':(e.key===' '||e.code==='Space')?'space':(typeof e.key==='string'&&e.key.length===1?'type':'');
-  if(kind)playKey(kind);else activity(.68);
+  if(kind)playKey(kind,e.code||'');else activity(.68);
 }
 function onClick(e){
   activity(.82);
   if(!state.browser)return;
   var target=e.target&&e.target.closest?e.target.closest('button,a,[role="button"],input[type="button"],input[type="submit"],select'):null;
+  if(e.target&&e.target.closest&&e.target.closest('input[type="search"],[role="search"] input')){playSearch();return;}
   if(target)playBrowser();
 }
 function onScroll(){activity(.52);}
@@ -157,6 +187,7 @@ function bind(){
   document.addEventListener('keydown',onKey,true);
   document.addEventListener('pointerdown',function(){activity(.9);},true);
   document.addEventListener('click',onClick,true);
+  document.addEventListener('focusin',function(e){var t=e.target;if(t&&t.matches&&t.matches('input[type="search"],[role="search"] input'))playSearch();},true);
   window.addEventListener('scroll',onScroll,{passive:true});
   document.addEventListener('visibilitychange',syncFocus);
   window.addEventListener('focus',syncFocus);window.addEventListener('blur',syncFocus);
