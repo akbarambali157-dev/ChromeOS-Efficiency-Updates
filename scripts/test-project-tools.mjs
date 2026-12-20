@@ -10,7 +10,8 @@ let files=[
  {name:'notes/readme.md',id:'c',active:false,characters:9,attached:true}
 ];
 const content={'src/app.js':'const answer = 42;','src/util.js':'export function greet(){ return "hello"; }','notes/readme.md':'project notes'};
-const folders=['existing'];\nconst alwaysAllowed=[];
+const folders=['existing'];
+const alwaysAllowed=[];
 const external={
  status:async id=>({connected:true,permission:'granted',id}),
  list:async id=>[{path:'remote/a.js'}],
