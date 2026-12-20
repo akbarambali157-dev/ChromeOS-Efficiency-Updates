@@ -28,4 +28,4 @@ assert.equal(rateAttempts,2,'429 should be retried once on successful recovery')
 let networkAttempts=0;
 assert.equal(await api.retry(()=>{networkAttempts++;if(networkAttempts===1){const e=new Error('offline');e.status=0;throw e;}return 'online';},{maxAttempts:3}),'online');
 assert.equal(networkAttempts,2,'network errors should receive a bounded retry');
-\nconsole.log('Parallel Search parsing and bounded retry tests passed.');
+console.log('Parallel Search parsing and bounded retry tests passed.');
