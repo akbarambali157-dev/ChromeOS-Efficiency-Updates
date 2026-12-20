@@ -19,7 +19,7 @@ module.exports=async function(req,res){
    return send(res,200,{ok:true,events:events,expiresAt:session.expiresAt});
   }
   if(req.method!=='POST')return send(res,405,{ok:false,error:'method_not_allowed'});
-  const body=await readBody(req,20000),from=body.from,type=body.type,payload=body.payload;
+  const body=req.body&&typeof req.body==='object'?req.body:await readBody(req,20000),from=body.from,type=body.type,payload=body.payload;
   if(['desktop','phone'].indexOf(from)<0||['offer','answer','ice'].indexOf(type)<0||!payload||typeof payload!=='object')return send(res,400,{ok:false,error:'invalid_signal'});
   const encoded=JSON.stringify(payload);
   const limit=type==='ice'?5000:15000;
