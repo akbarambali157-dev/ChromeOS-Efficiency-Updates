@@ -2,7 +2,11 @@
 'use strict';
 var $=function(id){return document.getElementById(id);};
 var defaults={radius:'soft',surface:'solid',depth:'soft',font:'system'};
-var soundDefaults={enabled:false,ambient:true,keyboard:true,browser:false,profile:'auto',masterVolume:.7,ambientVolume:.18,keyVolume:.26,adaptive:true,pauseOnMedia:true};
+var soundDefaults={enabled:false,ambient:true,keyboard:true,browser:false,profile:'auto',masterVolume:.7,ambientVolume:.18,keyVolume:.26,adaptive:true,pauseOnMedia:true,keyMode:'shared',keyPreset:'soft',pitchRange:2,keyMap:{},codingAmbientOnly:false};
+var KEY_CODES=['KeyQ','KeyW','KeyE','KeyR','KeyT','KeyY','KeyU','KeyI','KeyO','KeyP','KeyA','KeyS','KeyD','KeyF','KeyG','KeyH','KeyJ','KeyK','KeyL','KeyZ','KeyX','KeyC','KeyV','KeyB','KeyN','KeyM','Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9','Digit0','Enter','Space','Backspace'];
+var KEY_LABELS={Enter:'Enter',Space:'Space',Backspace:'Backspace'};
+KEY_CODES.forEach(function(k){if(!KEY_LABELS[k])KEY_LABELS[k]=k.replace(/^Key/,'').replace(/^Digit/,'');});
+function paintKeyMap(map){var grid=$('keyMapGrid');grid.textContent='';KEY_CODES.forEach(function(code){var label=document.createElement('label');label.className='key-map-item';var name=document.createElement('span');name.textContent=KEY_LABELS[code];var select=document.createElement('select');select.dataset.keyCode=code;['soft','wood','click','bell','muted'].forEach(function(v){var o=document.createElement('option');o.value=v;o.textContent={soft:'Soft tap',wood:'Wood',click:'Click',bell:'Bell',muted:'Muted'}[v];select.appendChild(o);});select.value=map[code]||'soft';label.appendChild(name);label.appendChild(select);grid.appendChild(label);});grid.hidden=$('keySoundMode').value!=='mapped';}
 function valid(value,allowed,fallback){return allowed.indexOf(value)>=0?value:fallback;}
 function applyUi(p){
  p=p&&typeof p==='object'?p:{};
@@ -47,7 +51,9 @@ function readSound(raw){
   masterVolume:Math.max(0,Math.min(1,Number.isFinite(Number(raw.masterVolume))?Number(raw.masterVolume):.7)),
   ambientVolume:Math.max(0,Math.min(.45,Number.isFinite(Number(raw.ambientVolume))?Number(raw.ambientVolume):.18)),
   keyVolume:Math.max(0,Math.min(.5,Number.isFinite(Number(raw.keyVolume))?Number(raw.keyVolume):.26)),
-  adaptive:raw.adaptive!==false,pauseOnMedia:raw.pauseOnMedia!==false
+  adaptive:raw.adaptive!==false,pauseOnMedia:raw.pauseOnMedia!==false,
+  keyMode:valid(raw.keyMode,['shared','varied','mapped'],'shared'),keyPreset:valid(raw.keyPreset,['soft','wood','click','bell','muted'],'soft'),
+  pitchRange:Number(raw.pitchRange)===1?1:2,keyMap:(function(){var map={},source=raw.keyMap&&typeof raw.keyMap==='object'?raw.keyMap:{};KEY_CODES.forEach(function(k){map[k]=valid(source[k],['soft','wood','click','bell','muted'],'soft');});return map;})(),codingAmbientOnly:raw.codingAmbientOnly===true
  };
 }
 function paintSound(s){
@@ -57,12 +63,15 @@ function paintSound(s){
  $('soundMasterValue').textContent=Math.round(s.masterVolume*100)+'%';
  $('soundAmbientValue').textContent=Math.round(s.ambientVolume*100)+'%';
  $('soundKeyValue').textContent=Math.round(s.keyVolume*100)+'%';
+ $('keySoundMode').value=s.keyMode;$('keySoundPreset').value=s.keyPreset;$('keyPitchRange').value=String(s.pitchRange);$('soundCodingOnly').checked=s.codingAmbientOnly;paintKeyMap(s.keyMap);
 }
 function gatherSound(){
  return readSound({
   enabled:$('soundEnabled').checked,ambient:$('soundAmbient').checked,keyboard:$('soundKeyboard').checked,browser:$('soundBrowser').checked,
   adaptive:$('soundAdaptive').checked,pauseOnMedia:$('soundPauseMedia').checked,profile:$('soundProfile').value,
-  masterVolume:$('soundMasterVolume').value,ambientVolume:$('soundAmbientVolume').value,keyVolume:$('soundKeyVolume').value
+  masterVolume:$('soundMasterVolume').value,ambientVolume:$('soundAmbientVolume').value,keyVolume:$('soundKeyVolume').value,
+  keyMode:$('keySoundMode').value,keyPreset:$('keySoundPreset').value,pitchRange:$('keyPitchRange').value,codingAmbientOnly:$('soundCodingOnly').checked,
+  keyMap:(function(){var map={};Array.prototype.forEach.call($('keyMapGrid').querySelectorAll('select[data-key-code]'),function(el){map[el.dataset.keyCode]=el.value;});return map;})()
  });
 }
 function saveSound(){
@@ -74,10 +83,12 @@ function saveSound(){
 }
 ['uiRadiusSel','uiSurfaceSel','uiDepthSel','uiFontSel'].forEach(function(id){$(id).addEventListener('change',saveUi);});
 $('uiPresetSel').addEventListener('change',function(){applyPreset($('uiPresetSel').value);});
-['soundEnabled','soundAmbient','soundKeyboard','soundBrowser','soundAdaptive','soundPauseMedia','soundProfile','soundMasterVolume','soundAmbientVolume','soundKeyVolume'].forEach(function(id){
+['soundEnabled','soundAmbient','soundKeyboard','soundBrowser','soundAdaptive','soundPauseMedia','soundProfile','soundMasterVolume','soundAmbientVolume','soundKeyVolume','keySoundMode','keySoundPreset','keyPitchRange','soundCodingOnly'].forEach(function(id){
  $(id).addEventListener('change',saveSound);
  $(id).addEventListener('input',function(){if(id.indexOf('Volume')>=0){var s=gatherSound();paintSound(s);}});
 });
+$('keySoundMode').addEventListener('change',function(){saveSound();$('keyMapGrid').hidden=$('keySoundMode').value!=='mapped';});
+$('keyMapGrid').addEventListener('change',saveSound);
 $('soundPreviewKey').addEventListener('click',function(){
  var a=window.LauncherSoundscape;if(!a)return status('soundStatus','Audio preview is unavailable in this browser.',true);
  a.preview('type',null,$('soundProfile').value==='auto'?(a.isCodeHost()?'terminal':'overworld'):$('soundProfile').value);
