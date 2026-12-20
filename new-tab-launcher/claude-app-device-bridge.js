@@ -25,7 +25,7 @@ function createPeer(){
  pc.onicecandidate=function(event){if(event.candidate)sendSignal('ice',event.candidate.toJSON()).catch(function(e){status('Could not relay a network candidate: '+e.message,true);});};
  pc.onconnectionstatechange=function(){
   var s=pc&&pc.connectionState||'closed';
-  if(s==='connected'){status('Phone connected. Chat and file transfer are available.');ui.disconnect.disabled=false;ui.fileSend.disabled=false;if(g.CCNotifications)g.CCNotifications.add({title:'Phone companion connected',message:'Your laptop workspace is connected to the phone.',category:'device',source:'Phone companion'}).catch(function(){});}
+  if(s==='connected'){status('Phone connected. Chat and file transfer are available.');ui.disconnect.disabled=false;ui.fileSend.disabled=false;if(g.CCNotifications)g.CCNotifications.add({title:'Phone companion connected',message:'Your laptop workspace is connected to the phone.',category:'device',level:'success',source:'Phone companion'}).catch(function(){});}
   else if(s==='failed'){status('Direct connection failed. Your network may block WebRTC. Pair again or try another network.',true);ui.fileSend.disabled=true;}
   else if(s==='disconnected'||s==='closed'){ui.fileSend.disabled=true;}
  };
@@ -85,7 +85,7 @@ function handleMessage(data){
   var item=incoming;incoming=null;
   if(item.received!==item.size){status('File transfer incomplete; expected size did not match.',true);return;}
   var url=URL.createObjectURL(new Blob(item.chunks,{type:item.type}));appendTransfer(item.name,item.size,url);status('Received '+item.name+'. Choose Download to save it locally.');
-  if(g.CCNotifications)g.CCNotifications.add({title:'File received from phone',message:item.name+' is ready to download on the laptop.',category:'device',source:'Phone companion'}).catch(function(){});
+  if(g.CCNotifications)g.CCNotifications.add({title:'File received from phone',message:item.name+' is ready to download on the laptop.',category:'device',level:'success',source:'Phone companion'}).catch(function(){});
  }else if(msg.kind==='file_error'){incoming=null;status(msg.message||'The phone rejected this transfer.',true);}
 }
 function receiveChunk(data){
