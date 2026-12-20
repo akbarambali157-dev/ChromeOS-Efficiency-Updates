@@ -38,7 +38,9 @@ var definitions=[
 {name:'workspace_capability_catalog',description:'Look up what the Claude Workbench can actually do, including editor tools, labs, research, connectors, phone companion, notifications, approval choices and limitations. Use when a request involves a feature and you are unsure what is implemented or how to call it.',parameters:{type:'object',properties:{query:{type:'string'}},additionalProperties:false}}
 ];
 function createInternalProposal(app,items){
- var list=internalFiles(app),seen=Object.create(null),changes=[],total=0;
+ var projectInfo=app&&app.getProjectInfo?app.getProjectInfo():null;
+ if(!projectInfo||!projectInfo.id)throw new Error('Open a project before proposing internal file changes.');
+ var projectId=String(projectInfo.id),list=internalFiles(app),seen=Object.create(null),changes=[],total=0;
  if(!Array.isArray(items)||!items.length||items.length>MAX_PROPOSAL_FILES)throw new Error('A workspace proposal must contain 1–12 files.');
  items.forEach(function(item){
   var path=String(item&&item.path||''),content=String(item&&item.content===undefined?'':item.content);
@@ -61,7 +63,7 @@ function createInternalProposal(app,items){
   });
  }
  var id='workspace-proposal-'+(++proposalSeq)+'-'+Date.now().toString(36);
- pending[id]={type:'internal-write',app:app,changes:changes};
+ pending[id]={type:'internal-write',app:app,projectId:projectId,changes:changes};
  return {status:'proposal_ready',proposalId:id,paths:changes.map(function(x){return x.path;}),changedFiles:changes.length,kind:changes.length===1?(changes[0].beforeExists?'edit':'create'):'batch',approvalRequired:true,preview:changes.slice(0,3).map(function(x){return {path:x.path,kind:x.beforeExists?'edit':'create',beforePreview:x.beforeExists?String(x.before).slice(0,700):'(new file)',afterPreview:x.content.slice(0,700)};})};
 }
 function execute(app,name,args){
@@ -148,6 +150,8 @@ function applyProposal(id){
  var key=String(id),p=pending[key];if(!p)return Promise.reject(new Error('This proposal is no longer available. Create a fresh proposal.'));
  if(p.type==='internal-write'){
   if(!p.app||typeof p.app.applyWorkspaceFileChanges!=='function')return Promise.reject(new Error('The workspace cannot safely persist batch changes. Reload the app and create a fresh proposal.'));
+  var currentProject=p.app.getProjectInfo?p.app.getProjectInfo():null;
+  if(!currentProject||String(currentProject.id)!==String(p.projectId))return Promise.reject(new Error('The active project changed after this proposal was created. Reopen the original project and create a fresh proposal.'));
   var ready=p.changes.map(function(x){return {path:x.path,content:x.content,expectedExists:x.beforeExists,expectedBefore:x.before};});
   return Promise.resolve(p.app.applyWorkspaceFileChanges(ready)).then(function(result){delete pending[key];return {applied:true,path:p.changes[0].path,paths:p.changes.map(function(x){return x.path;}),changedFiles:p.changes.length};});
  }
