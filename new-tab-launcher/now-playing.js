@@ -16,7 +16,7 @@ function ensure(){
  shadow=host.attachShadow({mode:'closed'});
  var style=document.createElement('style');style.textContent=`
  :host{all:initial;position:fixed;left:18px;bottom:18px;z-index:2147483647;color:var(--np-text);font:13px/1.35 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;pointer-events:none}
- .card{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;width:min(350px,calc(100vw - 36px));padding:12px 14px;border:1px solid color-mix(in srgb,var(--np-accent) 35%,transparent);border-radius:var(--np-radius,18px);background:var(--np-bg);color:var(--np-text);box-shadow:0 16px 42px #0005;opacity:0;transform:translate3d(-18px,12px,0) scale(.98);transition:opacity .42s ease,transform .58s cubic-bezier(.2,.72,.2,1)}
+ .card{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;width:min(350px,calc(100vw - 36px));padding:12px 14px;border:1px solid #ffffff35;border-radius:var(--np-radius,18px);background:var(--np-bg);color:var(--np-text);box-shadow:0 16px 42px #0005;opacity:0;transform:translate3d(-18px,12px,0) scale(.98);transition:opacity .42s ease,transform .58s cubic-bezier(.2,.72,.2,1)}
  .card.show{opacity:1;transform:translate3d(0,0,0) scale(1)}
  .disc{width:50px;height:50px;border-radius:50%;position:relative;background:repeating-radial-gradient(circle,#242933 0 3px,#59606a 4px 5px,#222832 6px 8px);box-shadow:0 5px 14px #0007;animation:discRoll 5.5s linear infinite}
  .disc:before{content:"";position:absolute;inset:15px;border-radius:50%;background:linear-gradient(135deg,var(--np-accent),#263141);border:2px solid #ffffff50}
