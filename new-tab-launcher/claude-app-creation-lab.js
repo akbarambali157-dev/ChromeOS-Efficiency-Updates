@@ -35,19 +35,19 @@ function saveRecord(record){
  });});
 }
 function getDraft(id){return openDb().then(function(db){return requestValue(db.transaction('drafts','readonly').objectStore('drafts').get(id));});}
-function removeDraft(id){return openDb().then(function(db){return new Promise(function(resolve,reject){var tx=db.transaction(['drafts','versions'],'readwrite'),store=tx.objectStore('drafts');store.delete(id);var vs=tx.objectStore('versions');versionsFor(id).then(function(items){items.forEach(function(v){vs.delete(v.id);});});tx.oncomplete=resolve;tx.onerror=function(){reject(tx.error||new Error('Could not delete the saved draft.'));};});});}
+function removeDraft(id){return openDb().then(function(db){return new Promise(function(resolve,reject){var tx=db.transaction(['drafts','versions'],'readwrite'),drafts=tx.objectStore('drafts'),versions=tx.objectStore('versions'),request=versions.getAll();drafts.delete(id);request.onsuccess=function(){(request.result||[]).forEach(function(v){if(v.draftId===id)versions.delete(v.id);});};request.onerror=function(){try{tx.abort();}catch(ignore){};};tx.oncomplete=resolve;tx.onerror=function(){reject(tx.error||new Error('Could not delete the saved draft.'));};tx.onabort=function(){reject(tx.error||request.error||new Error('Draft deletion was rolled back.'));};});});}
 function setStatus(message,isError){if(!ui||!ui.status)return;ui.status.textContent=message||'';ui.status.className='status'+(isError?' err':'');}
 function setBusy(value){busy=!!value;if(!ui)return;ui.generate.disabled=busy;ui.save.disabled=busy;ui.stage.disabled=busy;ui.exportButton.disabled=busy;ui.newButton.disabled=busy;}
 function currentRecord(){
- var old={};return {id:currentId||('creation-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7)),title:clean(ui.title.value,120)||'Untitled creation',type:ui.type.value,brief:ui.brief.value.slice(0,12000),content:ui.output.value.slice(0,80000),targetPath:clean(ui.path.value,500)||('creations/'+slug(ui.title.value)+'.md'),createdAt:old.createdAt||Date.now(),updatedAt:Date.now()};
+ return {id:currentId||('creation-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7)),title:clean(ui.title.value,120)||'Untitled creation',type:ui.type.value,brief:ui.brief.value.slice(0,12000),content:ui.output.value.slice(0,80000),targetPath:clean(ui.path.value,500)||('creations/'+slug(ui.title.value)+'.md'),createdAt:currentCreatedAt||Date.now(),updatedAt:Date.now()};
 }
 function renderSaved(selected){
- allDrafts().then(function(items){
+ return allDrafts().then(function(items){
   if(!active||!ui)return;items.sort(function(a,b){return b.updatedAt-a.updatedAt;});ui.saved.textContent='';
   var empty=el('option','Saved drafts ('+items.length+')');empty.value='';ui.saved.appendChild(empty);
   items.forEach(function(item){var option=el('option',(item.title||'Untitled')+' · '+new Date(item.updatedAt).toLocaleDateString());option.value=item.id;ui.saved.appendChild(option);});
   if(selected)ui.saved.value=selected;
- }).catch(function(e){setStatus('Could not load saved drafts: '+e.message,true);});
+ }).catch(function(e){setStatus('Could not load saved drafts: '+e.message,true);throw e;});
 }
 function renderVersions(){
  if(!currentId){ui.versions.textContent='';var o=el('option','Save a draft to create history');o.value='';ui.versions.appendChild(o);return;}
@@ -91,7 +91,7 @@ function generate(){
  }).catch(function(e){setStatus('Generation failed: '+(e.message||e),true);}).then(function(){setBusy(false);});
 }
 function loadDraft(id){
- getDraft(id).then(function(record){if(!record)throw new Error('The saved draft could not be found.');currentId=record.id;currentCreatedAt=record.createdAt||Date.now();ui.title.value=record.title||'';ui.type.value=TYPES.indexOf(record.type)>=0?record.type:'document';ui.brief.value=record.brief||'';ui.output.value=record.content||'';ui.path.value=record.targetPath||('creations/'+slug(record.title)+'.md');ui.review.hidden=true;setStatus('Loaded saved draft.');renderVersions();}).catch(function(e){setStatus('Could not load draft: '+e.message,true);});
+ return getDraft(id).then(function(record){if(!record)throw new Error('The saved draft could not be found.');currentId=record.id;currentCreatedAt=record.createdAt||Date.now();ui.title.value=record.title||'';ui.type.value=TYPES.indexOf(record.type)>=0?record.type:'document';ui.brief.value=record.brief||'';ui.output.value=record.content||'';ui.path.value=record.targetPath||('creations/'+slug(record.title)+'.md');ui.review.hidden=true;ui.deleteButton.disabled=false;setStatus('Loaded saved draft.');renderVersions();return record;}).catch(function(e){setStatus('Could not load draft: '+e.message,true);throw e;});
 }
 function restoreVersion(){
  var id=ui.versions.value;if(!id)return;openDb().then(function(db){return requestValue(db.transaction('versions','readonly').objectStore('versions').get(id));}).then(function(v){if(!v)throw new Error('This version is no longer available.');ui.title.value=v.title;ui.type.value=TYPES.indexOf(v.type)>=0?v.type:'document';ui.output.value=v.content;setStatus('Restored a previous version in the editor. Save to create a new latest version.');}).catch(function(e){setStatus('Could not restore version: '+e.message,true);});
@@ -120,7 +120,7 @@ function importDraft(payload){
 function open(appInstance){
  app=appInstance||app;root=document.getElementById('creationLabRoot');if(!root)return Promise.reject(new Error('Creation Lab panel is missing.'));
  active=true;if(!ui)build();setStatus('Loading local drafts…');
- return renderSaved(currentId).then(function(){if(currentId)return loadDraft(currentId);setStatus('Your drafts are stored locally on this device.');});
+ return renderSaved(currentId).then(function(){if(currentId)return loadDraft(currentId);ui.deleteButton.disabled=true;setStatus('Your drafts are stored locally on this device.');}).catch(function(e){setStatus('Creation Lab could not load its local drafts: '+e.message,true);throw e;});
 }
 function deleteDraft(){if(!currentId||!g.confirm('Delete this saved Creation Lab draft and its local versions?'))return;var id=currentId;removeDraft(id).then(function(){currentId='';currentCreatedAt=Date.now();newDraft();renderSaved('');setStatus('Draft and its version history were deleted from this device.');}).catch(function(e){setStatus('Could not delete draft: '+e.message,true);});}
 function suspend(){active=false;}
