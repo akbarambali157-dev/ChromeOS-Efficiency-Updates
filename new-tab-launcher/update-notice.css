@@ -1,0 +1,12 @@
+.launcher-update-toast{position:fixed;right:20px;bottom:20px;z-index:900;display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start;width:min(390px,calc(100vw - 32px));padding:14px;border:1px solid var(--ui-border,var(--line));border-radius:18px;background:var(--ui-surface-raised,var(--panel-hi));color:var(--ui-text,var(--text));box-shadow:0 18px 52px rgba(0,0,0,.24);opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .24s ease,transform .3s cubic-bezier(.2,.7,.2,1)}
+.launcher-update-toast.visible{opacity:1;transform:translateY(0);pointer-events:auto}
+.launcher-update-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--ui-accent,var(--accent));color:var(--ui-accent-contrast,#07131a);font-size:17px;font-weight:800}
+.launcher-update-copy{min-width:0}
+.launcher-update-copy strong{display:block;font-size:13px;font-weight:760;letter-spacing:-.01em}
+.launcher-update-copy p{margin:4px 0 0;color:var(--ui-muted,var(--muted));font-size:11px;line-height:1.5}
+.launcher-update-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
+.launcher-update-actions button{min-height:32px;padding:7px 10px;border:1px solid var(--ui-border,var(--line));border-radius:9px;background:transparent;color:var(--ui-text,var(--text));font:inherit;font-size:11px;font-weight:680;cursor:pointer}
+.launcher-update-actions button.primary{border-color:transparent;background:var(--ui-accent,var(--accent));color:var(--ui-accent-contrast,#07131a)}
+.launcher-update-actions button:hover{filter:brightness(1.06)}
+@media(max-width:560px){.launcher-update-toast{right:12px;bottom:12px;width:calc(100vw - 24px)}}
+@media(prefers-reduced-motion:reduce){.launcher-update-toast{transition:none;transform:none}}
