@@ -27,6 +27,10 @@ var definitions=[
 {name:'project_read_file',description:'Read one supported text/code file from the external project folder using a project-relative path.',parameters:{type:'object',properties:{path:{type:'string'}},required:['path'],additionalProperties:false}},
 {name:'project_grep',description:'Search file contents in the external connected project folder.',parameters:{type:'object',properties:{query:{type:'string'},maxResults:{type:'integer',minimum:1,maximum:40}},required:['query'],additionalProperties:false}},
 {name:'project_propose_file',description:'Prepare a create/edit proposal for a supported text file in the external folder. User review is required.',parameters:{type:'object',properties:{path:{type:'string'},content:{type:'string'}},required:['path','content'],additionalProperties:false}}
+ ,
+{name:'connector_drive_search',description:'Search metadata in the connected Google Drive account. Read-only and does not return file content.',parameters:{type:'object',properties:{query:{type:'string'}},required:['query'],additionalProperties:false}},
+{name:'connector_youtube_search',description:'Search YouTube videos with the connected Google account. Read-only.',parameters:{type:'object',properties:{query:{type:'string'}},required:['query'],additionalProperties:false}},
+{name:'connector_x_profile',description:'Read a public X profile by username. Does not post, message or follow.',parameters:{type:'object',properties:{username:{type:'string'}},required:['username'],additionalProperties:false}}
 ];
 function createInternalProposal(app,items){
  var list=internalFiles(app),seen=Object.create(null),changes=[],total=0;
@@ -50,6 +54,7 @@ function createInternalProposal(app,items){
 }
 function execute(app,name,args){
  args=args&&typeof args==='object'&&!Array.isArray(args)?args:{};
+ if(name.indexOf('connector_')===0){if(!g.CCConnectors||typeof g.CCConnectors.execute!=='function')throw new Error('Connector hub is not loaded.');return Promise.resolve(g.CCConnectors.execute(name,args)).then(clip);}
  if(name==='workspace_status'){
   var info=app&&app.getProjectInfo?app.getProjectInfo():{},active=internalFiles(app).filter(function(f){return f.active;})[0];
   return Promise.resolve(clip({project:info.name||'Current project',projectId:info.id||null,fileCount:info.fileCount||internalFiles(app).length,activeFile:active?active.name:null,internalWorkspaceAvailable:true,externalFolderRequired:false}));
