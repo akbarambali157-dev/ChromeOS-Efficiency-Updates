@@ -71,6 +71,8 @@ jobs:
         run: node scripts/test-home-notifications.mjs
       - name: Test Claude Creation Lab persistence and consent
         run: node scripts/test-claude-creation-lab.mjs
+      - name: Test versioned Claude Artifacts workspace
+        run: node scripts/test-claude-artifacts.mjs
       - name: Test paired phone companion and Claude bridge
         run: node scripts/test-claude-companion.mjs
       - name: Test project folder safety and path boundaries
