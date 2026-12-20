@@ -209,7 +209,7 @@
     }
 
     function codespaces(it) {
-      return chrome.storage.local.get('ghToken').then(function (d) {
+      return window.LauncherVault.get(['ghToken']).then(function (d) {
         if (!d.ghToken) return 'Connect your GitHub token on the GitHub tab first.';
         ghToken = d.ghToken;
         return gh('/user/codespaces?per_page=30').then(function (res) {
@@ -386,17 +386,18 @@
       };
     }
     function chatPost(body, keyOverride) {
-      return new Promise(function (resolve, reject) {
-        try {
-          chrome.runtime.sendMessage({ type: 'chat', key: keyOverride || key, body: body }, function (res) {
-            if (chrome.runtime.lastError || !res) {
-              reject(new Error('net:' + ((chrome.runtime.lastError && chrome.runtime.lastError.message) || 'no response from background')));
-              return;
-            }
-            if (!res.status) { reject(new Error('net:' + (res.text || 'request failed'))); return; }
-            resolve(shim(res.status, res.text));
-          });
-        } catch (e) { reject(new Error('net:' + ((e && e.message) || 'messaging unavailable'))); }
+      var credentialPromise=keyOverride?Promise.resolve(keyOverride):window.LauncherVault.get(['aiKey']).then(function(d){return d.aiKey||'';});
+      return credentialPromise.then(function(secret){
+        if(!secret)throw new Error('Vault is locked or the Nova provider key is missing. Unlock it from Home Settings.');
+        return new Promise(function (resolve, reject) {
+          try {
+            chrome.runtime.sendMessage({ type: 'chat', key: secret, body: body }, function (res) {
+              if (chrome.runtime.lastError || !res) { reject(new Error('net:' + ((chrome.runtime.lastError && chrome.runtime.lastError.message) || 'no response from background'))); return; }
+              if (!res.status) { reject(new Error('net:' + (res.text || 'request failed'))); return; }
+              resolve(shim(res.status, res.text));
+            });
+          } catch (e) { reject(new Error('net:' + ((e && e.message) || 'messaging unavailable'))); }
+        });
       });
     }
 
