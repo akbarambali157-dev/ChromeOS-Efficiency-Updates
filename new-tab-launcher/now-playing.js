@@ -64,7 +64,8 @@ function nativeTrack(media,ended){
  if(!artist){var meta=document.querySelector('meta[property="music:musician"],meta[name="author"]');artist=meta&&meta.content||location.hostname.replace(/^www\\./,'');}
  var duration=Number(media&&media.duration);
  if(!Number.isFinite(duration)||duration<0)duration=0;
- show({active:!ended,ended:!!ended,title:String(title).slice(0,180),artist:String(artist).slice(0,120),duration:duration,eventId:'native-'+Date.now()},document.documentElement.getAttribute('data-theme')||'slate','',{radius:'soft'});
+ var data={active:!ended,ended:!!ended,title:String(title).slice(0,180),artist:String(artist).slice(0,120),duration:duration,eventId:'native-'+Date.now()};
+ try{chrome.storage.local.get(['theme','customPalette','uiPreferences'],function(d){show(data,d.theme,(d.customPalette||{}).accent,d.uiPreferences||{});});}catch(e){show(data,'slate','','');}
 }
 var boundMedia=typeof WeakSet==='function'?new WeakSet():null;
 function bindMedia(media){
