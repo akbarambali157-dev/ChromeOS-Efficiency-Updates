@@ -25,7 +25,7 @@ function render(){
 button.addEventListener('click',openCentre);
 window.CCNotifications.subscribe(render);
 window.addEventListener('cc-notifications-change',onNotificationChange);
-chrome.storage.onChanged.addListener(function(changes,area){if(area==='local'&&changes.ccNotifications)render();});
+chrome.storage.onChanged.addListener(function(changes,area){if(area==='local'&&changes.ccNotifications)onNotificationChange();});
 document.addEventListener('visibilitychange',function(){if(!document.hidden)render();});
 render();
 })();
