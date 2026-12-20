@@ -3,10 +3,12 @@ const {crypto,send,cors,redis,readSession,bearer,readBody,apiError}=require('./_
 module.exports=async function(req,res){
  if(cors(req,res))return;
  try{
-  const sid=String((req.method==='GET'?req.query.sid:(req.body&&req.body.sid))||req.query.sid||'');
+  const body=req.method==='GET'?{}:(req.body&&typeof req.body==='object'?req.body:await readBody(req,20000));
+  const sid=String((req.method==='GET'?req.query.sid:body.sid)||req.query.sid||'');
+  const from=String((req.method==='GET'?req.query.from:body.from)||'');
   const secret=bearer(req);
-  if(!sid||!secret)return send(res,401,{ok:false,error:'unauthorized'});
-  const session=await readSession(sid,secret);
+  if(!sid||!secret||['desktop','phone'].indexOf(from)<0)return send(res,401,{ok:false,error:'unauthorized'});
+  const session=await readSession(sid,secret,from);
   if(!session)return send(res,404,{ok:false,error:'session_not_found_or_expired'});
   const rateKey='launcher:companion:rate:'+sid+':'+(req.method==='GET'?'read':'write')+':'+Math.floor(Date.now()/60000);
   const hits=Number(await redis(['INCR',rateKey]))||0;
@@ -19,7 +21,7 @@ module.exports=async function(req,res){
    return send(res,200,{ok:true,events:events,expiresAt:session.expiresAt});
   }
   if(req.method!=='POST')return send(res,405,{ok:false,error:'method_not_allowed'});
-  const body=req.body&&typeof req.body==='object'?req.body:await readBody(req,20000),from=body.from,type=body.type,payload=body.payload;
+  const type=body.type,payload=body.payload;
   if(['desktop','phone'].indexOf(from)<0||['offer','answer','ice'].indexOf(type)<0||!payload||typeof payload!=='object')return send(res,400,{ok:false,error:'invalid_signal'});
   const encoded=JSON.stringify(payload);
   const limit=type==='ice'?5000:15000;
