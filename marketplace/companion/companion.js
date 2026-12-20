@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-var API='/api/companion/signal',state={sid:'',secret:'',pc:null,channel:null,timer:null,seen:Object.create(null),remoteReady:false,pendingIce:[],file:null,transferBusy:false};
+var API='/api/companion',SIGNAL=API+'/signal',state={sid:'',secret:'',pc:null,channel:null,timer:null,seen:Object.create(null),remoteReady:false,pendingIce:[],file:null,transferBusy:false};
 var $=function(id){return document.getElementById(id);};
 function status(text,error){$('pairStatus').textContent=text||'';$('pairStatus').className='status'+(error?' error':'');}
 function connection(text,ok){$('connectionState').textContent=text;$('connectionState').classList.toggle('connected',!!ok);}
@@ -13,7 +13,7 @@ function pairFromUrl(){
  return{sid:sid,secret:secret};
 }
 async function signal(type,payload){
- var response=await fetch(API+'?sid='+encodeURIComponent(state.sid),{method:'POST',headers:{'Authorization':'Bearer '+state.secret,'Content-Type':'application/json'},body:JSON.stringify({sid:state.sid,from:'phone',type:type,payload:payload})});
+ var response=await fetch(SIGNAL+'?sid='+encodeURIComponent(state.sid),{method:'POST',headers:{'Authorization':'Bearer '+state.secret,'Content-Type':'application/json'},body:JSON.stringify({sid:state.sid,from:'phone',type:type,payload:payload})});
  var body=await response.json().catch(function(){return{};});
  if(!response.ok||!body.ok)throw new Error(body.message||body.error||'Could not send the pairing signal ('+response.status+').');
  return body;
@@ -21,7 +21,7 @@ async function signal(type,payload){
 async function poll(){
  if(!state.sid||!state.secret)return;
  try{
-  var response=await fetch(API+'?sid='+encodeURIComponent(state.sid)+'&from=phone',{headers:{'Authorization':'Bearer '+state.secret},cache:'no-store'});
+  var response=await fetch(SIGNAL+'?sid='+encodeURIComponent(state.sid)+'&from=phone',{headers:{'Authorization':'Bearer '+state.secret},cache:'no-store'});
   var body=await response.json().catch(function(){return{};});
   if(response.status===404){if(state.pc&&state.pc.connectionState==='connected'){if(state.timer)clearInterval(state.timer);state.timer=null;status('The one-hour pairing link has expired, but this live connection remains open. Use a new link if you need to reconnect later.',true);return;}status('This pairing link expired before a connection was established. Create a new link from the laptop.',true);stop(true);return;}
   if(!response.ok||!body.ok)throw new Error(body.message||body.error||'Signal check failed.');
@@ -48,6 +48,37 @@ async function poll(){
 async function flushIce(){
  if(!state.pc||!state.remoteReady)return;
  var list=state.pendingIce.splice(0);for(var i=0;i<list.length;i++)await state.pc.addIceCandidate(list[i]);
+}
+function waitForLocalIce(peer,limit){
+ if(peer.iceGatheringState==='complete')return Promise.resolve();
+ return new Promise(function(resolve,reject){
+  var timer=setTimeout(function(){peer.removeEventListener('icegatheringstatechange',check);reject(new Error('Local connection information did not finish gathering.'))},limit||15000);
+  function check(){if(peer.iceGatheringState==='complete'){clearTimeout(timer);peer.removeEventListener('icegatheringstatechange',check);resolve();}}
+  peer.addEventListener('icegatheringstatechange',check);check();
+ });
+}
+function offlineStatus(message,error){$('offlineStatus').textContent=message||'';$('offlineStatus').className='status'+(error?' error':'');}
+async function createOfflineAnswer(){
+ var raw=$('offlineOffer').value.trim();
+ if(!raw)return offlineStatus('Paste the laptop offer first.',true);
+ try{
+  var offer=JSON.parse(raw);
+  if(!offer||offer.type!=='offer'||typeof offer.sdp!=='string')throw new Error('The pasted text is not a valid WebRTC offer.');
+  if(state.timer){clearInterval(state.timer);state.timer=null;}
+  if(state.channel){try{state.channel.close();}catch(ignore){}}
+  if(state.pc){try{state.pc.close();}catch(ignore){}}
+  state.channel=null;state.pc=new RTCPeerConnection({iceServers:[]});state.file=null;state.remoteReady=false;state.pendingIce=[];
+  state.pc.ondatachannel=function(event){attachChannel(event.channel);};
+  state.pc.onconnectionstatechange=function(){
+   var value=state.pc&&state.pc.connectionState||'closed';
+   if(value==='connected'){connection('Offline connected',true);$('pairCard').hidden=true;$('chatCard').hidden=false;$('fileCard').hidden=false;offlineStatus('Direct offline LAN connection established.');}
+   else if(value==='failed'){offlineStatus('Direct offline connection failed. Check both devices are on the same Wi‑Fi/hotspot and try creating a fresh offer.',true);}
+  };
+  await state.pc.setRemoteDescription(offer);state.remoteReady=true;await flushIce();
+  var answer=await state.pc.createAnswer();await state.pc.setLocalDescription(answer);await waitForLocalIce(state.pc,15000);
+  $('offlineAnswer').value=JSON.stringify(state.pc.localDescription.toJSON?state.pc.localDescription.toJSON():state.pc.localDescription);
+  $('copyOfflineAnswer').disabled=false;offlineStatus('Answer ready. Copy it to the laptop and select Connect offline.');
+ }catch(error){offlineStatus('Could not create offline answer: '+(error.message||error),true);}
 }
 function createPeer(){
  state.pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
@@ -178,6 +209,12 @@ $('chatForm').addEventListener('submit',function(e){
 });
 $('sendFileButton').addEventListener('click',sendFile);
 $('enablePushButton').addEventListener('click',enablePush);
+$('createOfflineAnswer').addEventListener('click',createOfflineAnswer);
+$('copyOfflineAnswer').addEventListener('click',function(){
+ var answer=$('offlineAnswer').value;if(!answer)return;
+ navigator.clipboard.writeText(answer).then(function(){offlineStatus('Offline answer copied. Paste it into the laptop companion.');}).catch(function(){offlineStatus('Clipboard unavailable. Select and copy the answer text manually.',true);});
+});
+
 $('fileInput').addEventListener('change',function(){var f=$('fileInput').files&&$('fileInput').files[0];$('sendFileButton').disabled=!f||!state.channel||state.channel.readyState!=='open';if(f&&f.size>25*1024*1024)status('Selected file is larger than 25 MB.',true);});
 $('disconnectButton').addEventListener('click',function(){stop(true);status('This phone was disconnected.');});
 $('installHint').addEventListener('click',function(){$('installDialog').showModal();});
