@@ -79,6 +79,7 @@ function copySignal(){var output=$('signalOutput');if(!output||!output.value)ret
 function readSettings(){return storageGet(['ccCompanionSettings']).then(function(v){var settings=v.ccCompanionSettings||{allowPhoneMessages:false,sendAssistantReplies:false};$('allowPhoneMessages').checked=!!settings.allowPhoneMessages;$('sendAssistantReplies').checked=!!settings.sendAssistantReplies;});}
 function saveSettings(){if(!isExtension)return;var settings={allowPhoneMessages:!!$('allowPhoneMessages').checked,sendAssistantReplies:!!$('sendAssistantReplies').checked};storageSet({ccCompanionSettings:settings}).then(function(){status('Laptop companion permissions saved.');}).catch(function(e){status('Could not save companion permissions: '+e.message,true);});}
 function wire(){
+ document.body.classList.toggle('is-extension',isExtension);
  $('makeOffer').hidden=role!=='laptop';$('answerOffer').hidden=role!=='phone';$('applyAnswer').hidden=role!=='laptop';
  $('roleDescription').textContent=role==='laptop'?'Laptop: create an offer, copy it to your iPhone, then paste the iPhone answer below.':'iPhone: paste the laptop offer below, create an answer, then send it back to the laptop.';
  $('makeOffer').addEventListener('click',makeOffer);$('answerOffer').addEventListener('click',answerOffer);$('applyAnswer').addEventListener('click',applyAnswer);$('copySignal').addEventListener('click',copySignal);$('sendMessage').addEventListener('click',sendChat);$('sendFile').addEventListener('click',sendFile);
