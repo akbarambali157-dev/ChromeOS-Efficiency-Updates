@@ -8,11 +8,12 @@ const end=source.indexOf('function requestAssistantWithResearch(messages,searchC
 assert.ok(start>=0&&end>start,'Could extract bounded main-chat tool loop');
 const loopSource=source.slice(start,end);
 
-function createHarness(outputs,toolResult='ok',toolError=null){
+function createHarness(outputs,toolResult='ok',toolError=null,autoApplyResult=false){
  const calls=[],rendered=[],messages=[{role:'user',content:'Original request: inspect my files'}],applyCount=0;
  const sandbox={
   requestAssistantWithResearch:async()=>outputs.shift(),
   renderChatFolderProposal:id=>rendered.push(id),
+  autoApplyProposalIfEnabled:async()=>autoApplyResult,
   cstat:()=>{},
   CCActivity:{phase:()=>{} },
  };
@@ -35,6 +36,13 @@ const call=(name,args={})=>marker+JSON.stringify({name,arguments:args});
  assert.equal(await h.run(),'Awaiting user approval.');
  assert.deepEqual(h.rendered,['prop-1']);
  assert.equal(h.calls.length,1);
+}
+{
+ const proposal={proposalId:'prop-auto',status:'proposal_ready'};
+ const h=createHarness([call('project_propose_file',{path:'notes.md',content:'updated'}),'Applied successfully.'],JSON.stringify(proposal),null,{applied:true,path:'notes.md'});
+ assert.equal(await h.run(),'Applied successfully.');
+ assert.equal(h.rendered.length,0,'auto-applied proposals should not show a redundant review card');
+ assert.ok(h.messages.some(m=>String(m.content||'').includes('status":"applied')));
 }
 {
  const h=createHarness([call('delete_everything',{})]);
