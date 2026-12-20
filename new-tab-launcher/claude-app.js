@@ -1242,6 +1242,21 @@
       },
       writeWorkspaceFile: function (path,content) { var safe=safeWorkspacePath(path);if(!safe||typeof content!=='string'||content.length>1048576)return false;var f=files.filter(function(x){return x.name===safe;})[0];if(!f)return false;var before=f.content,targetProjectId=activeProjectId;f.content=content;if(activeFile&&activeFile.id===f.id)$('editor').value=content;persistFiles(function(ok){if(activeProjectId!==targetProjectId)return;if(!ok){f.content=before;if(activeFile&&activeFile.id===f.id)$('editor').value=before;renderFiles();loadEditor();say('chatStatus','Edit could not be saved; original file content was restored.',true);}else{renderFiles();setDirty(false);}});return true; },
       readWorkspaceFile: function (path) { var safe=safeWorkspacePath(path);if(!safe)return null;var f=files.filter(function(x){return x.name===safe;})[0];return f?{name:f.name,content:f.content,active:!!(activeFile&&activeFile.id===f.id),attached:f.attached!==false}:null; },
+      createWorkspaceFolder: function (path) {
+        var safe=safeWorkspacePath(String(path||'')+'/.keep');
+        if(!safe||files.length>=MAX_FILES)return false;
+        var folder=safe.slice(0,-6);
+        if(files.some(function(f){return f.name===folder||f.name.indexOf(folder+'/')===0;}))return true;
+        if(files.some(function(f){return folder.indexOf(f.name+'/')===0;}))return false;
+        var targetProjectId=activeProjectId,previousFiles=files.map(function(f){return Object.assign({},f);});
+        files.unshift({id:uid(),name:safe,content:'',attached:false});
+        persistFiles(function(ok){
+          if(activeProjectId!==targetProjectId)return;
+          if(ok){renderFiles();say('chatStatus','Created project folder: '+folder);}
+          else{files=previousFiles;renderFiles();say('chatStatus','Folder creation failed; project state was restored.',true);}
+        });
+        return true;
+      },
       getContextDetails: function () {
         var p=projects.filter(function(x){return x.id===activeProjectId;})[0]||{};
         var messages=activeLog&&Array.isArray(activeLog.messages)?activeLog.messages:[],historyChars=messages.reduce(function(n,m){return n+String(m&&m.content||'').length;},0),windowMessages=messages.slice(-HISTORY),windowChars=windowMessages.reduce(function(n,m){return n+String(m&&m.content||'').length;},0),instructions=String(p.instructions||'').slice(0,3000),notes=String(p.notes||'').slice(0,4000),tasks=Array.isArray(p.tasks)?p.tasks.slice(0,50):[],taskChars=tasks.reduce(function(n,t){return n+String(t.title||'').slice(0,200).length;},0),packing=analyzeContextPacking(files,activeFile&&activeFile.id,FILE_BUDGET);
