@@ -63,6 +63,8 @@ jobs:
         run: node scripts/test-project-tools.mjs
       - name: Test Parallel Search response handling
         run: node scripts/test-parallel-search.mjs
+      - name: Test persistent Claude workspace notifications
+        run: node scripts/test-claude-notifications.mjs
       - name: Test project folder safety and path boundaries
         run: node scripts/test-project-folders.mjs
       - name: Test project-folder search byte-budget regressions
