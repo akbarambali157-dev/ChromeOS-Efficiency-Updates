@@ -79,8 +79,8 @@ function syncTabs() {
 
 function applyDark() { return registerDark().then(syncTabs).catch(noop); }
 
-chrome.runtime.onInstalled.addListener(function () { applyDark(); touchBorn(); configureAutoSuspend(); applySoundscape(); });
-chrome.runtime.onStartup.addListener(function () { applyDark(); touchBorn(); configureAutoSuspend(); applySoundscape(); });
+chrome.runtime.onInstalled.addListener(function () { applyDark(); touchBorn(); configureAutoSuspend(); applySoundscape(); configureMarketplaceUpdateChecks(); });
+chrome.runtime.onStartup.addListener(function () { applyDark(); touchBorn(); configureAutoSuspend(); applySoundscape(); configureMarketplaceUpdateChecks(); });
 
 /* ---------- Optional adaptive soundscape ---------- */
 /* Site audio is registered only after the user enables it. The isolated
@@ -422,3 +422,223 @@ function sweep() {
 
 /* Re-check whenever the service worker wakes, including after a browser restart. */
 configureAutoSuspend();
+
+
+/* ---------- Vercel-hosted mini-app catalogue updates ---------- */
+/* The catalogue contains metadata only. Executable mini-app code remains
+   bundled in this extension and is never downloaded or evaluated remotely. */
+var MARKETPLACE_CATALOGUE_URL = 'https://chromeos-efficiency-marketplace.vercel.app/catalogue/index.json';
+var MARKETPLACE_UPDATE_ALARM = 'launcher-marketplace-updates';
+var MARKETPLACE_CHECK_INTERVAL_MINUTES = 360;
+var marketplaceCheckPromise = null;
+var MARKETPLACE_APP_PREFIX = 'https://chromeos-efficiency-marketplace.vercel.app/apps/';
+var MARKETPLACE_CATEGORIES = ['research','productivity','developer','documents','learning','system','creative','personal','media'];
+
+function marketplaceVersionParts(value) {
+  if (typeof value !== 'string' || !/^\d+\.\d+\.\d+$/.test(value)) return null;
+  return value.split('.').map(function (part) { return Number(part); });
+}
+function compareMarketplaceVersions(a, b) {
+  var left = marketplaceVersionParts(a), right = marketplaceVersionParts(b);
+  if (!left || !right) return 0;
+  for (var i = 0; i < 3; i++) {
+    if (left[i] > right[i]) return 1;
+    if (left[i] < right[i]) return -1;
+  }
+  return 0;
+}
+function safeMarketplaceApp(app) {
+  return !!(app && typeof app.id === 'string' && /^[a-z][a-z0-9-]{1,39}$/.test(app.id) &&
+    typeof app.name === 'string' && app.name.length > 0 && app.name.length <= 70 &&
+    typeof app.description === 'string' && app.description.length <= 240 &&
+    MARKETPLACE_CATEGORIES.indexOf(app.category) >= 0 &&
+    marketplaceVersionParts(app.version) &&
+    app.url === MARKETPLACE_APP_PREFIX + 'v' + app.version + '/app.html?id=' + app.id &&
+    Number.isFinite(app.ramMb) && app.ramMb > 0 && app.ramMb <= 512 &&
+    Number.isFinite(app.packageKb) && app.packageKb >= 0 && app.packageKb <= 1024 &&
+    Number.isFinite(app.recordKb) && app.recordKb >= 0 && app.recordKb <= 10 &&
+    Number.isFinite(app.cpuIdle) && app.cpuIdle >= 0 && app.cpuIdle <= 100 &&
+    Number.isFinite(app.cpuBurst) && app.cpuBurst >= 0 && app.cpuBurst <= 100 &&
+    typeof app.tier === 'string' && app.tier.length <= 24 &&
+    typeof app.data === 'string' && app.data.length <= 300 &&
+    Array.isArray(app.network) && app.network.length <= 10 &&
+    app.network.every(function (item) { return typeof item === 'string' && item.length <= 100; }) &&
+    Array.isArray(app.permissions) && app.permissions.length <= 10 &&
+    app.permissions.every(function (item) { return typeof item === 'string' && item.length <= 100; }) &&
+    (app.status === 'live' || app.status === 'planned'));
+}
+function setMarketplaceBadge(state) {
+  var count = state && state.available ? Math.max(1, Number(state.changeCount) || 1) : 0;
+  try {
+    chrome.action.setBadgeBackgroundColor({ color: '#617fc2' });
+    chrome.action.setBadgeText({ text: count ? (count > 9 ? '9+' : String(count)) : '' });
+  } catch (e) {}
+}
+function catalogueChanges(previous, current) {
+  var oldById = {};
+  (Array.isArray(previous) ? previous : []).forEach(function (app) {
+    if (app && typeof app.id === 'string') oldById[app.id] = app;
+  });
+  var newApps = [], updatedApps = [];
+  current.forEach(function (app) {
+    var old = oldById[app.id];
+    if (!old) {
+      if (app.status !== 'planned') newApps.push({ id: app.id, name: app.name, version: app.version });
+      return;
+    }
+    if (compareMarketplaceVersions(app.version, old.version) > 0) {
+      updatedApps.push({ id: app.id, name: app.name, fromVersion: old.version, version: app.version });
+    }
+  });
+  return { newApps: newApps.slice(0, 20), updatedApps: updatedApps.slice(0, 20), newAppCount: newApps.length, updatedAppCount: updatedApps.length };
+}
+function makeMarketplaceSummary(version, changes, catalogueChanged) {
+  var parts = [];
+  if (changes.newAppCount) parts.push(changes.newAppCount + ' new mini-app' + (changes.newAppCount === 1 ? '' : 's'));
+  if (changes.updatedAppCount) parts.push(changes.updatedAppCount + ' mini-app version' + (changes.updatedAppCount === 1 ? '' : 's') + ' updated');
+  if (!parts.length && catalogueChanged) parts.push('catalogue ' + version + ' refreshed');
+  return parts.length ? parts.join(' · ') : 'You are up to date with catalogue ' + version + '.';
+}
+function checkMarketplaceUpdates(force) {
+  if (marketplaceCheckPromise) return marketplaceCheckPromise;
+  marketplaceCheckPromise = chrome.storage.local.get([
+    'launcherMarketplaceCatalogue',
+    'launcherMarketplaceCatalogueVersion',
+    'launcherMarketplaceCatalogueChecked',
+    'launcherMarketplaceUpdateState',
+    'launcherMarketplaceDismissedNotice'
+  ]).then(function (saved) {
+    var checkedAt = Number(saved.launcherMarketplaceCatalogueChecked) || 0;
+    if (!force && saved.launcherMarketplaceUpdateState && Date.now() - checkedAt < 30 * 60 * 1000) {
+      setMarketplaceBadge(saved.launcherMarketplaceUpdateState);
+      return { ok: true, cached: true, state: saved.launcherMarketplaceUpdateState,
+        apps: Array.isArray(saved.launcherMarketplaceCatalogue) ? saved.launcherMarketplaceCatalogue : [] };
+    }
+    return fetch(MARKETPLACE_CATALOGUE_URL, {
+      method: 'GET',
+      cache: 'no-store',
+      credentials: 'omit',
+      headers: { Accept: 'application/json' }
+    }).then(function (response) {
+      if (!response.ok || response.redirected) throw new Error('Catalogue response unavailable.');
+      return response.text();
+    }).then(function (raw) {
+      if (raw.length > 65536) throw new Error('Catalogue exceeds the accepted size limit.');
+      var catalogue = JSON.parse(raw);
+      if (!catalogue || catalogue.schemaVersion !== 1 || !marketplaceVersionParts(catalogue.catalogueVersion) ||
+          !Array.isArray(catalogue.apps) || catalogue.apps.length > 100 ||
+          !catalogue.publisher || catalogue.publisher.repository !== 'https://github.com/akbarambali157-dev/ChromeOS-Efficiency-Updates') {
+        throw new Error('Catalogue schema or publisher was not accepted.');
+      }
+      var apps = catalogue.apps.filter(safeMarketplaceApp);
+      if (!apps.length) throw new Error('No valid catalogue entries.');
+      var previous = Array.isArray(saved.launcherMarketplaceCatalogue) ? saved.launcherMarketplaceCatalogue : [];
+      var previousVersion = typeof saved.launcherMarketplaceCatalogueVersion === 'string'
+        ? saved.launcherMarketplaceCatalogueVersion : '';
+      var baselineKnown = !!previousVersion || previous.length > 0;
+      var catalogueChanged = !!previousVersion && previousVersion !== catalogue.catalogueVersion;
+      var changes = catalogueChanges(previous, apps);
+      var changed = baselineKnown && (catalogueChanged || changes.newAppCount > 0 || changes.updatedAppCount > 0);
+      var signature = changes.newApps.map(function (app) { return 'new:' + app.id + '@' + app.version; })
+        .concat(changes.updatedApps.map(function (app) { return 'version:' + app.id + '@' + app.version; }))
+        .sort().join(',');
+      if (!signature && catalogueChanged) signature = 'catalogue:' + previousVersion + '->' + catalogue.catalogueVersion;
+      var noticeKey = previousVersion + '->' + catalogue.catalogueVersion + ':' + (signature || 'unchanged');
+      var priorState = saved.launcherMarketplaceUpdateState || {};
+      var dismissedKey = saved.launcherMarketplaceDismissedNotice || '';
+      var preservePending = !changed && priorState.hasChanges === true &&
+        priorState.available === true && priorState.noticeKey !== dismissedKey;
+      if (preservePending) {
+        changes = {
+          newApps: Array.isArray(priorState.newApps) ? priorState.newApps : [],
+          updatedApps: Array.isArray(priorState.updatedApps) ? priorState.updatedApps : [],
+          newAppCount: Number(priorState.newAppCount) || 0,
+          updatedAppCount: Number(priorState.updatedAppCount) || 0
+        };
+        noticeKey = priorState.noticeKey;
+        changed = true;
+      }
+      var catalogueOnly = changed && !changes.newAppCount && !changes.updatedAppCount;
+      var changeCount = changes.newAppCount + changes.updatedAppCount + (catalogueOnly ? 1 : 0);
+      var state = {
+        hasChanges: !!changed,
+        available: !!changed && noticeKey !== dismissedKey,
+        catalogueVersion: catalogue.catalogueVersion,
+        previousCatalogueVersion: preservePending ? priorState.previousCatalogueVersion : previousVersion,
+        checkedAt: Date.now(),
+        noticeKey: changed ? noticeKey : '',
+        changeCount: changeCount,
+        newAppCount: changes.newAppCount,
+        updatedAppCount: changes.updatedAppCount,
+        newApps: changes.newApps,
+        updatedApps: changes.updatedApps,
+        summary: makeMarketplaceSummary(catalogue.catalogueVersion, changes, catalogueOnly)
+      };
+      return chrome.storage.local.set({
+        launcherMarketplaceCatalogue: apps,
+        launcherMarketplaceCatalogueVersion: catalogue.catalogueVersion,
+        launcherMarketplaceCatalogueChecked: state.checkedAt,
+        launcherMarketplaceUpdateState: state,
+        launcherMarketplaceCatalogueSource: 'vercel'
+      }).then(function () {
+        setMarketplaceBadge(state);
+        return { ok: true, cached: false, state: state, apps: apps };
+      });
+    });
+  }).catch(function () {
+    return chrome.storage.local.get(['launcherMarketplaceCatalogue', 'launcherMarketplaceUpdateState']).then(function (saved) {
+      setMarketplaceBadge(saved.launcherMarketplaceUpdateState);
+      return { ok: false, message: 'The Vercel catalogue could not be reached. Your saved catalogue is unchanged.',
+        state: saved.launcherMarketplaceUpdateState || null,
+        apps: Array.isArray(saved.launcherMarketplaceCatalogue) ? saved.launcherMarketplaceCatalogue : [] };
+    });
+  }).finally(function () { marketplaceCheckPromise = null; });
+  return marketplaceCheckPromise;
+}
+function dismissMarketplaceUpdateNotice() {
+  return chrome.storage.local.get('launcherMarketplaceUpdateState').then(function (saved) {
+    var state = saved.launcherMarketplaceUpdateState || {};
+    if (!state.noticeKey) return state;
+    state = Object.assign({}, state, { available: false });
+    return chrome.storage.local.set({
+      launcherMarketplaceDismissedNotice: state.noticeKey,
+      launcherMarketplaceUpdateState: state
+    }).then(function () { setMarketplaceBadge(state); return state; });
+  });
+}
+function configureMarketplaceUpdateChecks() {
+  try {
+    chrome.alarms.get(MARKETPLACE_UPDATE_ALARM, function (alarm) {
+      if (!alarm) chrome.alarms.create(MARKETPLACE_UPDATE_ALARM, {
+        delayInMinutes: 5, periodInMinutes: MARKETPLACE_CHECK_INTERVAL_MINUTES
+      });
+    });
+  } catch (e) {}
+  checkMarketplaceUpdates(false).catch(noop);
+}
+chrome.alarms.onAlarm.addListener(function (alarm) {
+  if (alarm && alarm.name === MARKETPLACE_UPDATE_ALARM) checkMarketplaceUpdates(false).catch(noop);
+});
+chrome.runtime.onMessage.addListener(function (message, sender, sendResponse) {
+  if (!message || typeof message.type !== 'string') return false;
+  if (message.type === 'marketplaceUpdatesCheck') {
+    checkMarketplaceUpdates(message.force === true).then(sendResponse).catch(function () {
+      sendResponse({ ok: false, message: 'Could not check the Vercel catalogue.' });
+    });
+    return true;
+  }
+  if (message.type === 'marketplaceUpdatesDismiss') {
+    dismissMarketplaceUpdateNotice().then(function (state) {
+      sendResponse({ ok: true, state: state });
+    }).catch(function () { sendResponse({ ok: false }); });
+    return true;
+  }
+  if (message.type === 'marketplaceUpdatesGet') {
+    chrome.storage.local.get(['launcherMarketplaceUpdateState', 'launcherMarketplaceDismissedNotice']).then(function (saved) {
+      sendResponse({ ok: true, state: saved.launcherMarketplaceUpdateState || null,
+        dismissedNotice: saved.launcherMarketplaceDismissedNotice || '' });
+    }).catch(function () { sendResponse({ ok: false }); });
+    return true;
+  }
+  return false;
+});
