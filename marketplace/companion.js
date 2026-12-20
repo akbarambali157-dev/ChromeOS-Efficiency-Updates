@@ -21,7 +21,7 @@ function newPeer(makeChannel){
 }
 function bindChannel(dc){
  dc.binaryType='arraybuffer';dc.bufferedAmountLowThreshold=LOW_WATER;
- dc.onopen=function(){connected=true;renderConnection();status('Secure peer-to-peer connection established. No cloud file relay is used.');};
+ dc.onopen=function(){connected=true;renderConnection();status('Secure peer-to-peer connection established. No cloud file relay is used.');if(isExtension)storageGet(['ccCompanionOutbox','ccCompanionSettings','ccCompanionLastOutboxSent']).then(function(v){sendOutbox(v.ccCompanionOutbox,v.ccCompanionSettings||{},v.ccCompanionLastOutboxSent);}).catch(function(e){status('Could not check pending phone replies: '+e.message,true);});};
  dc.onclose=function(){renderConnection();status('Companion disconnected.');};
  dc.onerror=function(){status('Companion data channel reported an error.',true);};
  dc.onmessage=function(event){handlePacket(event.data);};
@@ -42,6 +42,7 @@ async function applyAnswer(){
  catch(e){status(e.message||'Could not apply the pairing answer.',true);}
 }
 function sendPacket(packet){if(!channel||channel.readyState!=='open')throw new Error('Pair the devices before sending.');channel.send(JSON.stringify(packet));}
+function sendOutbox(value,settings,lastId){if(!isExtension||!value||!settings||settings.sendAssistantReplies!==true||!channel||channel.readyState!=='open'||!value.id||value.id===lastId)return Promise.resolve(false);try{sendPacket({kind:'assistant-reply',id:String(value.id),text:String(value.text||'').slice(0,4000)});}catch(e){return Promise.reject(e);}return storageSet({ccCompanionLastOutboxSent:String(value.id)}).then(function(){status('Assistant reply delivered to the paired phone.');return true;});}
 function blobToBase64(blob){return new Promise(function(resolve,reject){var reader=new FileReader();reader.onload=function(){var data=String(reader.result||''),comma=data.indexOf(',');resolve(comma>=0?data.slice(comma+1):'');};reader.onerror=function(){reject(new Error('Could not prepare the received file.'));};reader.readAsDataURL(blob);});}
 async function waitForBuffer(){if(!channel||channel.bufferedAmount<LOW_WATER)return;await new Promise(function(resolve){var done=false;function finish(){if(done)return;done=true;channel.removeEventListener('bufferedamountlow',finish);resolve();}channel.addEventListener('bufferedamountlow',finish);setTimeout(finish,3000);});}
 async function sendFile(){
@@ -79,13 +80,14 @@ function copySignal(){var output=$('signalOutput');if(!output||!output.value)ret
 function readSettings(){return storageGet(['ccCompanionSettings']).then(function(v){var settings=v.ccCompanionSettings||{allowPhoneMessages:false,sendAssistantReplies:false};$('allowPhoneMessages').checked=!!settings.allowPhoneMessages;$('sendAssistantReplies').checked=!!settings.sendAssistantReplies;});}
 function saveSettings(){if(!isExtension)return;var settings={allowPhoneMessages:!!$('allowPhoneMessages').checked,sendAssistantReplies:!!$('sendAssistantReplies').checked};storageSet({ccCompanionSettings:settings}).then(function(){status('Laptop companion permissions saved.');}).catch(function(e){status('Could not save companion permissions: '+e.message,true);});}
 function wire(){
+ document.body.classList.toggle('is-extension',isExtension);
  $('makeOffer').hidden=role!=='laptop';$('answerOffer').hidden=role!=='phone';$('applyAnswer').hidden=role!=='laptop';
  $('roleDescription').textContent=role==='laptop'?'Laptop: create an offer, copy it to your iPhone, then paste the iPhone answer below.':'iPhone: paste the laptop offer below, create an answer, then send it back to the laptop.';
  $('makeOffer').addEventListener('click',makeOffer);$('answerOffer').addEventListener('click',answerOffer);$('applyAnswer').addEventListener('click',applyAnswer);$('copySignal').addEventListener('click',copySignal);$('sendMessage').addEventListener('click',sendChat);$('sendFile').addEventListener('click',sendFile);
  $('messageInput').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat();}});
  $('disconnect').addEventListener('click',function(){closePeer();status('Disconnected. Create a new offer to pair again.');});
  if(isExtension){['allowPhoneMessages','sendAssistantReplies'].forEach(function(id){$(id).addEventListener('change',saveSettings);});readSettings().catch(function(e){status(e.message,true);});
-  chrome.storage.onChanged.addListener(function(changes,area){if(area!=='local')return;if(changes.ccCompanionOutbox&&changes.ccCompanionOutbox.newValue){var settings={};storageGet(['ccCompanionSettings']).then(function(v){settings=v.ccCompanionSettings||{};if(settings.sendAssistantReplies&&channel&&channel.readyState==='open'){var value=changes.ccCompanionOutbox.newValue;try{sendPacket({kind:'assistant-reply',text:String(value.text||'').slice(0,4000)});}catch(e){status('Assistant reply could not reach the phone: '+e.message,true);}}});}
+  chrome.storage.onChanged.addListener(function(changes,area){if(area!=='local')return;if(changes.ccCompanionOutbox&&changes.ccCompanionOutbox.newValue){storageGet(['ccCompanionSettings','ccCompanionLastOutboxSent']).then(function(v){return sendOutbox(changes.ccCompanionOutbox.newValue,v.ccCompanionSettings||{},v.ccCompanionLastOutboxSent);}).catch(function(e){status('Assistant reply could not reach the phone: '+e.message,true);});}
    if(changes.ccCompanionSettings&&changes.ccCompanionSettings.newValue)readSettings();
   });
  }else{if('serviceWorker' in navigator)navigator.serviceWorker.register('./companion-sw.js').catch(function(){status('Offline install support could not be registered. Pairing still works while online.',true);});}
