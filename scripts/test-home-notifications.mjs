@@ -14,6 +14,8 @@ assert.ok(home.includes('<script src="claude-app-notifications.js"></script>'));
 assert.ok(home.includes('<script src="home-notifications.js"></script>'));
 assert.match(script,/CCNotifications.list/);
 assert.match(script,/CCNotifications.subscribe/);
+assert.match(script,/cc-notifications-change/);
+assert.match(script,/home-notification-toast/);
 assert.match(script,/chrome.storage.onChanged/);
 assert.ok(script.includes('claude-app.html?view=notifications'));
 assert.ok(claude.includes("initialWorkspace==='notifications'?'notifications':'project'"));
@@ -35,7 +37,7 @@ const chrome={
  tabs:{create(options,cb){created.push(options);cb({id:1});}},
  storage:{onChanged:{addListener(fn){listeners.storage=fn;}}}
 };
-const sandbox={window:{CCNotifications:api},document,chrome,console,Promise};
+const sandbox={window:{CCNotifications:api,addEventListener(){}},document,chrome,console,Promise};
 vm.runInNewContext(script,sandbox);
 await new Promise(resolve=>setTimeout(resolve,0));
 assert.equal(count.textContent,'2');
