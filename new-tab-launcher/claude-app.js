@@ -399,6 +399,7 @@
     $('fileEditAccept').hidden=false;$('fileEditReject').hidden=false;$('fileEditAlwaysAllow').hidden=false;
     var allowlist=$('fileEditAllowlist');if(allowlist)allowlist.hidden=true;
     $('dlgFileEdits').showModal();
+    $('fileEditAccept').focus();
   }
   function acceptFileEdits(indices,rememberAlways) {
     var targetProjectId=activeProjectId;
@@ -1039,6 +1040,21 @@
   $('fileEditReject').addEventListener('click',rejectAllFileEdits);
   $('fileEditAccept').addEventListener('click',acceptFileEdits);
   $('fileEditAlwaysAllow').addEventListener('click',function(){acceptFileEdits(null,true);});
+
+  function enableFileApprovalKeyboardNavigation(){
+    var dialog=$('dlgFileEdits');if(!dialog||dialog.dataset.keyboardNav==='true')return;
+    dialog.dataset.keyboardNav='true';
+    dialog.addEventListener('keydown',function(event){
+      if(['ArrowDown','ArrowRight','ArrowUp','ArrowLeft'].indexOf(event.key)<0)return;
+      var buttons=Array.prototype.slice.call(dialog.querySelectorAll('button:not([disabled]):not([hidden])'));
+      if(!buttons.length)return;
+      var current=buttons.indexOf(document.activeElement);
+      var step=(event.key==='ArrowDown'||event.key==='ArrowRight')?1:-1;
+      var next=current<0?(step>0?0:buttons.length-1):(current+step+buttons.length)%buttons.length;
+      event.preventDefault();buttons[next].focus();
+    });
+  }
+  enableFileApprovalKeyboardNavigation();
 
   function renderRememberedWorkspaceApprovals(){
     var panel=$('fileEditAllowlist');if(!panel)return;
