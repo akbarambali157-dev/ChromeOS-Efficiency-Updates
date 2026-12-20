@@ -85,7 +85,16 @@
       .then(function(result){recreationLoadPromise=null;return result;},function(e){recreationLoadPromise=null;throw e;});
     return recreationLoadPromise;
   }
-  var notificationUnsubscribe=null;
+  var notificationUnsubscribe=null,notificationToastTimer=null,notificationToastAt=Date.now();
+  function wireNotificationToast(){
+    var toast=$('workspaceNotificationToast');if(!toast){toast=document.createElement('button');toast.type='button';toast.id='workspaceNotificationToast';toast.className='workspace-notification-toast';toast.hidden=true;toast.setAttribute('aria-live','polite');toast.setAttribute('aria-label','Open workspace notification');document.body.appendChild(toast);toast.addEventListener('click',function(){toast.hidden=true;setWorkspace('notifications');});}
+    if(g.__ccNotificationToastWired)return;g.__ccNotificationToastWired=true;
+    g.addEventListener('cc-notifications-change',function(){
+      if(!g.CCNotifications)return;
+      g.CCNotifications.list().then(function(items){var newest=items.filter(function(x){return !x.read;}).sort(function(a,b){return Number(b.createdAt)-Number(a.createdAt);})[0];if(!newest||Number(newest.createdAt)<=notificationToastAt)return;notificationToastAt=Number(newest.createdAt);toast.textContent=String(newest.title||'Workspace notification')+(newest.detail?' · '+String(newest.detail).slice(0,150):'');toast.hidden=false;if(notificationToastTimer)clearTimeout(notificationToastTimer);notificationToastTimer=setTimeout(function(){toast.hidden=true;},6500);}).catch(function(e){status('notificationsStatus','A new notification could not be displayed: '+(e.message||'storage unavailable'),true);});
+    });
+  }
+
   function renderNotifications(){
     var root=$('notificationList');if(!root||!g.CCNotifications)return;
     g.CCNotifications.list().then(function(items){
@@ -493,6 +502,7 @@
     chrome.storage.local.get(['ccSupabaseUrl','ccSupabaseKey','ccSupabasePAT','ccVideoProjects'],function(d){$('sbUrl').value=d.ccSupabaseUrl||'';$('sbKey').value=d.ccSupabaseKey||'';$('sbPAT').value=d.ccSupabasePAT||'';var end=Date.now(),start=end-3600000;$('sbLogStart').value=localDateTime(start);$('sbLogEnd').value=localDateTime(end);refreshProjects();});
     if(g.CCVideoStudio&&g.CCVideoStudio.init)g.CCVideoStudio.init();
     initialized=true;
+    wireNotificationToast();
     g.addEventListener('pagehide',saveProjectNotes);
   }
   g.CCWorkspaces=Object.freeze({init:init,setApp:function(value){app=value||null;},setWorkspace:setWorkspace,editorWorkspace:editorWorkspace,search:search,drawVideo:drawVideo,refreshProject:refreshProject,flushProjectNotes:saveProjectNotes,test:Object.freeze({buildReferenceContext:buildReferenceContext})});
