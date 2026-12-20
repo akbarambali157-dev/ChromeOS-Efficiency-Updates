@@ -11,7 +11,7 @@ vm.runInNewContext(source,context);
 const lab=context.window.CCCreationLab;
 assert.ok(lab);assert.ok(lab.test.types.includes('creative brief'));assert.equal(lab.test.slug('A Better Draft'),'a-better-draft');
 assert.equal(lab.test.maxDraftChars,80000);assert.equal(lab.test.maxBriefChars,12000);
-for(const feature of ['indexedDB.open','objectStore('versions')','function saveRecord','function restoreVersion','function stageDraft','workspace_propose_file','function deleteDraft','tx.onabort'])assert.ok(source.includes(feature),'Creation Lab missing '+feature);
+for(const feature of ['indexedDB.open',"objectStore('versions')",'function saveRecord','function restoreVersion','function stageDraft','workspace_propose_file','function deleteDraft','tx.onabort'])assert.ok(source.includes(feature),'Creation Lab missing '+feature);
 assert.match(source,/Save version/);assert.match(source,/Export file/);assert.match(source,/Delete draft/);assert.match(source,/No file has been written yet|No file is written until you approve/);
 assert.match(source,/provider returned an empty response/i);assert.match(source,/includeProjectContext/);
 assert.match(recreation,/Continue in Creation Lab/);assert.match(recreation,/openCreationDraft/);assert.match(recreation,/Comparison and decisions/);
