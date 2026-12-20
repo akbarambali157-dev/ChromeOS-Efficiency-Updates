@@ -438,3 +438,76 @@ These are strategic milestones, not tasks to start before Phases 0–11 are prio
 - No production Vercel deployment was attempted or modified in this task.
 
 **Release rule:** keep PR #66 draft/unmerged until the exact-head CI passes and the user reviews the notification and update flow in an installed extension.
+
+
+## 8. Major extension — Claude Workbench, project-wide agent, Creation Lab, phone companion and connectors
+
+**Status:** Implemented in source on draft PR #66 / branch phase1-reference-led-homepage. Expanded CI suites have been added and must pass on the exact final head before this phase can be called automated-test accepted. No production deployment, manifest version bump or merge has been performed.
+
+### 8.1 VS Code-inspired Claude Workbench
+
+- Reorganises Claude Mini App into a desktop workbench with an activity bar, project/file explorer, editor, resizable AI sidebar, top command search and bottom status bar. The editor shows synchronized line numbers, file/language, cursor position and project file count.
+- Adds a command palette (Ctrl+Shift+P) with commands for project files, preflight/preview, labs, phone companion, connectors, AI Team, research, GitHub and notifications; Ctrl+P focuses the project file finder.
+- Desktop layout is a responsive CSS workbench. Narrow layouts retain a stacked editor/chat interface and reduced-motion handling.
+- This is a deliberate VS Code-inspired interface, not a 1:1 implementation of the VS Code product/engine. The editor remains browser-based; there is no local shell, language-server runtime, IntelliSense extension host or unrestricted local filesystem API. Real development terminals remain available through a user-opened Codespace or external IDE.
+
+### 8.2 Project-wide Claude agent and reliable file operations
+
+- Separates project-wide workspace access from the subset of files packed into the AI prompt. New internal tools list project files, find paths, grep text across unopened/unattached files, read complete supported text files, and create project folders.
+- Claude's system instructions explicitly require listing, searching and reading relevant project files before implementation. The tool-call loop supports up to eight bounded calls in one turn.
+- Adds coordinated 1–12 file create/edit proposals. Every proposed change shows its current and proposed contents; nothing writes until explicit user approval.
+- Before applying, the controller verifies reviewed file baselines, rejects duplicate/unsafe paths, enforces 1 MiB per file and 4 MiB per batch, and serializes writes. If browser storage fails, the in-memory changes are rolled back and a visible error is returned; a stale baseline requires a fresh proposal.
+- Secret-like files such as .env, credential/secret files, private keys and PEM files are excluded from AI reading/search and writing. No terminal or unrestricted filesystem permissions have been added.
+- Internal workspace APIs are exposed by the active CCApp controller rather than relying on the external-folder adapter. External folders remain a separate, user-connected capability.
+
+### 8.3 Creation Lab and Recreation Lab handoff
+
+- Creation Lab provides a local-first document/story/article/research brief/site plan/code/lesson/outline/creative brief drafting studio. It supports manual editing, export, saved drafts, version history/restore, deletion and optional bounded project context (off by default).
+- Local drafts and versions use IndexedDB; generation rejects empty provider responses and never claims a draft was saved until local persistence succeeds.
+- Sending a Creation Lab result into a project stages a visible proposal through the same review/approval path as Claude's project-file tools.
+- Recreation Lab adds a “Continue in Creation Lab” handoff that carries its experiment plan, brief, reference metadata, notes and comparison decisions into an editable draft. Experiments remain distinct from final output authoring.
+
+### 8.4 Persistent notifications
+
+- Adds a notification client and service-worker handler. Notifications are persisted in extension local storage (bounded history), and native Chrome notifications are requested separately; a saved history entry is not falsely reported as displayed.
+- Adds a Notification Centre with unread/error/workspace/device/marketplace filters, mark read/unread, dismiss, mark-all-read and clear-history actions. The launcher navigation shows an unread badge.
+- Workspace completion, failure, file-transfer and hidden-tab response events can create in-app/native notifications. Optional WhatsApp routing is separate and requires both local opt-in and server configuration.
+
+### 8.5 Phone companion and file sharing
+
+- Adds an installable companion PWA under /companion/ and a desktop Device Companion panel in Claude Workbench. A one-hour pairing session uses separate hashed desktop and phone bearer credentials; the phone link carries only its phone-side secret. Session creation is rate-limited.
+- A server-assisted signalling endpoint relays bounded WebRTC offer/answer/ICE messages only. Chat and files travel over the peer-to-peer WebRTC data channel; they are not uploaded to or persisted by the signalling relay.
+- Phone messages are submitted through the open laptop Claude workspace and use its selected provider and existing tool-approval path. Assistant responses are returned to the phone.
+- File transfers are chunked with backpressure, limited to 25 MiB per file, and surfaced as explicit download/save actions. Received files are not silently written into a project.
+- Live chat and sharing require the companion page and laptop workspace to remain open. Initial ICE configuration uses STUN only; some carrier/corporate networks may require a separately configured TURN service. Background service workers do not keep live WebRTC chat alive.
+
+**Deployment prerequisites (not configured by this code change):**
+- Vercel project for the Marketplace API must have Upstash Redis REST UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN. COMPANION_PUBLIC_BASE_URL may override the companion link base URL.
+- Deploy the companion/API changes to the Vercel project whose root is marketplace. This PR has not deployed them.
+
+### 8.6 Official OAuth connectors and WhatsApp Business alerts
+
+- Connector Hub starts user-initiated OAuth flows using PKCE/state validation. First read-only connectors are Google Drive metadata search, YouTube video search and X public-profile lookup; GitHub reuses the existing GitHub workspace connection. OAuth access tokens remain extension-local and are excluded from settings backups and AI context; Google/X connectors expose local token removal.
+- Instagram/Meta is not yet a working OAuth connector. The UI links to official Meta setup guidance; account type, permissions, app review and API onboarding remain separate work.
+- WhatsApp is an official WhatsApp Business Cloud API template sender only. It is not personal WhatsApp Web automation and cannot use an arbitrary personal number as its sending integration. The endpoint has a fixed server-configured recipient, explicit server-side opt-in, a private trigger secret, an approved template requirement and a rate limit. The browser cannot choose the recipient or supply a free-form destination.
+- WhatsApp Business deployment settings required: WHATSAPP_TRIGGER_SECRET, WHATSAPP_ACCESS_TOKEN, WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_RECIPIENT, WHATSAPP_TEMPLATE_NAME, WHATSAPP_GRAPH_API_VERSION, and WHATSAPP_RECIPIENT_OPTED_IN=true; optional WHATSAPP_TEMPLATE_LANGUAGE. The server-side recipient must have opted in, and the template must be approved. Do not store Meta access tokens in extension settings.
+- The extension UI's local toggle and opt-in acknowledgment do not replace the required server configuration or WhatsApp policy requirements.
+
+### 8.7 Web research recovery and CI coverage
+
+- Parallel Search now retries transient relay/network and selected 429/502/503/504 responses within a bounded three-attempt budget, applies a bounded wait, simplifies a request once after a 400 schema rejection, and reports terminal/auth failures rather than silently returning empty results.
+- New regression suites cover internal project list/search/read/write approval, tool-loop bounds, workbench layout and commands, Creation Lab/versioning/handoff, notification persistence and controls, device pairing and role separation, file limits, connector scopes, WhatsApp opt-in/recipient policy and transient web-search retry.
+- Mini-app validation now syntax-checks JavaScript under both new-tab-launcher/ and marketplace/ and invokes the new test suites. The exact-head run is still the acceptance evidence to record after completion.
+
+### Manual acceptance checklist
+
+1. Install the draft extension in ChromeOS/Chrome and inspect the workbench at desktop and narrow widths; verify keyboard shortcuts, activity navigation, focus order, resizing, line gutter, status bar and existing file preview/preflight.
+2. Create a project with several files. Ask Claude to find an unopened file, grep an identifier across the project, read a file that is not attached to chat context, create a folder and stage a multi-file patch. Confirm no write occurs before approval, stale proposals are rejected and rejected/failed writes leave the project unchanged.
+3. Use Creation Lab to create, edit, save, restore, delete and export a draft; close/reopen the page and verify IndexedDB persistence. Run a Recreation Lab experiment and continue its notes into Creation Lab.
+4. Generate notifications while the page is visible and hidden; inspect native alerts, persistent history, unread badge, filtering, dismiss and clear.
+5. Configure the Vercel Upstash environment and deploy the API to a preview. Pair the iPhone XS Max using the private link; test the one-hour expiration, disconnect/reconnect, chat round-trip, small/large files, interrupted transfers, Wi-Fi/mobile data and a restrictive network. Record that STUN-only networking may need TURN.
+6. Register Google and X OAuth applications using the redirect URI displayed by Connector Hub. Test PKCE/state handling, read-only scopes, token expiration, disconnect and settings backup exclusion. Meta/Instagram remains out of scope until its official developer setup is completed.
+7. Configure a WhatsApp Business sender, approved template, server recipient and confirmed opt-in in Vercel; test an explicit alert, rate limit, disabled toggle, missing credentials and provider rejection. Confirm no personal WhatsApp Web automation exists.
+8. Review all new and existing CI results on the exact final PR head. No production deploy or merge until the user has reviewed the installed extension and completed the required device checks.
+
+**Acceptance rule:** CI can prove source contracts, syntax and simulated behaviours, but cannot certify an actual ChromeOS/iPhone session, OAuth app registration, WhatsApp Business delivery, network traversal or visual polish. Keep PR #66 draft/unmerged and the production alias untouched until those manual checks and explicit release approval are complete.
