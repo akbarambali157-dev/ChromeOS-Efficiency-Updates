@@ -12,7 +12,9 @@
     "alarms",
     "system.memory",
     "bookmarks",
-    "history"
+    "history",
+    "notifications",
+    "identity"
   ],
   "host_permissions": [
     "<all_urls>"
