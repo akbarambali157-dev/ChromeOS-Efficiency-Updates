@@ -923,3 +923,7 @@ body.cc .preflight-item p{margin:2px 0;color:var(--cc-text-muted,#a8bacb)}
 
 .workspace-permission{display:flex!important;align-items:flex-start;gap:9px;color:#c6d2e0!important;font-size:12px!important;line-height:1.45}
 .workspace-permission input[type=checkbox]{display:inline-block!important;width:16px!important;height:16px;flex:0 0 16px;margin:2px 0 0;accent-color:#7fd1b9}
+
+.workspace-notification-toast{position:fixed;z-index:10000;right:22px;bottom:22px;width:min(430px,calc(100vw - 36px));max-height:120px;overflow:auto;padding:13px 15px;border:1px solid var(--ui-accent,#86d8c1);border-radius:13px;background:var(--ui-surface,var(--panel,#151f2a));color:var(--ui-text,var(--text,#e9f0f5));box-shadow:0 16px 44px rgba(0,0,0,.32);font:12px/1.5 inherit;text-align:left;cursor:pointer}
+.workspace-notification-toast[hidden]{display:none}
+.workspace-notification-toast:focus-visible{outline:2px solid var(--ui-accent,#86d8c1);outline-offset:3px}
