@@ -1,7 +1,7 @@
 /* Consent-bound bridge between the local Claude page and the paired companion tab. */
 (function(g){
 'use strict';
-var lastMessageId='',lastFileId='';
+var lastMessageId='',lastFileId='',ready=false,pendingMessage=null,pendingFile=null;
 function get(keys){return new Promise(function(resolve,reject){chrome.storage.local.get(keys,function(value){if(chrome.runtime.lastError)return reject(new Error(chrome.runtime.lastError.message));resolve(value||{});});});}
 function set(values){return new Promise(function(resolve,reject){chrome.storage.local.set(values,function(){if(chrome.runtime.lastError)return reject(new Error(chrome.runtime.lastError.message));resolve();});});}
 function settings(){return get(['ccCompanionSettings']).then(function(value){return value.ccCompanionSettings||{allowPhoneMessages:false,sendAssistantReplies:false};});}
@@ -12,6 +12,7 @@ function sendAssistant(text){
 function notify(title,detail,level,key){if(g.CCNotifications)g.CCNotifications.add({title:title,detail:detail,level:level||'info',source:'companion',dedupeKey:key||''}).catch(function(){});}
 function emitMessage(message){
  if(!message||!message.id||message.id===lastMessageId)return Promise.resolve(false);
+ if(!ready){pendingMessage=message;return Promise.resolve(false);}
  lastMessageId=message.id;
  return settings().then(function(config){
   if(config.allowPhoneMessages){g.dispatchEvent(new CustomEvent('cc-companion-message',{detail:{id:message.id,text:String(message.text||'').slice(0,4000),createdAt:message.createdAt||Date.now()}}));notify('Message received from your iPhone','A paired-phone message was handed to Claude because you enabled that permission.','info','phone-message:'+message.id);}
@@ -21,6 +22,7 @@ function emitMessage(message){
 }
 function emitFile(file){
  if(!file||!file.id||file.id===lastFileId)return Promise.resolve(false);
+ if(!ready){pendingFile=file;return Promise.resolve(false);}
  lastFileId=file.id;
  g.dispatchEvent(new CustomEvent('cc-companion-file',{detail:file}));
  notify('File received from your iPhone','A file is ready for you to save or import into the current project.','info','phone-file:'+file.id);
@@ -32,6 +34,13 @@ function onStorage(changes,area){
  if(changes.ccCompanionIncomingFile&&changes.ccCompanionIncomingFile.newValue)emitFile(changes.ccCompanionIncomingFile.newValue);
 }
 if(chrome&&chrome.storage&&chrome.storage.onChanged)chrome.storage.onChanged.addListener(onStorage);
-g.CCCompanionBridge=Object.freeze({sendAssistant:sendAssistant,getSettings:settings,test:Object.freeze({onStorage:onStorage,emitMessage:emitMessage,emitFile:emitFile})});
-get(['ccCompanionInbox','ccCompanionIncomingFile','ccCompanionLastInboxDelivered','ccCompanionLastFileDelivered']).then(function(v){if(v.ccCompanionInbox&&v.ccCompanionInbox.id!==v.ccCompanionLastInboxDelivered)emitMessage(v.ccCompanionInbox);if(v.ccCompanionIncomingFile&&v.ccCompanionIncomingFile.id!==v.ccCompanionLastFileDelivered)emitFile(v.ccCompanionIncomingFile);}).catch(function(e){notify('Phone companion inbox unavailable','Pending phone messages or files could not be checked. '+String(e&&e.message||'').slice(0,180),'warning','phone-inbox-load-error');});
+function activate(){
+ ready=true;var message=pendingMessage,file=pendingFile;pendingMessage=null;pendingFile=null;
+ return get(['ccCompanionInbox','ccCompanionIncomingFile','ccCompanionLastInboxDelivered','ccCompanionLastFileDelivered']).then(function(v){
+  if(!message&&v.ccCompanionInbox&&v.ccCompanionInbox.id!==v.ccCompanionLastInboxDelivered)message=v.ccCompanionInbox;
+  if(!file&&v.ccCompanionIncomingFile&&v.ccCompanionIncomingFile.id!==v.ccCompanionLastFileDelivered)file=v.ccCompanionIncomingFile;
+  return Promise.all([message?emitMessage(message):false,file?emitFile(file):false]);
+ }).catch(function(e){notify('Phone companion inbox unavailable','Pending phone messages or files could not be checked. '+String(e&&e.message||'').slice(0,180),'warning','phone-inbox-load-error');});
+}
+g.CCCompanionBridge=Object.freeze({sendAssistant:sendAssistant,getSettings:settings,activate:activate,test:Object.freeze({onStorage:onStorage,emitMessage:emitMessage,emitFile:emitFile})});
 })(window);
