@@ -50,7 +50,7 @@ jobs:
           set -euo pipefail
           while IFS= read -r -d '' file; do
             node --check "$file"
-          done < <(find new-tab-launcher -type f -name '*.js' -print0)
+          done < <(find new-tab-launcher marketplace -type f -name '*.js' -print0)
       - name: Test Project Atlas diagnostics core
         run: node scripts/test-diagnostics-core.mjs
       - name: Test Project Atlas page and selector contracts
@@ -59,7 +59,7 @@ jobs:
         run: node scripts/test-ai-response.mjs
       - name: Test provider-specific model effort capabilities
         run: node scripts/test-model-effort.mjs
-      - name: Test scoped project folder tool adapter
+      - name: Test project-wide internal and external workspace tools
         run: node scripts/test-project-tools.mjs
       - name: Test Parallel Search response handling
         run: node scripts/test-parallel-search.mjs
@@ -133,6 +133,18 @@ jobs:
         run: node scripts/test-claude-project-context-inspector.mjs
       - name: Test main-chat project-tool loop behavior
         run: node scripts/test-claude-main-chat-tool-loop.mjs
+      - name: Test VS Code-inspired Claude workbench and command palette
+        run: node scripts/test-claude-workbench.mjs
+      - name: Test Creation Lab versioning and Recreation Lab handoff
+        run: node scripts/test-claude-creation-lab.mjs
+      - name: Test persistent notifications and native alerts
+        run: node scripts/test-launcher-notifications.mjs
+      - name: Test device companion, pairing security and WhatsApp Business
+        run: node scripts/test-claude-integrations.mjs
+      - name: Test OAuth connectors and opt-in alerts
+        run: node scripts/test-claude-connectors.mjs
+      - name: Test web research retry and terminal errors
+        run: node scripts/test-claude-research-retry.mjs
       - name: Validate AI Team run guard and design
         run: node scripts/test-claude-ai-team-guard-and-design.mjs
       - name: Test project-folder tool adapter runtime
