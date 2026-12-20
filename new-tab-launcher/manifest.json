@@ -13,7 +13,6 @@
     "system.memory",
     "bookmarks",
     "history",
-    "notifications",
     "identity"
   ],
   "host_permissions": [
@@ -72,5 +71,8 @@
       "run_at": "document_idle",
       "all_frames": false
     }
+  ],
+  "optional_permissions": [
+    "notifications"
   ]
 }
