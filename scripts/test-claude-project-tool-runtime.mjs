@@ -47,5 +47,5 @@ assert.ok(tools.getProposal(ext.proposalId));await tools.rejectProposal(ext.prop
 await assert.rejects(()=>tools.execute(app,'unknown_tool',{}),/Unknown project tool/);
 await assert.rejects(()=>tools.execute({getProjectInfo:()=>null},'project_folder_status',{}),/Open a project/);
 const noFolderSandbox={window:{},Date,Promise,Error,JSON,String,Math};vm.runInNewContext(adapterSource,noFolderSandbox);
-await assert.rejects(()=>noFolderSandbox.window.CCProjectTools.execute(app,'project_folder_status',{}),/Project folder tools are not loaded/);
+await assert.rejects(()=>noFolderSandbox.window.CCProjectTools.execute(app,'project_folder_status',{}),/Project[- ]folder tools are not loaded/);
 console.log('Internal workspace and external project tool adapter runtime tests passed.');
