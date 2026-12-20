@@ -572,7 +572,7 @@ function checkMarketplaceUpdates(force) {
         updatedAppCount: changes.updatedAppCount,
         newApps: changes.newApps,
         updatedApps: changes.updatedApps,
-        summary: makeMarketplaceSummary(catalogue.catalogueVersion, changes, catalogueOnly)
+        summary: preservePending && priorState.summary ? priorState.summary : makeMarketplaceSummary(catalogue.catalogueVersion, changes, catalogueOnly)
       };
       return chrome.storage.local.set({
         launcherMarketplaceCatalogue: apps,
