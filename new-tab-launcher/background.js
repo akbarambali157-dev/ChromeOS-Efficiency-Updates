@@ -486,6 +486,10 @@ function catalogueChanges(previous, current) {
       if (app.status !== 'planned') newApps.push({ id: app.id, name: app.name, version: app.version });
       return;
     }
+    if (old.status === 'planned' && app.status !== 'planned') {
+      newApps.push({ id: app.id, name: app.name, version: app.version });
+      return;
+    }
     if (compareMarketplaceVersions(app.version, old.version) > 0) {
       updatedApps.push({ id: app.id, name: app.name, fromVersion: old.version, version: app.version });
     }
