@@ -141,6 +141,8 @@ jobs:
         run: node scripts/test-launcher-notifications.mjs
       - name: Test device companion, pairing security and WhatsApp Business
         run: node scripts/test-claude-integrations.mjs
+      - name: Test queued instructions, exact-path approvals, offline LAN and phone push
+        run: node scripts/test-claude-mobile-workflows.mjs
       - name: Test OAuth connectors and opt-in alerts
         run: node scripts/test-claude-connectors.mjs
       - name: Test web research retry and terminal errors
