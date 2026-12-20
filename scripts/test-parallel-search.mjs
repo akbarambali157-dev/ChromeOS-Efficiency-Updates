@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 const source=fs.readFileSync(new URL('../new-tab-launcher/claude-app-parallel-search.js',import.meta.url),'utf8');
-const box={window:{}};vm.runInNewContext(source,box);const api=box.window.CCParallelSearch;
+const box={window:{},setTimeout:function(fn){fn();return 1;}};vm.runInNewContext(source,box);const api=box.window.CCParallelSearch;
 const payload={search_id:'search_test',session_id:'session_test',results:[{title:'Official source',url:'https://example.com/docs',excerpts:['Relevant passage']},{title:'Second source',url:'https://example.org',excerpts:[{text:'Another passage'}]}],warnings:[],usage:[]};
 const parsed=api.parseResponse(200,JSON.stringify(payload),{contentType:'application/json',requestId:'req-1'});
 assert.equal(parsed.results.length,2);assert.equal(parsed.results[0].title,'Official source');assert.equal(parsed.results[1].excerpts[0],'Another passage');assert.equal(parsed.search_id,'search_test');
@@ -15,4 +15,17 @@ assert.throws(()=>api.parseResponse(200,JSON.stringify({error:{message:'Invalid 
 assert.throws(()=>api.parseResponse(200,JSON.stringify({ok:true})),e=>e.kind==='invalid_shape'&&/results array/.test(e.message));
 assert.throws(()=>api.parseResponse(200,JSON.stringify({results:[{title:'No URL',excerpts:['text']}]})),e=>e.kind==='invalid_results');
 assert.throws(()=>api.parseResponse(503,'upstream unavailable'),e=>e.kind==='http_error'&&e.status===503);
-console.log('Parallel Search response handling tests passed.');
+
+let attempt=0;
+const retried=await api.retry(()=>{attempt++;if(attempt<3){const e=new Error('temporary upstream failure');e.status=503;throw e;}return 'ok';},{maxAttempts:3,baseDelayMs:100});
+assert.equal(retried,'ok');assert.equal(attempt,3,'503 should get two bounded retries');
+let authAttempts=0;
+await assert.rejects(api.retry(()=>{authAttempts++;const e=new Error('unauthorized');e.status=401;throw e;},{maxAttempts:4}),/unauthorized/);
+assert.equal(authAttempts,1,'authentication errors must not be retried');
+let rateAttempts=0;
+assert.equal(await api.retry(()=>{rateAttempts++;if(rateAttempts===1){const e=new Error('rate limited');e.status=429;throw e;}return 'recovered';},{maxAttempts:3}),'recovered');
+assert.equal(rateAttempts,2,'429 should be retried once on successful recovery');
+let networkAttempts=0;
+assert.equal(await api.retry(()=>{networkAttempts++;if(networkAttempts===1){const e=new Error('offline');e.status=0;throw e;}return 'online';},{maxAttempts:3}),'online');
+assert.equal(networkAttempts,2,'network errors should receive a bounded retry');
+\nconsole.log('Parallel Search parsing and bounded retry tests passed.');
