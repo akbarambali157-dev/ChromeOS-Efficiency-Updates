@@ -509,11 +509,11 @@
       });
     });
   }
-  function renderChatFolderProposal(proposalId) {
+  function renderChatFolderProposal(proposalId,forceReview) {
     var proposal=window.CCProjectTools&&window.CCProjectTools.getProposal(proposalId),log=$('chatLog');
     if(!proposal||!log)return;
-    autoApplyProposalIfEnabled(proposalId).then(function(applied){
-      if(applied)return;
+    (forceReview?Promise.resolve(false):autoApplyProposalIfEnabled(proposalId)).then(function(applied){
+      if(applied&&applied.applied)return;
       var wrap=document.createElement('article');wrap.className='workspace-card chat-folder-proposal';
       var head=document.createElement('h3');head.textContent='Review project file proposal · '+proposal.path;wrap.appendChild(head);
       var meta=document.createElement('p');meta.textContent=proposal.kind==='create'?'New file':'Edit existing file';wrap.appendChild(meta);
@@ -522,7 +522,7 @@
       var actions=document.createElement('div');actions.className='workspace-actions';
       var apply=document.createElement('button');apply.type='button';apply.className='primary';apply.textContent='Apply reviewed change';
       var reject=document.createElement('button');reject.type='button';reject.className='ghost';reject.textContent='Reject proposal';
-      var note=document.createElement('span');note.className='status';note.textContent='No file is written until you approve.';
+      var note=document.createElement('span');note.className='status';note.textContent=forceReview?'Automatic apply failed. Review and retry manually.':'No file is written until you approve.';
       apply.addEventListener('click',function(){apply.disabled=true;window.CCProjectTools.applyProposal(proposalId).then(function(result){note.textContent='Applied '+result.path+'.';apply.hidden=true;reject.hidden=true;}).catch(function(e){note.textContent=e.message||'Could not apply proposal.';note.className='status err';apply.disabled=false;if(window.CCNotifications)window.CCNotifications.add({title:'File change was not applied',detail:String(e.message||'The reviewed file write failed.').slice(0,220),level:'error',source:'file-write'});});});
       reject.addEventListener('click',function(){window.CCProjectTools.rejectProposal(proposalId);note.textContent='Proposal rejected. No file was changed.';apply.hidden=true;reject.hidden=true;});
       actions.appendChild(apply);actions.appendChild(reject);actions.appendChild(note);wrap.appendChild(actions);log.appendChild(wrap);log.scrollTop=log.scrollHeight;
@@ -543,7 +543,7 @@
         var meta=null;try{meta=typeof result==='string'?JSON.parse(result):result;}catch(ignore){}
         var proposalFlow=meta&&meta.proposalId?autoApplyProposalIfEnabled(meta.proposalId).then(function(applied){
           if(applied&&applied.applied)result=JSON.stringify({status:'applied',path:applied.path,autoAppliedByUserPermission:true,approvalRequired:false});
-          else if(applied&&applied.failed)result=JSON.stringify({status:'write_failed',path:meta.path,error:applied.error,approvalRequired:false});
+          else if(applied&&applied.failed){result=JSON.stringify({status:'write_failed',path:meta.path,error:applied.error,approvalRequired:true});renderChatFolderProposal(meta.proposalId,true);}
           else renderChatFolderProposal(meta.proposalId);
         }):Promise.resolve();
         return proposalFlow.then(function(){
