@@ -28,6 +28,8 @@ assert.ok(player.includes("indexedDB.open('launcher-jukebox'"),'Audio files must
 assert.ok(player.includes('.put(t)'),'Local music must be persisted');
 assert.ok(player.includes('launcherThemeMusic'),'Theme soundtrack assignments must persist');
 assert.ok(player.includes('announce(true)'),'Track completion must emit a now-playing event');
+assert.ok(player.includes('track-edit-form'),'Track metadata editor should be inline rather than a browser prompt');
+assert.ok(overlay.includes("setAttribute('aria-live','polite')"),'Now-playing announcements should be exposed accessibly');
 assert.ok(overlay.includes('JUST FINISHED'),'Overlay must show a completed-track state');
 assert.ok(overlay.includes('left:18px;bottom:18px'),'Now-playing card must appear at bottom-left');
 assert.ok(overlay.includes('discRoll'),'Now-playing card must use a rolling disc');
