@@ -57,7 +57,7 @@
   $('asMin').addEventListener('change', saveAS);
 
   /* ---------- Backup ---------- */
-  var KEYS = ['layoutPrefs', 'accessibilityPrefs', 'customPalette', 'wallpaperCollections', 'activeWallpaperCollection', 'wallpaperRotation', 'wallpaperRotationIndex', 'shortcuts', 'workspaces', 'activeWorkspace', 'note', 'tasks', 'sessions', 'ccSessions', 'darkMode', 'darkSkip', 'autoSuspend', 'theme', 'themeMode', 'weather', 'wallMode', 'motion', 'assistant', 'ccFiles', 'ccLogs', 'launcherMarketplaceInstalled', 'launcherMarketplaceFavourites', 'launcherMarketplaceProfile', 'uiPreferences', 'launcherSoundscape', 'launcherThemePacks', 'activeThemePack'];
+  var KEYS = ['layoutPrefs', 'accessibilityPrefs', 'customPalette', 'wallpaperCollections', 'activeWallpaperCollection', 'wallpaperRotation', 'wallpaperRotationIndex', 'wallpaperRotationLast', 'wallpaperPhotoCurrent', 'shortcuts', 'workspaces', 'activeWorkspace', 'note', 'tasks', 'sessions', 'ccSessions', 'darkMode', 'darkSkip', 'autoSuspend', 'theme', 'themeMode', 'weather', 'wallMode', 'motion', 'assistant', 'ccFiles', 'ccLogs', 'launcherMarketplaceInstalled', 'launcherMarketplaceFavourites', 'launcherMarketplaceProfile', 'uiPreferences', 'launcherSoundscape', 'launcherThemePacks', 'activeThemePack', 'launcherThemeMusic', 'launcherNowPlayingEnabled'];
   var MINI_APP_VERSIONS = {
     'research-library':'1.0.0','pdf-reader':'1.0.0','citation-manager':'1.0.0',
     'focus-timer':'1.0.0','markdown-editor':'1.0.0','json-studio':'1.0.0',
