@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+
+const base='new-tab-launcher/';
+const read=(name)=>fs.readFileSync(base+name,'utf8');
+const manifest=JSON.parse(read('manifest.json'));
+const jukebox=read('jukebox.html');
+const player=read('jukebox.js');
+const overlay=read('now-playing.js');
+const popup=read('popup.html');
+const popupJs=read('popup.js');
+const home=read('newtab.html');
+const look=read('home-look.js');
+const theme=read('theme.js');
+const darkCss=read('dark.css');
+const darkDetect=read('dark-detect.js');
+const sound=read('soundscape.js');
+const styles=read('jukebox.css');
+
+assert.ok(manifest.content_scripts.some((entry)=>entry.js.includes('now-playing.js')&&entry.matches.includes('https://*/*')),
+  'Now-playing overlay must be registered on websites');
+assert.match(popup,/id="pJukebox"/,'Extension popup must provide a Jukebox entry');
+assert.match(popupJs,/chrome.runtime.getURL('jukebox.html')/,'Popup must open the Jukebox extension page');
+assert.match(jukebox,/id="musicFiles"/,'Jukebox must allow local audio selection');
+assert.match(jukebox,/id="themeTarget"/,'Jukebox must support soundtrack assignments by theme');
+assert.match(jukebox,/id="playThemeTrack"/,'Assigned theme music must be user-startable');
+assert.match(player,/indexedDB.open('launcher-jukebox'/,'Audio files must be stored locally in IndexedDB');
+assert.match(player,/store.put(t)/,'Local music must be persisted');
+assert.match(player,/launcherThemeMusic/,'Theme soundtrack assignments must persist');
+assert.match(player,/announce(true)/,'Track completion must emit a now-playing event');
+assert.match(overlay,/JUST FINISHED/,'Overlay must show a completed-track state');
+assert.match(overlay,/left:18px;bottom:18px/,'Now-playing card must appear at bottom-left');
+assert.match(overlay,/discRoll/,'Now-playing card must use a rolling disc');
+assert.match(overlay,/navigator.mediaSession/,'Website Media Session metadata should be used when available');
+assert.match(overlay,/addEventListener('ended'/,'Website media completion should also trigger the overlay');
+assert.match(look,/launcher-wallpapers/,'Personal wallpaper images must use local IndexedDB');
+assert.match(look,/photo:/,'Wallpaper collection must support photo references');
+assert.match(look,/wallCollectionPhotos/,'Users must be able to select multiple wallpaper photos');
+assert.match(theme,/Math.random()/,'Automatic wallpaper selection must be random');
+assert.match(theme,/wallpaperRotationLast/,'Random rotation must remember the previous choice');
+assert.match(home,/id="keySoundMode"/,'Home must expose keyboard sound modes');
+assert.match(home,/id="keyMapGrid"/,'Home must expose per-key mapping controls');
+assert.match(sound,/function playSearch/,'Search field interaction must have audio feedback');
+assert.match(sound,/Math.pow(2,offset/12)/,'Varied keys must use subtle semitone changes, not octave jumps');
+assert.doesNotMatch(darkCss,/filter:s*invert/,'Dark mode must not invert the entire page or artwork');
+assert.match(darkCss,/data-ld-dark-bg/,'Dark mode must use targeted surface styling');
+assert.match(darkDetect,/toneVisibleElements/,'Dark mode should adapt discovered light surfaces');
+assert.match(styles,/@media(prefers-reduced-motion:reduce)/,'Jukebox animation must respect reduced motion');
+assert.doesNotMatch(player,/fetchs*(|XMLHttpRequest|sendBeacon/,'Local music must not be uploaded or sent to remote services');
+
+console.log('Jukebox, website now-playing, photo wallpaper, keyboard customization and site dark-mode contracts passed.');
