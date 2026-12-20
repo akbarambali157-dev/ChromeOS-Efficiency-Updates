@@ -133,3 +133,20 @@ body.cc .chat-queue-copy small{font-size:9px;color:#83a2bb;letter-spacing:.08em}
 body.cc .chat-queue-copy span{font-size:11px;color:#e0e9f0;overflow-wrap:anywhere}
 body.cc .chat-queue-remove{flex:0 0 auto;padding:4px 7px;min-height:26px;font-size:10px;border:1px solid #475b6b;border-radius:5px;background:transparent;color:#b5c6d3}
 body.cc .chat-queue-remove:hover{background:#26394a;color:#fff}
+
+
+/* Safe, path-scoped file approval controls and user-choice cards. */
+body.cc .file-edit-allowlist{margin:10px 14px;padding:12px;border:1px solid #405569;border-radius:9px;background:#121d28}
+body.cc .file-edit-allowlist-heading{font-size:12px;font-weight:750;color:#dce8f1}
+body.cc .file-edit-allowlist-note,.file-edit-allowlist-empty{font-size:11px;line-height:1.5;color:#9fb1c1}
+body.cc .file-edit-allow-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid #304252}
+body.cc .file-edit-allow-path{min-width:0;overflow-wrap:anywhere;color:#d9e7f1;font-size:11px}
+body.cc .file-edit-allow-row button{flex:0 0 auto;min-height:27px;padding:4px 8px;font-size:10px}
+body.cc .workspace-choice-card{padding:13px;border:1px solid #47637a;border-radius:10px;background:#172431;margin:10px 0}
+body.cc .workspace-choice-card h3{font-size:13px;margin:0 0 5px;color:#dceaf4}
+body.cc .workspace-choice-card>p{font-size:11px;color:#aebdcb;line-height:1.45}
+body.cc .workspace-choice-options{display:grid;gap:6px;margin-top:9px}
+body.cc .workspace-choice-option{display:flex;align-items:center;justify-content:flex-start;min-height:38px;padding:8px 10px;border:1px solid #3a5266;border-radius:7px;background:#1c2c39;color:#e4edf5;text-align:left;font-size:11px}
+body.cc .workspace-choice-option.recommended{border-color:#82b5db;background:#1d3548}
+body.cc .workspace-choice-option:focus-visible{outline:2px solid #9dceef;outline-offset:2px}
+body.cc .workspace-choice-option.chosen{background:#294a3f;border-color:#75b99b}
