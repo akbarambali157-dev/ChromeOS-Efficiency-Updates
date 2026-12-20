@@ -413,7 +413,7 @@ These are strategic milestones, not tasks to start before Phases 0–11 are prio
 
 ## 7. Phase 3 extension — Vercel mini-app catalogue updates and user notification
 
-**Status:** Implemented on draft PR #66. CI run #651 passed 53/53 steps on the pre-final edge-case commit; final status-transition regression and this addendum require a fresh full workflow run. The PR remains open, draft and unmerged.
+**Status:** Implemented on draft PR #66. CI run #653 passed all 53/53 steps on code head `f0c4e1958de3ebc451963ebac1b398d2f0757607`, including the planned-to-live transition regression. The PR remains open, draft and unmerged.
 
 ### Production resource source audited
 - Vercel project: `chromeos-efficiency-marketplace`.
@@ -433,7 +433,7 @@ These are strategic milestones, not tasks to start before Phases 0–11 are prio
 
 ### Validation and manual acceptance
 - Added `scripts/test-marketplace-updates.mjs`, wired into Mini-app validation. It covers the Vercel source, scheduler/message/badge, notification lifecycle/accessibility, catalogue validation/rollback policy and bundled-code-only installation model.
-- The full workflow run #651 passed 53/53 steps before the final planned-to-live transition edge-case assertion was added. A new complete run must pass on the exact final head before this addendum is marked CI-accepted.
+- The full workflow run #653 passed 53/53 steps on the final feature and test head. The marketplace update, Home, Theme Store, soundscape, Jukebox and existing project/workspace suites all passed; no failed steps.
 - Manual ChromeOS UI review, notification timing, real-network offline recovery and any release deployment were not performed in this environment. This branch is not live in Vercel production; the extension feature reaches users only after the PR is accepted and a new extension build is released.
 - No production Vercel deployment was attempted or modified in this task.
 
