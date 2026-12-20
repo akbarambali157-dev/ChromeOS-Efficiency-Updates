@@ -21,15 +21,15 @@ assert.match(extensionScript,/createOffer/);
 assert.match(extensionScript,/createAnswer/);
 assert.match(extensionScript,/arrayBuffer/);
 assert.match(extensionScript,/bufferedAmountLowThreshold/);
-assert.doesNotMatch(extensionScript,/fetch\\s*\\(|XMLHttpRequest|new\\s+WebSocket/,'file data must not be sent through a cloud relay');
-assert.doesNotMatch(extensionScript,/chrome\\.notifications/,'companion does not add background notification permission');
+assert.doesNotMatch(extensionScript,/fetch\s*\(|XMLHttpRequest|new\s+WebSocket/,'file data must not be sent through a cloud relay');
+assert.doesNotMatch(extensionScript,/chrome\.notifications/,'companion does not add background notification permission');
 assert.match(extensionPage,/allowPhoneMessages/);
 assert.match(extensionPage,/sendAssistantReplies/);
 assert.match(phonePage,/id="answerOffer"/);
 assert.match(phonePage,/maximum 2 MiB/);
 assert.match(phonePage,/exchange the signal text privately/);
 assert.match(pwa.start_url,/role=phone/);
-assert.match(sw,/addAll\\(ASSETS\\)/);
+assert.match(sw,/addAll\(ASSETS\)/);
 
 assert.match(bridge,/config.allowPhoneMessages/);
 assert.match(bridge,/config.sendAssistantReplies/);
