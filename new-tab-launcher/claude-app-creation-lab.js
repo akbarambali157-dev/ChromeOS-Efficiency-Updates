@@ -1,7 +1,7 @@
 /* Creation Lab — a local-first workbench for drafting and versioning text/code assets. */
 (function(g){
 'use strict';
-var app=null,root=null,active=false,dbPromise=null,currentId='',currentVersion='',busy=false,ui=null;
+var app=null,root=null,active=false,dbPromise=null,currentId='',currentVersion='',currentCreatedAt=Date.now(),busy=false,ui=null;
 var TYPES=['document','story','article','research brief','website plan','code','lesson','presentation outline','creative brief','email'];
 function el(tag,text,cls){var n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
 function clean(value,max){return String(value||'').trim().slice(0,max);}
@@ -20,7 +20,7 @@ function openDb(){
 }
 function requestValue(req){return new Promise(function(resolve,reject){req.onsuccess=function(){resolve(req.result);};req.onerror=function(){reject(req.error||new Error('Local database request failed.'));};});}
 function allDrafts(){return openDb().then(function(db){return requestValue(db.transaction('drafts','readonly').objectStore('drafts').getAll());});}
-function versionsFor(id){return openDb().then(function(db){return requestValue(db.transaction('versions','readonly').objectStore('versions').getAll());}).then(function(all){return all.filter(function(v){return v.draftId===id;}).sort(function(a,b){return b.createdAt-a.createdAt;}).slice(0,30);});}
+function versionsFor(id){return openDb().then(function(db){return requestValue(db.transaction('versions','readonly').objectStore('versions').getAll());}).then(function(all){return all.filter(function(v){return v.draftId===id;}).sort(function(a,b){return b.createdAt-a.createdAt;});});}
 function saveRecord(record){
  return openDb().then(function(db){return new Promise(function(resolve,reject){
   var tx=db.transaction(['drafts','versions'],'readwrite'),stamp=Date.now(),copy=Object.assign({},record,{updatedAt:stamp});
@@ -53,7 +53,7 @@ function renderVersions(){
  if(!currentId){ui.versions.textContent='';var o=el('option','Save a draft to create history');o.value='';ui.versions.appendChild(o);return;}
  versionsFor(currentId).then(function(items){
   if(!active)return;ui.versions.textContent='';var first=el('option','Version history · '+items.length);first.value='';ui.versions.appendChild(first);
-  items.forEach(function(v){var o=el('option',new Date(v.createdAt).toLocaleString()+' · '+(v.content.length.toLocaleString()+' chars'));o.value=v.id;ui.versions.appendChild(o);});
+  items.slice(0,30).forEach(function(v){var o=el('option',new Date(v.createdAt).toLocaleString()+' · '+(v.content.length.toLocaleString()+' chars'));o.value=v.id;ui.versions.appendChild(o);});
  }).catch(function(e){setStatus('Could not load version history: '+e.message,true);});
 }
 function build(){
@@ -64,13 +64,13 @@ function build(){
  var typeLabel=el('label','Creation type');ui.type=document.createElement('select');TYPES.forEach(function(t){var o=el('option',t);o.value=t;ui.type.appendChild(o);});typeLabel.appendChild(ui.type);fields.appendChild(titleLabel);fields.appendChild(typeLabel);
  var briefLabel=el('label','What are you trying to create?');ui.brief=document.createElement('textarea');ui.brief.rows=5;ui.brief.maxLength=12000;ui.brief.placeholder='Describe the goal, audience, constraints, required structure and what a good result looks like.';briefLabel.appendChild(ui.brief);
  var contextRow=el('label',undefined,'creation-context');ui.include=document.createElement('input');ui.include.type='checkbox';ui.include.checked=false;contextRow.appendChild(ui.include);contextRow.appendChild(document.createTextNode('Include currently attached project-file context in this AI request (off by default).'));
- var actions=el('div',undefined,'workspace-actions');ui.generate=el('button','Generate draft','primary');ui.generate.type='button';ui.save=el('button','Save version','ghost');ui.save.type='button';ui.newButton=el('button','New draft','ghost');ui.newButton.type='button';ui.exportButton=el('button','Export file','ghost');ui.exportButton.type='button';actions.appendChild(ui.generate);actions.appendChild(ui.save);actions.appendChild(ui.newButton);actions.appendChild(ui.exportButton);
+ var actions=el('div',undefined,'workspace-actions');ui.generate=el('button','Generate draft','primary');ui.generate.type='button';ui.save=el('button','Save version','ghost');ui.save.type='button';ui.newButton=el('button','New draft','ghost');ui.newButton.type='button';ui.exportButton=el('button','Export file','ghost');ui.exportButton.type='button';ui.deleteButton=el('button','Delete draft','ghost');ui.deleteButton.type='button';actions.appendChild(ui.generate);actions.appendChild(ui.save);actions.appendChild(ui.newButton);actions.appendChild(ui.exportButton);actions.appendChild(ui.deleteButton);
  var outputLabel=el('label','Draft editor');ui.output=document.createElement('textarea');ui.output.rows=20;ui.output.spellcheck=true;ui.output.className='creation-output';ui.output.placeholder='Your generated draft appears here. You can edit it directly before saving or exporting.';outputLabel.appendChild(ui.output);
  var pathLabel=el('label','Project file path (used only when staging a reviewed file)');ui.path=document.createElement('input');ui.path.maxLength=500;ui.path.value='creations/untitled.md';pathLabel.appendChild(ui.path);
  var stageActions=el('div',undefined,'workspace-actions');ui.stage=el('button','Stage in project for review','primary');ui.stage.type='button';stageActions.appendChild(ui.stage);ui.status=el('span','Ready.','status');stageActions.appendChild(ui.status);
  ui.review=el('section',undefined,'creation-review');ui.review.hidden=true;
  shell.appendChild(head);shell.appendChild(bar);shell.appendChild(fields);shell.appendChild(briefLabel);shell.appendChild(contextRow);shell.appendChild(actions);shell.appendChild(outputLabel);shell.appendChild(pathLabel);shell.appendChild(stageActions);shell.appendChild(ui.review);root.appendChild(shell);
- ui.generate.addEventListener('click',generate);ui.save.addEventListener('click',save);ui.newButton.addEventListener('click',newDraft);ui.exportButton.addEventListener('click',exportDraft);ui.stage.addEventListener('click',stageDraft);
+ ui.generate.addEventListener('click',generate);ui.save.addEventListener('click',save);ui.newButton.addEventListener('click',newDraft);ui.exportButton.addEventListener('click',exportDraft);ui.deleteButton.addEventListener('click',deleteDraft);ui.stage.addEventListener('click',stageDraft);
  ui.saved.addEventListener('change',function(){if(ui.saved.value)loadDraft(ui.saved.value);});
  ui.versions.addEventListener('change',restoreVersion);
  ui.title.addEventListener('input',function(){if(ui.path.value==='creations/untitled.md'||!ui.path.value.trim())ui.path.value='creations/'+slug(ui.title.value)+'.md';});
@@ -91,12 +91,12 @@ function generate(){
  }).catch(function(e){setStatus('Generation failed: '+(e.message||e),true);}).then(function(){setBusy(false);});
 }
 function loadDraft(id){
- getDraft(id).then(function(record){if(!record)throw new Error('The saved draft could not be found.');currentId=record.id;ui.title.value=record.title||'';ui.type.value=TYPES.indexOf(record.type)>=0?record.type:'document';ui.brief.value=record.brief||'';ui.output.value=record.content||'';ui.path.value=record.targetPath||('creations/'+slug(record.title)+'.md');ui.review.hidden=true;setStatus('Loaded saved draft.');renderVersions();}).catch(function(e){setStatus('Could not load draft: '+e.message,true);});
+ getDraft(id).then(function(record){if(!record)throw new Error('The saved draft could not be found.');currentId=record.id;currentCreatedAt=record.createdAt||Date.now();ui.title.value=record.title||'';ui.type.value=TYPES.indexOf(record.type)>=0?record.type:'document';ui.brief.value=record.brief||'';ui.output.value=record.content||'';ui.path.value=record.targetPath||('creations/'+slug(record.title)+'.md');ui.review.hidden=true;setStatus('Loaded saved draft.');renderVersions();}).catch(function(e){setStatus('Could not load draft: '+e.message,true);});
 }
 function restoreVersion(){
  var id=ui.versions.value;if(!id)return;openDb().then(function(db){return requestValue(db.transaction('versions','readonly').objectStore('versions').get(id));}).then(function(v){if(!v)throw new Error('This version is no longer available.');ui.title.value=v.title;ui.type.value=TYPES.indexOf(v.type)>=0?v.type:'document';ui.output.value=v.content;setStatus('Restored a previous version in the editor. Save to create a new latest version.');}).catch(function(e){setStatus('Could not restore version: '+e.message,true);});
 }
-function newDraft(){if(busy)return;currentId='';currentVersion='';ui.title.value='';ui.type.value='document';ui.brief.value='';ui.output.value='';ui.path.value='creations/untitled.md';ui.saved.value='';ui.review.hidden=true;renderVersions();setStatus('New unsaved draft.');}
+function newDraft(){if(busy)return;currentId='';currentVersion='';ui.title.value='';ui.type.value='document';ui.brief.value='';ui.output.value='';ui.path.value='creations/untitled.md';ui.saved.value='';ui.review.hidden=true;currentCreatedAt=Date.now();ui.deleteButton.disabled=true;renderVersions();setStatus('New unsaved draft.');}
 function exportDraft(){
  var text=ui.output.value;if(!text.trim())return setStatus('There is no draft to export.',true);
  var ext=ui.type.value==='code'?'txt':'md',name=slug(ui.title.value)+'.'+ext,blob=new Blob([text],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=el('a','Download '+name);a.href=url;a.download=name;a.hidden=true;root.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},30000);setStatus('Export started: '+name);
@@ -114,14 +114,15 @@ function stageDraft(){
  }).catch(function(e){setStatus('Could not prepare project proposal: '+e.message,true);}).then(function(){ui.stage.disabled=false;});
 }
 function importDraft(payload){
- payload=payload||{};if(!ui)build();ui.title.value=clean(payload.title,120)||'Recreation Lab experiment';ui.type.value=TYPES.indexOf(payload.type)>=0?payload.type:'creative brief';ui.brief.value=clean(payload.brief,12000);ui.output.value=String(payload.content||'').slice(0,80000);ui.path.value='creations/'+slug(ui.title.value)+'.md';currentId='';setStatus('Imported from Recreation Lab. Save this as a new Creation Lab draft.');
+ payload=payload||{};if(!ui)build();currentId='';currentCreatedAt=Date.now();ui.title.value=clean(payload.title,120)||'Recreation Lab experiment';ui.type.value=TYPES.indexOf(payload.type)>=0?payload.type:'creative brief';ui.brief.value=clean(payload.brief,12000);ui.output.value=String(payload.content||'').slice(0,80000);ui.path.value='creations/'+slug(ui.title.value)+'.md';currentId='';setStatus('Imported from Recreation Lab. Save this as a new Creation Lab draft.');
  return Promise.resolve();
 }
 function open(appInstance){
  app=appInstance||app;root=document.getElementById('creationLabRoot');if(!root)return Promise.reject(new Error('Creation Lab panel is missing.'));
  active=true;if(!ui)build();setStatus('Loading local drafts…');
- return renderSaved(currentId).then?Promise.resolve():Promise.resolve();
+ return renderSaved(currentId).then(function(){if(currentId)return loadDraft(currentId);setStatus('Your drafts are stored locally on this device.');});
 }
+function deleteDraft(){if(!currentId||!g.confirm('Delete this saved Creation Lab draft and its local versions?'))return;var id=currentId;removeDraft(id).then(function(){currentId='';currentCreatedAt=Date.now();newDraft();renderSaved('');setStatus('Draft and its version history were deleted from this device.');}).catch(function(e){setStatus('Could not delete draft: '+e.message,true);});}
 function suspend(){active=false;}
 g.CCCreationLab=Object.freeze({open:open,suspend:suspend,importDraft:importDraft,test:Object.freeze({types:TYPES.slice(),slug:slug,maxDraftChars:80000,maxBriefChars:12000})});
 })(window);
