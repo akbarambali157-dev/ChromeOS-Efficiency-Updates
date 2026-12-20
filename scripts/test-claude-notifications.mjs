@@ -42,7 +42,7 @@ assert.equal((await api.list()).length,0);
 await api.add({title:'Shareable',detail:'Review this message.'});
 await api.shareWhatsApp((await api.list())[0]);
 assert.equal(tabs.length,1);
-assert.match(tabs[0].url,/^https:\\/\\/wa\\.me\\/\\?text=/);
+const whatsappUrl=new URL(tabs[0].url);assert.equal(whatsappUrl.origin,'https://wa.me');assert.equal(whatsappUrl.pathname,'/');assert.match(whatsappUrl.searchParams.get('text'),/Shareable/);
 assert.match(decodeURIComponent(tabs[0].url),/Shareable/);
 assert.ok(events.some(x=>x.type==='cc-notifications-change'));
 unsubscribe();
