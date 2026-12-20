@@ -32,6 +32,7 @@ assert.ok(background.includes('response.redirected')===false,'Redirect verificat
 assert.ok(background.includes("finalUrl.origin !== expectedUrl.origin"),'Catalogue redirects must stay on the configured Vercel origin');
 assert.ok(background.includes('raw.length > 65536'),'Remote catalogue payload must be size bounded');
 assert.ok(background.includes('appsSeen[app.id]'),'Duplicate app identifiers must be discarded');
+assert.ok(background.includes("old.status === 'planned' && app.status !== 'planned'"),'A planned listing becoming live must trigger an update notice');
 assert.ok(background.includes('A catalogue older than the saved version was rejected'),'A stale catalogue rollback must not replace the current catalogue');
 const updateService=background.slice(background.indexOf('/* ---------- Vercel-hosted mini-app catalogue updates ----------'));
 assert.ok(!updateService.includes('chrome.scripting.executeScript'),'Catalogue metadata must not be injected as executable code');
