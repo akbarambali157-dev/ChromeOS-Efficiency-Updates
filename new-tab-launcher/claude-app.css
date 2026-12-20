@@ -863,3 +863,21 @@ body.cc .preflight-item p{margin:2px 0;color:var(--cc-text-muted,#a8bacb)}
 .msg.ai code{font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
 .msg.ai blockquote{margin:6px 0;padding:2px 9px;border-left:3px solid #40566a;color:#aebdca}
 .msg.ai a{color:#8cc8f0;text-decoration:underline;overflow-wrap:anywhere}
+
+
+/* Persistent workspace notifications */
+.actbtn{position:relative}
+.notification-dot{position:absolute;right:7px;top:7px;width:7px;height:7px;border-radius:50%;background:var(--ui-danger,#e58b82);box-shadow:0 0 0 2px var(--ui-surface,var(--panel,#151f2a))}
+.notification-list{display:grid;gap:10px;max-width:900px}
+.notification-item{min-width:0;padding:14px 16px;border:1px solid var(--ui-border,var(--line));border-left:3px solid var(--ui-muted);border-radius:12px;background:var(--ui-surface,var(--panel));}
+.notification-item.warning{border-left-color:var(--ui-warning,#d6a75d)}
+.notification-item.error{border-left-color:var(--ui-danger,#e58b82)}
+.notification-item.success{border-left-color:var(--ui-success,#86d8c1)}
+.notification-item.read{opacity:.78}
+.notification-item-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.notification-item-head h3{margin:0;font-size:14px;font-weight:650}
+.notification-item-head time{font-size:11px;color:var(--ui-muted,var(--muted))}
+.notification-item p{margin:8px 0 12px;max-width:75ch;color:var(--ui-text,var(--text));font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.notification-item-actions{display:flex;gap:8px;flex-wrap:wrap}
+.notification-item-actions button{min-height:34px}
+@media(max-width:700px){.notification-item{padding:12px}.notification-item-actions button{flex:1 1 110px}}
