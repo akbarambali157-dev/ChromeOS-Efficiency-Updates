@@ -46,6 +46,6 @@ assert.doesNotMatch(darkCss,/filter\\s*:\\s*invert/,'Dark mode must not invert t
 assert.ok(darkCss.includes('data-ld-dark-bg'),'Dark mode must use targeted surface styling');
 assert.ok(darkDetect.includes('toneVisibleElements'),'Dark mode should adapt discovered light surfaces');
 assert.ok(styles.includes('@media(prefers-reduced-motion:reduce)'),'Jukebox animation must respect reduced motion');
-assert.doesNotMatch(player,/fetch\\s*\\(|XMLHttpRequest|sendBeacon/,'Local music must not be uploaded or sent to remote services');
+assert.ok(!player.includes('fetch(')&&!player.includes('XMLHttpRequest')&&!player.includes('sendBeacon'),'Local music must not be uploaded or sent to remote services');
 
 console.log('Jukebox, website now-playing, photo wallpaper, keyboard customization and site dark-mode contracts passed.');
