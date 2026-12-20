@@ -63,7 +63,7 @@
   }
   function chooseWall(id) {
     lset('wallMode', id);
-    chrome.storage.local.set({ wallMode: id });
+    chrome.storage.local.set({ wallMode: id, wallpaperPhotoCurrent: '' });
     window.setWall(id);
     markWall();
   }
@@ -83,7 +83,7 @@
   function photoDelete(id) { return photoDb().then(function(db){return new Promise(function(resolve,reject){var tx=db.transaction('photos','readwrite');tx.objectStore('photos').delete(id);tx.oncomplete=function(){db.close();resolve();};tx.onerror=function(){db.close();reject(tx.error||Error('Could not delete photo.'));};});}); }
   function photoName(id) { return id.indexOf('photo:')===0 ? 'Photo · '+id.slice(6,14) : id; }
   function validEntry(id) { return validWallIds.indexOf(id)>=0 || /^photo:[a-z0-9-]{6,80}$/i.test(id); }
-  function randomEntry(c) { if(!c||!c.wallpapers.length)return null; var current=''; chrome.storage.local.get('wallpaperRotationLast',function(d){current=d.wallpaperRotationLast||'';}); var options=c.wallpapers.filter(function(id){return id!==current;}); if(!options.length)options=c.wallpapers; return options[Math.floor(Math.random()*options.length)]; }
+  function randomEntry(c,callback) { if(!c||!c.wallpapers.length){callback(null);return;} chrome.storage.local.get('wallpaperRotationLast',function(d){var current=d.wallpaperRotationLast||'',options=c.wallpapers.filter(function(id){return id!==current;});if(!options.length)options=c.wallpapers;callback(options[Math.floor(Math.random()*options.length)]);}); }
   function applyEntry(entry) {
     if(/^photo:/.test(entry)) { chrome.storage.local.set({wallpaperPhotoCurrent:entry,wallMode:'custom',wallpaperRotationLast:entry});
       try{localStorage.setItem('wallMode','custom');}catch(e){}
@@ -164,9 +164,7 @@
   });
   function applyCollectionNext() {
     var c = selectedCollection(); if (!c || !c.wallpapers.length) return;
-    var next = randomEntry(c);
-    if (!next) return;
-    applyEntry(next); collectionSay('Randomly selected '+photoName(next)+' from '+c.name+'.');
+    randomEntry(c,function(next){if(!next)return;applyEntry(next);collectionSay('Randomly selected '+photoName(next)+' from '+c.name+'.');});
   }
   $('wallCollectionApply').addEventListener('click', applyCollectionNext);
   $('wallCollectionPhotos').addEventListener('change',function(e){
