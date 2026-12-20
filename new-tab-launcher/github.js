@@ -4,10 +4,15 @@
   var token = '';
 
   function api(path, method) {
-    return window.GitHubApi.request(token, path, {
-      method: method || 'GET',
-      forbiddenMessage: 'GitHub refused that. Check the token has the codespace scope (and repo for pull requests, commits and builds).',
-      notFoundMessage: 'GitHub refused that. Check the token has the codespace scope (and repo for pull requests, commits and builds).'
+    return window.LauncherVault.get(['ghToken']).then(function(saved){
+      var currentToken=saved.ghToken||'';
+      if(!currentToken)throw new Error('GitHub is disconnected or the credential vault is locked. Unlock the vault from Home Settings.');
+      token=currentToken;
+      return window.GitHubApi.request(currentToken,path,{
+        method:method||'GET',
+        forbiddenMessage:'GitHub refused that. Check the token has the codespace scope (and repo for pull requests, commits and builds).',
+        notFoundMessage:'GitHub refused that. Check the token has the codespace scope (and repo for pull requests, commits and builds).'
+      });
     });
   }
   function say(id, msg, err) {
