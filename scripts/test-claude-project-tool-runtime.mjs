@@ -13,18 +13,18 @@ const folderApi={
  proposeWrite:async (id,path,content)=>(calls.push(['propose',id,path,content]),proposals),
  applyProposal:async p=>(calls.push(['apply',p]),{applied:true,path:p.path})
 };
-const app={getProjectInfo:()=>({id:'project-abc',name:'Demo',fileCount:files.length}),getWorkspaceFiles:()=>files.map(f=>({id:f.id,name:f.name,active:f.active,attached:f.attached,characters:f.content.length})),readWorkspaceFile:path=>files.find(f=>f.name===path)||null,getWorkspaceFolders:()=>['docs'],writeWorkspaceFile:(path,content)=>{const f=files.find(f=>f.name===path);if(!f)return false;f.content=content;return true;},createWorkspaceFolder:path=>Promise.resolve(!!path&&!path.includes('..')),importFile:(path,content)=>{files.push({id:'c',name:path,content,active:false,attached:true});return true;}};
+const app={getProjectInfo:()=>({id:'project-abc',name:'Demo',fileCount:files.length}),getWorkspaceFiles:()=>files.map(f=>({id:f.id,name:f.name,active:f.active,attached:f.attached,characters:f.content.length})),readWorkspaceFile:path=>files.find(f=>f.name===path)||null,getWorkspaceFolders:()=>['docs'],writeWorkspaceFile:(path,content)=>{const f=files.find(f=>f.name===path);if(!f)return false;f.content=content;return true;},createWorkspaceFolder:path=>Promise.resolve(!!path&&!path.includes('..')),applyWorkspaceFileChanges:async changes=>{changes.forEach(change=>{const existing=files.find(f=>f.name===change.path);if(change.expectedExists===true&&(!existing||existing.content!==change.expectedBefore))throw new Error('stale baseline');if(change.expectedExists===false&&existing)throw new Error('path exists');if(existing)existing.content=change.content;else files.push({id:'new-'+files.length,name:change.path,content:change.content,active:false,attached:true});});return{saved:true,changedFiles:changes.length};},importFile:(path,content)=>{files.push({id:'c',name:path,content,active:false,attached:true});return true;}};
 const sandbox={window:{CCProjectFolders:folderApi},Date,Promise,Error,JSON,String,Math};
 vm.runInNewContext(adapterSource,sandbox);
 const tools=sandbox.window.CCProjectTools;
 assert.ok(tools,'adapter should install API');
 assert.ok(tools.definitions.some(d=>d.name==='workspace_read_file'),'internal workspace read tool exists');assert.ok(tools.definitions.some(d=>d.name==='workspace_create_folder'),'internal folder creation tool exists');
 assert.ok(tools.definitions.some(d=>d.name==='project_read_file'),'external folder read tool remains');
-assert.equal(JSON.parse(await tools.execute(app,'workspace_status',{})).externalFolderRequired,false);assert.deepEqual(JSON.parse(await tools.execute(app,'workspace_create_folder',{path:'new/nested'})),{created:true,path:'new/nested'});assert.throws(()=>tools.execute(app,'workspace_create_folder',{path:'../bad'}),/Invalid relative folder path/);
+assert.equal(JSON.parse(await tools.execute(app,'workspace_status',{})).externalFolderRequired,false);assert.deepEqual(JSON.parse(await tools.execute(app,'workspace_create_folder',{path:'new/nested'})),{created:true,path:'new/nested'});await assert.rejects(()=>tools.execute(app,'workspace_create_folder',{path:'../bad'}),/Invalid relative folder path/);
 assert.deepEqual(JSON.parse(await tools.execute(app,'workspace_list_files',{})).map(f=>f.name),['instructions.md','src/open.js']);
 assert.equal(JSON.parse(await tools.execute(app,'workspace_read_file',{path:'src/open.js'})).content,'open file content');
 assert.equal(JSON.parse(await tools.execute(app,'workspace_read_file',{path:'instructions.md'})).content,'Follow the instructions.');
-assert.throws(()=>tools.execute(app,'workspace_read_file',{path:'../outside.js'}),/not found|invalid/i);
+await assert.rejects(()=>tools.execute(app,'workspace_read_file',{path:'../outside.js'}),/unsafe|not found|invalid/i);
 const proposal=JSON.parse(await tools.execute(app,'workspace_propose_file',{path:'src/new.js',content:'new file content'}));
 assert.equal(proposal.status,'proposal_ready');assert.equal(proposal.approvalRequired,true);
 assert.equal(files.some(f=>f.name==='src/new.js'),false,'proposed file must not be written before approval');
@@ -32,11 +32,11 @@ assert.ok(tools.getProposal(proposal.proposalId));
 assert.equal(await tools.rejectProposal(proposal.proposalId),true);assert.equal(tools.getProposal(proposal.proposalId),null);
 const proposal2=JSON.parse(await tools.execute(app,'workspace_propose_file',{path:'src/new.js',content:'new file content'}));
 assert.equal((await tools.applyProposal(proposal2.proposalId)).applied,true);
-assert.equal(files.find(f=>f.name==='src/new.js').content,'new file content');const edit=JSON.parse(await tools.execute(app,'workspace_propose_file',{path:'instructions.md',content:'Updated instructions'}));assert.equal(edit.kind,'edit');assert.equal(edit.beforePreview,'Follow the instructions.');assert.equal((await tools.applyProposal(edit.proposalId)).applied,true);assert.equal(files.find(f=>f.name==='instructions.md').content,'Updated instructions');
+assert.equal(files.find(f=>f.name==='src/new.js').content,'new file content');const edit=JSON.parse(await tools.execute(app,'workspace_propose_file',{path:'instructions.md',content:'Updated instructions'}));assert.equal(edit.kind,'edit');assert.equal(edit.preview[0].beforePreview,'Follow the instructions.');assert.equal((await tools.applyProposal(edit.proposalId)).applied,true);assert.equal(files.find(f=>f.name==='instructions.md').content,'Updated instructions');
 assert.equal(tools.getProposal(proposal2.proposalId),null);
-assert.throws(()=>tools.execute(app,'workspace_propose_file',{path:'../escape.js',content:'x'}),/Invalid relative file path/);
+await assert.rejects(()=>tools.execute(app,'workspace_propose_file',{path:'../escape.js',content:'x'}),/Unsafe or unsupported project path|Invalid relative file path/);
 const overwrite=JSON.parse(await tools.execute(app,'workspace_propose_file',{path:'src/open.js',content:'overwrite'}));assert.equal(overwrite.kind,'edit','existing files must be proposed as edits, not rejected');
-assert.throws(()=>tools.execute(app,'workspace_propose_file',{path:'x.js',content:'x'.repeat(1048577)}),/1 MiB/);
+await assert.rejects(()=>tools.execute(app,'workspace_propose_file',{path:'x.js',content:'x'.repeat(1048577)}),/1 MiB/);
 assert.deepEqual(JSON.parse(await tools.execute(app,'project_folder_status',{})),{connected:true,permission:'granted'});
 assert.deepEqual(JSON.parse(await tools.execute(app,'project_list_files',{})),[{path:'notes.md'}]);
 assert.equal(await tools.execute(app,'project_read_file',{path:'notes.md'}),'note content');
@@ -44,8 +44,8 @@ assert.deepEqual(JSON.parse(await tools.execute(app,'project_grep',{query:'needl
 assert.equal(calls.find(x=>x[0]==='search')[3].maxResults,40,'search cap must clamp to 40');
 const ext=JSON.parse(await tools.execute(app,'project_propose_file',{path:'notes.md',content:'new'}));assert.equal(ext.approvalRequired,true);
 assert.ok(tools.getProposal(ext.proposalId));await tools.rejectProposal(ext.proposalId);
-assert.throws(()=>tools.execute(app,'unknown_tool',{}),/Unknown project tool/);
-assert.throws(()=>tools.execute({getProjectInfo:()=>null},'project_folder_status',{}),/Open a project/);
+await assert.rejects(()=>tools.execute(app,'unknown_tool',{}),/Unknown project tool/);
+await assert.rejects(()=>tools.execute({getProjectInfo:()=>null},'project_folder_status',{}),/Open a project/);
 const noFolderSandbox={window:{},Date,Promise,Error,JSON,String,Math};vm.runInNewContext(adapterSource,noFolderSandbox);
-assert.throws(()=>noFolderSandbox.window.CCProjectTools.execute(app,'project_folder_status',{}),/Project folder tools are not loaded/);
+await assert.rejects(()=>noFolderSandbox.window.CCProjectTools.execute(app,'project_folder_status',{}),/Project[- ]folder tools are not loaded/);
 console.log('Internal workspace and external project tool adapter runtime tests passed.');

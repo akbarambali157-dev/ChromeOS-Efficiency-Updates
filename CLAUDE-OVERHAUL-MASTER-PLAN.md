@@ -126,6 +126,23 @@ All six audited open PRs were closed with an individual disposition comment. Non
 11. Use the existing theme catalogue as the palette source. Test all light themes as well as dark modes; avoid hard-coded borders/text that disappear or lose contrast when theme changes.
 
 **Implementation status:** PR #63 established the initial shared tokens; PR #64 extended semantic roles and applied the system to Home and both catalogue surfaces; PR #65 added the shared stylesheet to `app-frame.html` and semantic component overrides to `app-frame.css`, applying those shared roles inside the 40 sandboxed mini-app screens. App-specific workflows and information architecture remain app-owned. **Acceptance gate still open:** verify light/dark themes, keyboard focus, contrast, reduced motion, responsive layouts and cross-surface consistency; preserve existing app/data contracts.
+#### Global personalization, Theme Store and adaptive soundscape extension — PR #66 active
+
+**Status:** Implementation is present on phase1-reference-led-homepage; full CI passed on the previous integration checkpoint. The latest cross-surface styling/test-contract refinement requires one final CI run. This extends Phase 1/3; it is not a new product roadmap phase.
+
+- Load the shared design system and soundscape controller across all 14 extension HTML surfaces. The sandboxed app frame continues to receive visual theme and sound settings through the existing parent-to-frame message; it does not load the privileged theme engine directly.
+- Hydrate global theme, custom accent palette, wallpaper, density, text size, contrast, motion, corner radius, surface treatment, shadow depth and font preferences from extension storage on all regular pages.
+- Extend the shared component contract to common cards, panels, fields, buttons, navigation surfaces, focus states and reduced-motion behavior. Preserve each page’s information architecture and page-specific layout.
+- Add a Themes view as a sibling tab inside the existing Mini-app Store. It provides five local theme packs: Overworld, Terminal Afterdark, Ocean Drift, Arcade Pulse and Quiet Paper. Packs are installable/removable local records; applying a pack sets global theme, wallpaper, interface style and its sound profile. Theme visuals are drawn with local CSS/SVG; no remote theme code or imagery is executed.
+- Add the original Overworld block-built wallpaper and green/sky palette. The art is a new geometric voxel-inspired scene, not copied Minecraft artwork or textures.
+- Add optional, independent sound controls for keyboard, browser interaction and adaptive ambience, with master/ambient/key volume sliders, profile selection, media-aware ambient pause and explicit key/ambience preview. Sounds are generated locally through Web Audio and are disabled until the user opts in.
+- Automatic sound profiles recognise casual browsing and coding contexts, including the built-in Claude coding workspace, code playground/JSON tools, Codespaces and supported browser IDE domains. Key handling classifies event types only; typed content is not collected or transmitted. Site sound injection is registered only after opt-in, uses the existing scripting permission/host access, and is removed when the setting is disabled.
+- Persist global UI/audio preferences and installed theme-pack IDs in the existing local backup/restore path. Keep the app-frame sandbox boundary and CSP unchanged; no new dependency, manifest permission, external audio file, network request or remote JavaScript is required.
+
+**Regression coverage:** add dedicated Theme Store and soundscape tests, expand Home settings and all-page shared-theme tests, and run them through the existing Mini-app validation workflow. Automated CI does not prove actual generated sound quality, user-gesture behavior, ChromeOS device performance, or visual acceptance on a real Chromebook.
+
+**Still required before release:** actual Chrome extension screenshot/interaction review at 1366×768 and a narrow touch viewport; light/dark theme and custom palette review across Home, assistant, coding workspace, app store and a representative mini-app; confirm sound starts only after opt-in/user gesture, stays muted in background, respects active site media, and automatically changes profile when switching between browsing and coding environments. Do not merge or version-bump solely on automated CI evidence.
+
 
 
 
@@ -361,3 +378,136 @@ These are strategic milestones, not tasks to start before Phases 0–11 are prio
 - [Performance baseline guide](PERFORMANCE-BASELINE.md), [Stage B manual QA](PROJECT-ATLAS-STAGE-B-MANUAL-QA.md), [Stage C reliability checkpoint](STAGE-C-RELIABILITY-CHECKPOINT.md) and [UI redesign spec](UI-REDESIGN-SPEC.md).
 
 **Source-of-truth rule:** this master plan is the consolidated execution list as of 19 December 2026. The detailed approved UX plan and architecture framework are retained as supporting specifications; they do not override this execution order. Older plans/checkpoints remain historical evidence and detailed specifications; when they disagree on status or order, refresh them against current `main` and follow this document until a newer master plan is committed.
+
+
+## 6. Phase 3 extension — global customization, wallpaper randomizer, Jukebox and media UI
+
+**Status:** Implemented on draft PR #66; CI run #641 passed 52/52 steps on tested commit `3ad1535a0ef74e2abc21457f4d936e688dc37afb`; final documentation head `cc7a1d0b4ced934be1f9fdc55caa30107a04790a` passed run #642, also 52/52. This is not yet release-accepted: the latest extension install still needs real Chromebook visual/audio testing.
+
+### Implemented scope
+- Global theme/design preferences: theme and custom palette, density, type size, contrast, motion, radius, surface, depth and font; bridged to the sandboxed mini-app frame without changing its trust boundary.
+- Theme Store remains a tab within Mini-app Store. Current packs: Overworld, Terminal Afterdark, Deep Space, Arcade Pulse and Quiet Paper. Ocean Drift was replaced because the theme set had too much overlap.
+- Wallpaper collections combine built-in scenes and locally uploaded images. Images are downscaled and stored in IndexedDB. Rotation is optional, random and avoids repeating the previous pick. JSON settings backup excludes the binary images and strips their references.
+- Original local soundscape uses Web Audio. Sound is opt-in; profiles cover browsing, coding, calm and arcade. Coding context includes GitHub, Codespaces, github.dev, GitLab, VS Code web and supported browser IDEs.
+- Keyboard sound modes: shared sound, subtle semitone variation (±1/±2) or manually assigned sounds per mapped key; presets are soft, wood, click, bell and muted. Search focus/click has a short sound. No typed value is captured or stored.
+- Jukebox extension page is reachable through toolbar popup and Home settings. Local audio is kept in IndexedDB. Player includes play/pause, next/previous, shuffle/repeat, seek/volume, inline title/artist edit, and per-theme soundtrack assignment. Theme soundtrack playback requires a user action; the Jukebox tab must remain open during playback.
+- Bottom-left, theme-aware rolling-disc now-playing/finished toast uses local player metadata or website Media Session/audio/video metadata where exposed. Track metadata is best-effort on third-party sites.
+- Site dark mode no longer inverts the whole page; it targets light surfaces/text and preserves image, SVG, video and canvas artwork. Dynamic content is observed. Complex sites still need manual review.
+- Theme animation timing is less repetitive and reduced-motion is respected.
+
+### Validation
+- Added `scripts/test-jukebox-experience.mjs`; expanded Theme Store, soundscape and Home regression tests; wired the new suite into the mini-app validation workflow.
+- Run #641: 52/52 successful workflow steps on the tested PR head.
+- No browser screenshot, ChromeOS sound-quality, or third-party site compatibility test has been completed in this environment. Keep PR #66 draft/unmerged until user review and manual device acceptance.
+
+### Manual acceptance checklist
+1. Install the branch build and review Home/settings/Theme Store/Jukebox at desktop and narrow touch widths.
+2. Upload personal photos; create a collection with built-in and personal entries; test random rotation across new tabs and confirm it does not repeat consecutively.
+3. Test all keyboard modes, presets, search feedback, coding ambience on GitHub/Codespaces and mute/focus/media-pause behavior.
+4. Import local audio, edit metadata, test queue navigation/shuffle/repeat/seek, theme assignment, bottom-left toast and end notification.
+5. Review dark mode on representative light sites, native dark sites, image-heavy pages and dynamically loaded content; confirm per-site exclusions still work.
+6. Verify backups intentionally exclude image/audio binaries and safely restore built-in settings without broken personal-media references.
+
+**Release rule:** do not merge, bump manifest version or mark Phase 3 device-accepted until the user has reviewed the actual extension and the manual checklist is signed off.
+
+
+## 7. Phase 3 extension — Vercel mini-app catalogue updates and user notification
+
+**Status:** Implemented on draft PR #66. CI run #653 passed all 53/53 steps on code head `f0c4e1958de3ebc451963ebac1b398d2f0757607`, including the planned-to-live transition regression. The PR remains open, draft and unmerged.
+
+### Production resource source audited
+- Vercel project: `chromeos-efficiency-marketplace`.
+- Production alias: `https://chromeos-efficiency-marketplace.vercel.app`.
+- Latest production deployment audited in this task: READY, main branch commit `fb643694a29aaae486c9a9352038163f69cd6ea0`.
+- Published catalogue URL: `https://chromeos-efficiency-marketplace.vercel.app/catalogue/index.json`.
+- Catalogue at the audited main source: version `1.3.0`, 40 app entries; catalogue app versions are metadata, not remote executable packages.
+
+### Implemented behaviour
+- The extension service worker performs a catalogue check on install/startup and via a bounded six-hour alarm; Home/Store and the extension popup can request a manual check.
+- Last accepted catalogue, catalogue version, checked time, pending notice and dismissal key are stored in `chrome.storage.local`. The last validated catalogue is retained when Vercel/network is unavailable.
+- Catalogue validation checks the fixed HTTPS Vercel URL, final redirect origin/path, 64 KB response bound, schema version, expected repository publisher, semantic versions, app metadata fields and unique IDs. Older catalogue versions are rejected rather than rolled back.
+- The diff detects newly listed live apps, planned apps transitioning to live, per-app semantic version increases and catalogue version changes.
+- A theme-aware, accessible, dismissible notification appears on Home and Mini-app Store. The toolbar action icon gets a count badge; the extension popup and Mini-app Store also expose manual update controls and a review summary.
+- Store details distinguish Vercel metadata version from code actually bundled in the installed extension. When a newer code version is already included in this extension, users can update the installed record while preserving app-scoped IndexedDB data. When Vercel advertises a newer package not bundled locally, users are told to update the Launcher extension to receive the code.
+- Remote catalogue data is never evaluated or injected as JavaScript. Vercel remains a metadata/resource catalogue; executable mini-app code continues to come only from the extension bundle. No new manifest permission or external runtime dependency was added.
+
+### Validation and manual acceptance
+- Added `scripts/test-marketplace-updates.mjs`, wired into Mini-app validation. It covers the Vercel source, scheduler/message/badge, notification lifecycle/accessibility, catalogue validation/rollback policy and bundled-code-only installation model.
+- The full workflow run #653 passed 53/53 steps on the final feature and test head. The marketplace update, Home, Theme Store, soundscape, Jukebox and existing project/workspace suites all passed; no failed steps.
+- Manual ChromeOS UI review, notification timing, real-network offline recovery and any release deployment were not performed in this environment. This branch is not live in Vercel production; the extension feature reaches users only after the PR is accepted and a new extension build is released.
+- No production Vercel deployment was attempted or modified in this task.
+
+**Release rule:** keep PR #66 draft/unmerged until the exact-head CI passes and the user reviews the notification and update flow in an installed extension.
+
+
+## 8. Major extension — Claude Workbench, project-wide agent, Creation Lab, phone companion and connectors
+
+**Status:** Implemented in source on draft PR #66 / branch phase1-reference-led-homepage. Expanded CI suites have been added and must pass on the exact final head before this phase can be called automated-test accepted. No production deployment, manifest version bump or merge has been performed.
+
+### 8.1 VS Code-inspired Claude Workbench
+
+- Reorganises Claude Mini App into a desktop workbench with an activity bar, project/file explorer, editor, resizable AI sidebar, top command search and bottom status bar. The editor shows synchronized line numbers, file/language, cursor position and project file count.
+- Adds a command palette (Ctrl+Shift+P) with commands for project files, preflight/preview, labs, phone companion, connectors, AI Team, research, GitHub and notifications; Ctrl+P focuses the project file finder.
+- Desktop layout is a responsive CSS workbench. Narrow layouts retain a stacked editor/chat interface and reduced-motion handling.
+- This is a deliberate VS Code-inspired interface, not a 1:1 implementation of the VS Code product/engine. The editor remains browser-based; there is no local shell, language-server runtime, IntelliSense extension host or unrestricted local filesystem API. Real development terminals remain available through a user-opened Codespace or external IDE.
+
+### 8.2 Project-wide Claude agent and reliable file operations
+
+- Separates project-wide workspace access from the subset of files packed into the AI prompt. New internal tools list project files, find paths, grep text across unopened/unattached files, read complete supported text files, and create project folders.
+- Claude's system instructions explicitly require listing, searching and reading relevant project files before implementation. The tool-call loop supports up to eight bounded calls in one turn.
+- Adds coordinated 1–12 file create/edit proposals. Every proposed change shows its current and proposed contents; nothing writes until explicit user approval.
+- Before applying, the controller verifies reviewed file baselines, rejects duplicate/unsafe paths, enforces 1 MiB per file and 4 MiB per batch, and serializes writes. If browser storage fails, the in-memory changes are rolled back and a visible error is returned; a stale baseline requires a fresh proposal.
+- Secret-like files such as .env, credential/secret files, private keys and PEM files are excluded from AI reading/search and writing. No terminal or unrestricted filesystem permissions have been added.
+- Internal workspace APIs are exposed by the active CCApp controller rather than relying on the external-folder adapter. External folders remain a separate, user-connected capability.
+
+### 8.3 Creation Lab and Recreation Lab handoff
+
+- Creation Lab provides a local-first document/story/article/research brief/site plan/code/lesson/outline/creative brief drafting studio. It supports manual editing, export, saved drafts, version history/restore, deletion and optional bounded project context (off by default).
+- Local drafts and versions use IndexedDB; generation rejects empty provider responses and never claims a draft was saved until local persistence succeeds.
+- Sending a Creation Lab result into a project stages a visible proposal through the same review/approval path as Claude's project-file tools.
+- Recreation Lab adds a “Continue in Creation Lab” handoff that carries its experiment plan, brief, reference metadata, notes and comparison decisions into an editable draft. Experiments remain distinct from final output authoring.
+
+### 8.4 Persistent notifications
+
+- Adds a notification client and service-worker handler. Notifications are persisted in extension local storage (bounded history), and native Chrome notifications are requested separately; a saved history entry is not falsely reported as displayed.
+- Adds a Notification Centre with unread/error/workspace/device/marketplace filters, mark read/unread, dismiss, mark-all-read and clear-history actions. The launcher navigation shows an unread badge.
+- Workspace completion, failure, file-transfer and hidden-tab response events can create in-app/native notifications. Optional WhatsApp routing is separate and requires both local opt-in and server configuration.
+
+### 8.5 Phone companion and file sharing
+
+- Adds an installable companion PWA under /companion/ and a desktop Device Companion panel in Claude Workbench. A one-hour pairing session uses separate hashed desktop and phone bearer credentials; the phone link carries only its phone-side secret. Session creation is rate-limited.
+- A server-assisted signalling endpoint relays bounded WebRTC offer/answer/ICE messages only. Chat and files travel over the peer-to-peer WebRTC data channel; they are not uploaded to or persisted by the signalling relay.
+- Phone messages are submitted through the open laptop Claude workspace and use its selected provider and existing tool-approval path. Assistant responses are returned to the phone.
+- File transfers are chunked with backpressure, limited to 25 MiB per file, and surfaced as explicit download/save actions. Received files are not silently written into a project.
+- Live chat and sharing require the companion page and laptop workspace to remain open. Initial ICE configuration uses STUN only; some carrier/corporate networks may require a separately configured TURN service. Background service workers do not keep live WebRTC chat alive.
+
+**Deployment prerequisites (not configured by this code change):**
+- Vercel project for the Marketplace API must have Upstash Redis REST UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN. COMPANION_PUBLIC_BASE_URL may override the companion link base URL.
+- Deploy the companion/API changes to the Vercel project whose root is marketplace. This PR has not deployed them.
+
+### 8.6 Official OAuth connectors and WhatsApp Business alerts
+
+- Connector Hub starts user-initiated OAuth flows using PKCE/state validation. First read-only connectors are Google Drive metadata search, YouTube video search and X public-profile lookup; GitHub reuses the existing GitHub workspace connection. OAuth access tokens remain extension-local and are excluded from settings backups and AI context; Google/X connectors expose local token removal.
+- Instagram/Meta is not yet a working OAuth connector. The UI links to official Meta setup guidance; account type, permissions, app review and API onboarding remain separate work.
+- WhatsApp is an official WhatsApp Business Cloud API template sender only. It is not personal WhatsApp Web automation and cannot use an arbitrary personal number as its sending integration. The endpoint has a fixed server-configured recipient, explicit server-side opt-in, a private trigger secret, an approved template requirement and a rate limit. The browser cannot choose the recipient or supply a free-form destination.
+- WhatsApp Business deployment settings required: WHATSAPP_TRIGGER_SECRET, WHATSAPP_ACCESS_TOKEN, WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_RECIPIENT, WHATSAPP_TEMPLATE_NAME, WHATSAPP_GRAPH_API_VERSION, and WHATSAPP_RECIPIENT_OPTED_IN=true; optional WHATSAPP_TEMPLATE_LANGUAGE. The server-side recipient must have opted in, and the template must be approved. Do not store Meta access tokens in extension settings.
+- The extension UI's local toggle and opt-in acknowledgment do not replace the required server configuration or WhatsApp policy requirements.
+
+### 8.7 Web research recovery and CI coverage
+
+- Parallel Search now retries transient relay/network and selected 429/502/503/504 responses within a bounded three-attempt budget, applies a bounded wait, simplifies a request once after a 400 schema rejection, and reports terminal/auth failures rather than silently returning empty results.
+- New regression suites cover internal project list/search/read/write approval, tool-loop bounds, workbench layout and commands, Creation Lab/versioning/handoff, notification persistence and controls, device pairing and role separation, file limits, connector scopes, WhatsApp opt-in/recipient policy and transient web-search retry.
+- Mini-app validation now syntax-checks JavaScript under both new-tab-launcher/ and marketplace/ and invokes the new test suites. The exact-head run is still the acceptance evidence to record after completion.
+
+### Manual acceptance checklist
+
+1. Install the draft extension in ChromeOS/Chrome and inspect the workbench at desktop and narrow widths; verify keyboard shortcuts, activity navigation, focus order, resizing, line gutter, status bar and existing file preview/preflight.
+2. Create a project with several files. Ask Claude to find an unopened file, grep an identifier across the project, read a file that is not attached to chat context, create a folder and stage a multi-file patch. Confirm no write occurs before approval, stale proposals are rejected and rejected/failed writes leave the project unchanged.
+3. Use Creation Lab to create, edit, save, restore, delete and export a draft; close/reopen the page and verify IndexedDB persistence. Run a Recreation Lab experiment and continue its notes into Creation Lab.
+4. Generate notifications while the page is visible and hidden; inspect native alerts, persistent history, unread badge, filtering, dismiss and clear.
+5. Configure the Vercel Upstash environment and deploy the API to a preview. Pair the iPhone XS Max using the private link; test the one-hour expiration, disconnect/reconnect, chat round-trip, small/large files, interrupted transfers, Wi-Fi/mobile data and a restrictive network. Record that STUN-only networking may need TURN.
+6. Register Google and X OAuth applications using the redirect URI displayed by Connector Hub. Test PKCE/state handling, read-only scopes, token expiration, disconnect and settings backup exclusion. Meta/Instagram remains out of scope until its official developer setup is completed.
+7. Configure a WhatsApp Business sender, approved template, server recipient and confirmed opt-in in Vercel; test an explicit alert, rate limit, disabled toggle, missing credentials and provider rejection. Confirm no personal WhatsApp Web automation exists.
+8. Review all new and existing CI results on the exact final PR head. No production deploy or merge until the user has reviewed the installed extension and completed the required device checks.
+
+**Acceptance rule:** CI can prove source contracts, syntax and simulated behaviours, but cannot certify an actual ChromeOS/iPhone session, OAuth app registration, WhatsApp Business delivery, network traversal or visual polish. Keep PR #66 draft/unmerged and the production alias untouched until those manual checks and explicit release approval are complete.

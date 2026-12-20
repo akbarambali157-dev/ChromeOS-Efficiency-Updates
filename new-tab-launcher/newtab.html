@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="files.css">
 <link rel="stylesheet" href="onboarding.css">
 <link rel="stylesheet" href="design-system.css">
+<link rel="stylesheet" href="update-notice.css">
 <link rel="stylesheet" href="competitive-home.css">
 <script src="theme.js"></script>
 <script src="common.js"></script>
@@ -28,6 +29,8 @@
         <div id="time" class="time">00:00</div>
         <div id="clock2" class="date" hidden></div>
       </div>
+      <div class="home-intro-actions" aria-label="Nova assistant shortcuts"><a class="nova-home-link" href="assistant.html">Open Nova</a><a class="nova-home-link secondary" href="assistant.html#aiSettings">Nova API settings</a></div>
+
     </header>
 
     <form id="searchForm" class="search" autocomplete="off" role="search">
@@ -121,17 +124,17 @@
       <div class="settings-body">
         <div class="settings-intro"><p class="home-kicker">MAKE IT YOURS</p><h2>Preferences</h2><p class="hint">Choose how the launcher looks and behaves. Your settings are saved on this device.</p></div>
         <nav class="settings-nav" aria-label="Settings categories">
-          <a href="#settings-look">Appearance</a><a href="#settings-colours">Colours</a><a href="#settings-layout">Layout &amp; access</a><a href="#settings-sites">Websites</a><a href="#settings-time">Time &amp; weather</a><a href="#settings-performance">Performance</a><a href="#settings-backup">Backup</a>
+          <a href="#settings-look">Appearance</a><a href="#settings-colours">Colours</a><a href="#settings-style">Global style</a><a href="#settings-sound">Soundscape</a><a href="#settings-layout">Layout &amp; access</a><a href="#settings-sites">Websites</a><a href="#settings-time">Time &amp; weather</a><a href="#settings-performance">Performance</a><a href="#settings-backup">Backup</a>
         </nav>
 
         <section class="settings-group" id="settings-look" aria-labelledby="settingsLookHeading">
           <div class="settings-group-heading"><div><p class="home-kicker">01 / APPEARANCE</p><h3 id="settingsLookHeading">Choose a theme</h3><p class="hint">Pick a colour palette. The wallpaper follows your theme unless you choose another one.</p></div><label class="settings-inline">Theme timing<select id="themeModeSel"><option value="fixed">Fixed</option><option value="auto">Day / night</option></select></label></div>
           <div id="swatches" class="swatches" aria-label="Theme choices"></div>
           <div class="settings-subgroup"><div><h4 class="sub">Wallpaper</h4><p class="hint">Choose a background treatment or use a photo of your own.</p></div><div id="wallModes" class="wall-mode-grid"><label class="filebtn">Use your photo<input id="wallPick" type="file" accept="image/*"></label></div></div>
-          <div class="settings-subgroup"><div><h4 class="sub">Wallpaper collections</h4><p class="hint">Save a set of built-in wallpapers for different moods. Collections stay on this device and can be included in backups.</p></div>
+          <div class="settings-subgroup"><div><h4 class="sub">Wallpaper collections</h4><p class="hint">Mix built-in scenes with your own photos. Rotation is random and avoids repeating the last selection. Photo files stay on this device.</p></div>
             <div class="wall-collections"><input id="wallCollectionName" type="text" maxlength="24" placeholder="Collection name" aria-label="New wallpaper collection name"><button type="button" class="filebtn" id="wallCollectionCreate">Save current wallpaper</button></div>
-            <div class="wall-collections"><label class="sr-only" for="wallCollectionSelect">Wallpaper collection</label><select id="wallCollectionSelect" aria-label="Wallpaper collection"><option value="">No collections yet</option></select><button type="button" class="filebtn" id="wallCollectionAdd" disabled>Add current</button><button type="button" class="filebtn" id="wallCollectionApply" disabled>Apply next</button><button type="button" class="linkbtn" id="wallCollectionDelete" disabled>Delete</button></div>
-            <label class="sw-row wall-rotate"><span>Rotate through this collection on each new tab</span><span class="switch"><input type="checkbox" id="wallRotate"><span></span></span></label>
+            <div class="wall-collections"><label class="sr-only" for="wallCollectionSelect">Wallpaper collection</label><select id="wallCollectionSelect" aria-label="Wallpaper collection"><option value="">No collections yet</option></select><button type="button" class="filebtn" id="wallCollectionAdd" disabled>Add current</button><button type="button" class="filebtn" id="wallCollectionApply" disabled>Pick random</button><label id="wallCollectionPhotosBtn" class="filebtn">Add your photos<input id="wallCollectionPhotos" type="file" accept="image/*" multiple hidden></label><button type="button" class="linkbtn" id="wallCollectionDelete" disabled>Delete</button></div>
+            <label class="sw-row wall-rotate"><span>Random wallpaper on each new tab</span><span class="switch"><input type="checkbox" id="wallRotate"><span></span></span></label>
             <div id="wallCollectionStatus" class="status" aria-live="polite"></div>
           </div>
           <div class="settings-inline-row"><label class="settings-inline">Motion<select id="motionSel"><option value="on">Lively</option><option value="off">Off (lighter)</option></select></label><span class="hint">Motion is paused in background tabs and respects reduced-motion preferences.</span></div>
@@ -144,13 +147,56 @@
           <div id="customColourStatus" class="status" aria-live="polite"></div>
         </section>
 
+        <section class="settings-group" id="settings-style" aria-labelledby="settingsStyleHeading">
+          <div class="settings-group-heading"><div><p class="home-kicker">03 / GLOBAL STYLE</p><h3 id="settingsStyleHeading">Fine-tune the whole interface</h3><p class="hint">These choices follow you across Home, the assistant, coding workspace and all mini-apps.</p></div></div>
+          <div class="settings-control-grid">
+            <label class="settings-field">Corner style<select id="uiRadiusSel"><option value="sharp">Crisp / squared</option><option value="soft">Soft</option><option value="round">Rounded</option></select></label>
+            <label class="settings-field">Surface treatment<select id="uiSurfaceSel"><option value="solid">Solid surfaces</option><option value="glass">Frosted glass</option></select></label>
+            <label class="settings-field">Depth and shadows<select id="uiDepthSel"><option value="flat">Flat</option><option value="soft">Soft elevation</option><option value="raised">Deep elevation</option></select></label>
+            <label class="settings-field">Typeface<select id="uiFontSel"><option value="system">System</option><option value="rounded">Rounded</option><option value="mono">Monospace</option></select></label>
+            <label class="settings-field">Style preset<select id="uiPresetSel"><option value="custom">Custom</option><option value="gx">Arcade glass</option><option value="focus">Sharp focus</option><option value="soft">Soft studio</option></select></label>
+          </div>
+          <p class="hint">Glass and deeper shadows are optional. Solid, flat surfaces remain the lightest choice for modest Chromebooks.</p>
+          <div id="uiStyleStatus" class="status" aria-live="polite"></div>
+        </section>
+
+        <section class="settings-group" id="settings-sound" aria-labelledby="settingsSoundHeading">
+          <div class="settings-group-heading"><div><p class="home-kicker">04 / SOUNDSCAPE</p><h3 id="settingsSoundHeading">Give the workspace a sound</h3><p class="hint">Sound begins after you interact with a page. Every layer and key-sound style can be tuned separately, or switched off.</p></div></div>
+          <label class="sw-row"><span>Enable soundscape on websites and launcher pages</span><span class="switch"><input type="checkbox" id="soundEnabled"><span></span></span></label>
+          <div class="settings-control-grid">
+            <label class="sw-row"><span>Adaptive ambient audio</span><span class="switch"><input type="checkbox" id="soundAmbient"><span></span></span></label>
+            <label class="sw-row"><span>Keyboard sounds</span><span class="switch"><input type="checkbox" id="soundKeyboard"><span></span></span></label>
+            <label class="sw-row"><span>Browser and search sounds</span><span class="switch"><input type="checkbox" id="soundBrowser"><span></span></span></label>
+            <label class="sw-row"><span>Adapt intensity to activity</span><span class="switch"><input type="checkbox" id="soundAdaptive"><span></span></span></label>
+            <label class="sw-row"><span>Pause ambience while a site plays media</span><span class="switch"><input type="checkbox" id="soundPauseMedia"><span></span></span></label>
+            <label class="settings-field">Sound profile<select id="soundProfile"><option value="auto">Automatic · browsing / coding</option><option value="overworld">Overworld ambience</option><option value="terminal">Coding / terminal</option><option value="calm">Calm ambient</option><option value="arcade">Arcade synth</option></select></label>
+          </div>
+          <div class="sound-levels">
+            <label class="sound-level"><span>Master volume <output id="soundMasterValue">70%</output></span><input id="soundMasterVolume" type="range" min="0" max="1" step="0.05" value="0.7"></label>
+            <label class="sound-level"><span>Ambient level <output id="soundAmbientValue">18%</output></span><input id="soundAmbientVolume" type="range" min="0" max="0.45" step="0.01" value="0.18"></label>
+            <label class="sound-level"><span>Keyboard / browser sounds <output id="soundKeyValue">26%</output></span><input id="soundKeyVolume" type="range" min="0" max="0.5" step="0.01" value="0.26"></label>
+          </div>
+          <div class="settings-subgroup"><div><h4 class="sub">Keyboard sound style</h4><p class="hint">Use one sound for every key, gently vary the pitch, or set sounds for individual keys.</p></div>
+            <div class="settings-control-grid">
+              <label class="settings-field">Key sound mode<select id="keySoundMode"><option value="shared">One sound for every key</option><option value="varied">Subtle pitch variation</option><option value="mapped">Choose each key manually</option></select></label>
+              <label class="settings-field">Sound character<select id="keySoundPreset"><option value="soft">Soft tap</option><option value="wood">Warm wooden tap</option><option value="click">Crisp click</option><option value="bell">Gentle bell</option><option value="muted">Muted thock</option></select></label>
+              <label class="settings-field">Pitch variation<select id="keyPitchRange"><option value="1">Very subtle · 1 semitone</option><option value="2" selected>Subtle · 2 semitones</option></select></label>
+            </div>
+            <div id="keyMapGrid" class="key-map-grid" hidden></div>
+            <label class="sw-row"><span>Use coding ambience only on coding sites and workspaces</span><span class="switch"><input type="checkbox" id="soundCodingOnly"><span></span></span></label>
+          </div>
+          <div class="settings-inline-row"><button type="button" class="filebtn" id="soundPreviewKey">Preview key sound</button><button type="button" class="filebtn" id="soundPreviewAmbient">Preview ambience</button><a class="filebtn" href="jukebox.html">Open Jukebox</a></div>
+          <p class="hint">Automatic mode uses a calmer browsing profile and a lower, more focused profile on GitHub Codespaces, github.dev, VS Code web and supported coding workspaces. Typed text is never recorded or sent anywhere.</p>
+          <div id="soundStatus" class="status" aria-live="polite"></div>
+        </section>
+
         <section class="settings-group" id="settings-layout" aria-labelledby="settingsLayoutHeading">
           <div class="settings-group-heading"><div><p class="home-kicker">03 / LAYOUT &amp; ACCESS</p><h3 id="settingsLayoutHeading">Make the dashboard fit</h3><p class="hint">Hide sections you do not use. Hidden sections keep their saved data.</p></div></div>
           <div id="layoutControls" class="layout-controls"></div><div id="layoutStatus" class="status" aria-live="polite"></div>
           <div class="settings-divider"></div>
           <div class="settings-options">
             <label class="settings-inline">Text size<select id="textSizeSel"><option value="small">Small</option><option value="normal">Default</option><option value="large">Large</option></select></label>
-            <label class="settings-inline">Dashboard spacing<select id="densitySel"><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select></label>
+            <label class="settings-inline">Dashboard spacing<select id="densitySel"><option value="comfortable">Comfortable</option><option value="compact">Compact</option><option value="spacious">Spacious</option></select></label>
             <label class="sw-row"><span>Higher contrast</span><span class="switch"><input type="checkbox" id="highContrast"><span></span></span></label>
           </div>
           <div id="accessibilityStatus" class="status" aria-live="polite"></div>
@@ -200,6 +246,6 @@
 <dialog id="dlg"><form id="dlgForm" method="dialog"><h2 id="dlgTitle">Add shortcut</h2><label>Name <input id="fName" type="text" required maxlength="24"></label><label>Address <input id="fUrl" type="text" required placeholder="example.com"></label><div class="row"><button type="button" id="cancel" class="ghost">Cancel</button><button type="submit" class="primary">Save shortcut</button></div></form></dialog>
 <dialog id="dlgS"><form id="dlgSForm" method="dialog"><h2>Save session</h2><label>Name <input id="sName" type="text" required maxlength="40" placeholder="e.g. School project"></label><div class="row"><button type="button" id="sCancel" class="ghost">Cancel</button><button type="submit" class="primary">Save session</button></div></form></dialog>
 <dialog id="dlgW"><form id="dlgWForm" method="dialog"><h2>Save workspace</h2><p class="hint">This saves a separate copy of your current shortcuts. Your existing workspace stays unchanged.</p><label>Name <input id="wName" type="text" required maxlength="24" placeholder="e.g. Study"></label><div class="row"><button type="button" id="wCancel" class="ghost">Cancel</button><button type="submit" class="primary">Create workspace</button></div></form></dialog>
-<script src="nav.js"></script><script src="onboarding.js"></script><script src="tools.js"></script><script src="newtab.js"></script><script src="tasks.js"></script><script src="home-tools.js"></script><script src="sessions.js"></script><script src="gauge.js"></script><script src="home-settings.js"></script><script src="customization.js"></script><script src="home-dark.js"></script><script src="home-look.js"></script><script src="assistant-intents.js"></script><script src="assistant-core.js"></script><script src="orb.js"></script><script src="defer.js"></script>
+<script src="nav.js"></script><script src="onboarding.js"></script><script src="tools.js"></script><script src="newtab.js"></script><script src="tasks.js"></script><script src="home-tools.js"></script><script src="sessions.js"></script><script src="gauge.js"></script><script src="home-settings.js"></script><script src="customization.js"></script><script src="home-dark.js"></script><script src="home-look.js"></script><script src="soundscape.js"></script><script src="home-personalization.js"></script><script src="assistant-intents.js"></script><script src="assistant-core.js"></script><script src="orb.js"></script><script src="defer.js"></script><script src="update-notice.js"></script>
 </body>
 </html>

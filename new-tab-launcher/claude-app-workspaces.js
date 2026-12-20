@@ -2,7 +2,7 @@
    read-only Supabase REST browsing and lightweight storyboard rendering. */
 (function (g) {
   'use strict';
-  var $ = function (id) { return document.getElementById(id); }, app = null, current = 'project', cancelRun = false, teamBusy = false, creativeLoadPromise = null, recreationLoadPromise = null, initialized = false;
+  var $ = function (id) { return document.getElementById(id); }, app = null, current = 'project', cancelRun = false, teamBusy = false, creativeLoadPromise = null, recreationLoadPromise = null, creationLoadPromise = null, initialized = false;
   var scenes = [], anim = 0, recorder = null, chunks = [], videoNotes = '', videoProductionNotes = '', videoProjectId = '', videoStream = null, videoTimer = null, videoCancelled = false, researchContext = '', supabaseRowsContext = '', supabaseQueryContext = '', projectNotesTimer = null;
   var referenceAssets=[], referenceSelected=[], referenceContext='', referenceLoaded=false, referenceLoading=false;
   function node(tag, text, cls) { var e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; }
@@ -66,22 +66,35 @@
       .then(function(){recreationLoadPromise=null;if(current==='recreation'&&g.CCRecreationLab)g.CCRecreationLab.open(app).catch(function(e){var r=$('recreationLabRoot');if(r)r.textContent='Recreation Lab could not open: '+(e.message||e);});})
       .catch(function(e){recreationLoadPromise=null;var r=$('recreationLabRoot');if(r)r.textContent='Recreation Lab could not load: '+(e.message||e);});
   }
+  function loadCreationLab(importPayload) {
+    if(g.CCCreationLab&&g.CCCreationLab.open){g.CCCreationLab.open(app).then(function(){if(importPayload&&g.CCCreationLab.importDraft)return g.CCCreationLab.importDraft(importPayload);}).catch(function(e){var r=$('creationLabRoot');if(r)r.textContent='Creation Lab could not open: '+(e.message||e);});return;}
+    if(creationLoadPromise){if(importPayload)creationLoadPromise.then(function(){if(g.CCCreationLab)g.CCCreationLab.importDraft(importPayload);});return;}
+    if(!document.querySelector('link[data-creation-lab]')){var link=document.createElement('link');link.rel='stylesheet';link.href='claude-app-creation-lab.css';link.setAttribute('data-creation-lab','');document.head.appendChild(link);}
+    creationLoadPromise=new Promise(function(resolve,reject){var script=document.createElement('script');script.src='claude-app-creation-lab.js';script.onload=resolve;script.onerror=function(){reject(new Error('Creation Lab module failed to load.'));};document.body.appendChild(script);})
+      .then(function(){creationLoadPromise=null;if(current==='creation'&&g.CCCreationLab)return g.CCCreationLab.open(app).then(function(){if(importPayload)return g.CCCreationLab.importDraft(importPayload);});})
+      .catch(function(e){creationLoadPromise=null;var r=$('creationLabRoot');if(r)r.textContent='Creation Lab could not load: '+(e.message||e);});
+  }
+  function loadConnectors(){
+    if(g.CCConnectors&&g.CCConnectors.open){g.CCConnectors.open(app).catch(function(e){var r=$('connectorsRoot');if(r)r.textContent='Connectors could not open: '+(e.message||e);});}
+  }
   function setWorkspace(name) {
     var previous=current;
     if(previous==='creative'&&name!=='creative'&&g.CCCreativeLibrary&&g.CCCreativeLibrary.suspend)g.CCCreativeLibrary.suspend();
     if(previous==='recreation'&&name!=='recreation'&&g.CCRecreationLab&&g.CCRecreationLab.suspend)g.CCRecreationLab.suspend();
+    if(previous==='creation'&&name!=='creation'&&g.CCCreationLab&&g.CCCreationLab.suspend)g.CCCreationLab.suspend();
+    if(previous==='devices'&&name!=='devices'&&g.CCDeviceBridge&&g.CCDeviceBridge.suspend)g.CCDeviceBridge.suspend();
     current=name;
     document.body.classList.add('workspace-open');
     $('workspaceExtra').hidden=false;
     $('editor').hidden=true;
     $('tabName').parentNode.hidden=true;
     $('contextStatus').hidden=true;
-    $('workspaceTitle').textContent={team:'AI Team',research:'Web Research',github:'GitHub Workspace',supabase:'Supabase Workspace',video:'Video Studio',creative:'Creative Library',recreation:'Recreation Lab',project:'Project Dashboard'}[name]||name;
-    $('workspaceSubtitle').textContent={team:'Coordinated model calls with independent review',research:'Search current web sources and inspect the results',github:'Read repositories and inspect files using your GitHub token',supabase:'Read table rows through the Supabase Data API and RLS',video:'Create a storyboard and lightweight animatic',creative:'Local references, reusable style profiles and project links',recreation:'Structured experiments using local references and style guidance',project:'Project tasks, notes and context'}[name]||'';
+    $('workspaceTitle').textContent={team:'AI Team',research:'Web Research',github:'GitHub Workspace',supabase:'Supabase Workspace',video:'Video Studio',creative:'Creative Library',recreation:'Recreation Lab',creation:'Creation Lab',devices:'Phone Companion',connectors:'Connector Hub',project:'Project Dashboard'}[name]||name;
+    $('workspaceSubtitle').textContent={team:'Coordinated model calls with independent review',research:'Search current web sources and inspect the results',github:'Read repositories and inspect files using your GitHub token',supabase:'Read table rows through the Supabase Data API and RLS',video:'Create a storyboard and lightweight animatic',creative:'Local references, reusable style profiles and project links',recreation:'Structured experiments using local references and style guidance',creation:'Draft, revise, version and export complete work',devices:'Secure phone chat and peer-to-peer file transfer',connectors:'Official OAuth connections to supported services',project:'Project tasks, notes and context'}[name]||'';
     document.querySelectorAll('[data-workspace]').forEach(function(p){p.hidden=p.getAttribute('data-workspace')!==name;});
     document.querySelectorAll('.actbtn').forEach(function(b){b.classList.remove('on');});
-    var button={team:'paneTeam',research:'paneResearch',github:'paneGitHub',supabase:'paneSupabase',video:'paneVideo',creative:'paneCreative',recreation:'paneRecreation',project:'paneProject'}[name]; if(button)$(button).classList.add('on');
-    if(name==='team') initTeam(); if(name==='video'&&g.CCVideoStudio&&g.CCVideoStudio.open)g.CCVideoStudio.open(); if(name==='creative')loadCreativeLibrary(); if(name==='recreation')loadRecreationLab();
+    var button={team:'paneTeam',research:'paneResearch',github:'paneGitHub',supabase:'paneSupabase',video:'paneVideo',creative:'paneCreative',recreation:'paneRecreation',creation:'paneCreation',devices:'paneDevices',connectors:'paneConnectors',project:'paneProject'}[name]; if(button)$(button).classList.add('on');
+    if(name==='team') initTeam(); if(name==='video'&&g.CCVideoStudio&&g.CCVideoStudio.open)g.CCVideoStudio.open(); if(name==='creative')loadCreativeLibrary(); if(name==='recreation')loadRecreationLab(); if(name==='creation')loadCreationLab(); if(name==='devices'&&g.CCDeviceBridge)g.CCDeviceBridge.open(app); if(name==='connectors')loadConnectors();
   }
   function renderProjectSuggestions(project) {
     var box=$('projectSuggestions');if(!box)return;box.textContent='';
@@ -394,7 +407,7 @@
     $('paneProject').addEventListener('click',function(){setWorkspace('project');refreshProject();});
     $('projectTaskForm').addEventListener('submit',addProjectTask);
     $('projectNotes').addEventListener('input',function(){if(projectNotesTimer)clearTimeout(projectNotesTimer);projectNotesTimer=setTimeout(saveProjectNotes,500);});
-    ['paneTeam','paneResearch','paneReference','paneGitHub','paneSupabase','paneVideo','paneCreative','paneRecreation'].forEach(function(id){$(id).addEventListener('click',function(){var name={paneTeam:'team',paneResearch:'research',paneReference:'reference',paneGitHub:'github',paneSupabase:'supabase',paneVideo:'video',paneCreative:'creative',paneRecreation:'recreation'}[id];setWorkspace(name);});});
+    ['paneTeam','paneResearch','paneReference','paneGitHub','paneSupabase','paneVideo','paneCreative','paneRecreation','paneCreation','paneDevices','paneConnectors'].forEach(function(id){$(id).addEventListener('click',function(){var name={paneTeam:'team',paneResearch:'research',paneReference:'reference',paneGitHub:'github',paneSupabase:'supabase',paneVideo:'video',paneCreative:'creative',paneRecreation:'recreation',paneCreation:'creation',paneDevices:'devices',paneConnectors:'connectors'}[id];setWorkspace(name);});});
     $('teamProvider').addEventListener('change',function(){settings().then(function(s){modelOpts($('teamModel'),$('teamProvider').value,s.model);});});
     $('reviewProvider').addEventListener('change',function(){settings().then(function(s){modelOpts($('reviewModel'),$('reviewProvider').value,s.model);});});
     $('workerProvider').addEventListener('change',function(){settings().then(function(s){modelOpts($('workerModel'),$('workerProvider').value,$('workerProvider').value==='brewkeg'?'claude-haiku-5-5':s.model);});});
@@ -411,5 +424,5 @@
     initialized=true;
     g.addEventListener('pagehide',saveProjectNotes);
   }
-  g.CCWorkspaces=Object.freeze({init:init,setApp:function(value){app=value||null;},setWorkspace:setWorkspace,editorWorkspace:editorWorkspace,search:search,drawVideo:drawVideo,refreshProject:refreshProject,flushProjectNotes:saveProjectNotes,test:Object.freeze({buildReferenceContext:buildReferenceContext})});
+  g.CCWorkspaces=Object.freeze({init:init,setApp:function(value){app=value||null;},setWorkspace:setWorkspace,editorWorkspace:editorWorkspace,search:search,drawVideo:drawVideo,refreshProject:refreshProject,flushProjectNotes:saveProjectNotes,openCreationDraft:function(payload){setWorkspace('creation');loadCreationLab(payload||null);},test:Object.freeze({buildReferenceContext:buildReferenceContext})});
 })(window);

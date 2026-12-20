@@ -110,6 +110,11 @@
       });
   });
 
+  if (location.hash === '#aiSettings') {
+    var settingsPanel = $('aiSettings');
+    if (settingsPanel) { settingsPanel.open = true; setTimeout(function () { settingsPanel.scrollIntoView({ behavior: 'smooth', block: 'start' }); $('cKey').focus(); }, 120); }
+  }
+
   core.init(function (cfg, key) {
     $('cName').value = cfg.name; $('cModel').value = cfg.model;
     $('cSpeak').checked = cfg.speak; $('cWake').checked = cfg.wake; $('cContext').checked = !!cfg.contextEnabled;

@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+
+const source=fs.readFileSync('new-tab-launcher/claude-app-connectors.js','utf8');
+const projectTools=fs.readFileSync('new-tab-launcher/claude-app-project-tools.js','utf8');
+const whatsappServer=fs.readFileSync('marketplace/api/companion/whatsapp.js','utf8');
+const context={window:{},Promise,String,Array,Number,Date,Error,chrome:{runtime:{lastError:null},storage:{local:{get(keys,callback){callback({});}}}}};
+vm.runInNewContext(source,context);
+const api=context.window.CCConnectors;
+assert.ok(api);assert.deepEqual(Array.from(api.test.providers),['github','google-drive','youtube','x','whatsapp-business']);
+assert.deepEqual(Array.from(api.test.scopes.google),['drive.metadata.readonly','youtube.readonly']);
+assert.deepEqual(Array.from(api.test.scopes.x),['users.read','tweet.read']);
+for(const name of ['connector_drive_search','connector_youtube_search','connector_x_profile'])assert.ok(projectTools.includes(name));
+assert.match(source,/chrome\.identity\.getRedirectURL/);assert.match(source,/launchWebAuthFlow/);
+assert.match(source,/code_verifier/);assert.match(source,/returnedState!==state/);
+assert.match(source,/Authorization:'Bearer '\+token\.accessToken/);
+assert.match(source,/launcherOAuthTokens/);assert.match(source,/launcherOAuthConfig/);
+assert.match(source,/launcherWhatsAppOptIn/);
+assert.match(whatsappServer,/WHATSAPP_RECIPIENT_OPTED_IN!=='true'/);
+await assert.rejects(()=>api.execute('connector_drive_search',{query:'report'}),/not connected/i);
+await assert.rejects(()=>api.sendWhatsAppAlert('hello'),/opt-in/i);
+console.log('OAuth connector registration, local-token isolation and opt-in alert contracts passed.');

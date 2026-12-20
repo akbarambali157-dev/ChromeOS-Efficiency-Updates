@@ -1,2 +1,47 @@
-html:not([data-nodark]){background:#fff!important;filter:invert(1) hue-rotate(180deg)!important}
-html:not([data-nodark]) :is(img,picture,video,canvas,svg image,iframe,embed,object,source,[style*="background-image"]){filter:invert(1) hue-rotate(180deg)!important}
+/* Site-aware dark appearance. The detector only activates this on pages it has
+   classified as clearly light; media and SVG artwork are deliberately untouched. */
+html:not([data-nodark]):not([data-dark-off]) {
+  color-scheme: dark !important;
+  background: #111820 !important;
+}
+html:not([data-nodark]):not([data-dark-off]) body {
+  background-color: #111820 !important;
+  color: #e7edf4 !important;
+}
+html:not([data-nodark]):not([data-dark-off]) [data-ld-dark-bg] {
+  background-color: #202a36 !important;
+  background-image: none !important;
+}
+html:not([data-nodark]):not([data-dark-off]) [data-ld-dark-text] {
+  color: #e6edf5 !important;
+}
+html:not([data-nodark]):not([data-dark-off]) [data-ld-dark-border] {
+  border-color: #435164 !important;
+}
+html:not([data-nodark]):not([data-dark-off]) a:not([data-ld-dark-bg]) {
+  color: #9bc5ff;
+}
+html:not([data-nodark]):not([data-dark-off]) :is(input,textarea,select,button,[role="button"]) {
+  color: #edf2f7;
+  border-color: #465569;
+}
+html:not([data-nodark]):not([data-dark-off]) :is(input,textarea,select) {
+  background-color: #1c2632 !important;
+}
+html:not([data-nodark]):not([data-dark-off]) ::placeholder {
+  color: #9baabc !important;
+  opacity: 1;
+}
+html:not([data-nodark]):not([data-dark-off]) ::selection {
+  background: #466b94;
+  color: #fff;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-nodark]):not([data-dark-off]) *,
+  html:not([data-nodark]):not([data-dark-off]) *::before,
+  html:not([data-nodark]):not([data-dark-off]) *::after {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="newtab.css">
 <link rel="stylesheet" href="design-system.css">
 <link rel="stylesheet" href="apps.css">
+<link rel="stylesheet" href="update-notice.css">
 <script src="theme.js"></script>
 <script src="common.js"></script>
 </head>
@@ -15,8 +16,30 @@
   <nav class="nav"></nav>
   <header class="apps-head">
     <div class="apps-heading-copy"><p class="eyebrow">MY LAUNCHER / WORKSPACE</p><h1 class="page-title">Mini-app Store</h1><p class="page-sub">Small, focused tools that run locally in their own restricted workspace. Browse once, install what you need, and use bundled apps offline.</p></div>
-    <div class="store-principles" aria-label="Store principles"><span>Local-first</span><span>40 tools listed</span><span>Built for modest devices</span></div>
+    <div class="apps-heading-actions">
+       <div class="store-principles" aria-label="Store principles"><span>Local-first</span><span>40 tools listed</span><span>Built for modest devices</span></div>
+       <button type="button" id="checkMarketplaceUpdates" class="ui-button">Check for updates</button>
+     </div>
   </header>
+  <section id="storeUpdatesPanel" class="store-updates-panel ui-card" hidden aria-labelledby="storeUpdatesHeading">
+    <div class="store-updates-heading"><div><p class="eyebrow">VERCEL / CATALOGUE</p><h2 id="storeUpdatesHeading">Marketplace updates</h2></div><button type="button" id="closeStoreUpdates" class="ui-button secondary" aria-label="Close updates">×</button></div>
+    <p id="storeUpdatesSummary" class="app-status" role="status">Checking the latest catalogue…</p>
+    <ul id="storeUpdatesList" class="store-updates-list"></ul>
+    <div class="store-updates-actions"><button type="button" id="updateBundledApps" class="ui-button" disabled>Update installed apps</button><span id="storeBundledUpdateHint" class="app-status"></span></div>
+  </section>
+  <nav class="store-tabs" aria-label="Store collections">
+    <button type="button" class="store-tab active" id="appsTab" data-store-view="apps" aria-selected="true">Mini-apps <span>40</span></button>
+    <button type="button" class="store-tab" id="themesTab" data-store-view="themes" aria-selected="false">Themes <span>5</span></button>
+  </nav>
+  <section id="themeStoreView" class="theme-store" hidden aria-labelledby="themeStoreHeading">
+    <div class="theme-store-heading">
+      <div><p class="eyebrow">MY LAUNCHER / PERSONALISE</p><h2 id="themeStoreHeading">Make the workspace yours.</h2><p>Install a complete visual mood, then mix its colours, wallpaper and sound profile with your own global settings.</p></div>
+      <span class="theme-store-count" id="themePackCount">0 installed</span>
+    </div>
+    <div id="themePackGrid" class="theme-pack-grid" aria-live="polite"></div>
+    <p id="themeStoreStatus" class="app-status" role="status"></p>
+    <div class="theme-store-note"><strong>Built to stay lightweight.</strong><span>Theme artwork is drawn locally with CSS/SVG. Sound previews are generated locally with Web Audio; no external tracks, downloads or background network requests.</span></div>
+  </section>
   <section class="store-controls ui-card" aria-label="Find mini-apps">
     <div class="store-controls-heading"><div><p class="eyebrow">DISCOVER</p><h2>Find the right tool</h2></div><span class="control-hint">Browse the bundled catalogue</span></div>
     <div class="apps-toolbar ui-toolbar">
@@ -41,6 +64,6 @@
   </section>
   <p class="app-footnote">Resource figures are estimates, not live measurements. Install enables a first-party app bundled with this extension. App data is isolated by app ID and stored locally. Catalogue refreshes require internet; bundled apps remain available offline. Research results are limited to open-access discovery.</p>
 </main>
-<script src="nav.js"></script><script src="apps.js"></script>
+<script src="nav.js"></script><script src="soundscape.js"></script><script src="apps.js"></script><script src="theme-store.js"></script><script src="update-notice.js"></script>
 </body>
 </html>

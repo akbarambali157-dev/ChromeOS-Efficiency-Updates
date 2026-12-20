@@ -84,7 +84,7 @@
   function applyAccessibility(prefs) {
     var p = prefs || {};
     var size = ['small', 'normal', 'large'].indexOf(p.textSize) >= 0 ? p.textSize : 'normal';
-    var density = p.density === 'compact' ? 'compact' : 'comfortable';
+    var density = ['compact', 'comfortable', 'spacious'].indexOf(p.density) >= 0 ? p.density : 'comfortable';
     document.documentElement.setAttribute('data-text-size', size);
     document.documentElement.setAttribute('data-density', density);
     if (p.highContrast) document.documentElement.setAttribute('data-contrast', 'high');

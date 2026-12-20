@@ -811,3 +811,37 @@ body.sidebar-collapsed .nav-brand{justify-content:center;padding-left:0;padding-
 .home-settings{grid-column:1/-1;background:rgba(var(--panel-rgb),.56);border:1px solid rgba(255,255,255,.07);border-radius:18px;overflow:hidden}.home-settings>summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:3px;padding:18px 20px;position:relative}.home-settings>summary::-webkit-details-marker{display:none}.home-settings>summary:after{content:"⌄";position:absolute;right:20px;top:17px;font-size:18px;transition:transform 150ms}.home-settings[open]>summary:after{transform:rotate(180deg)}.settings-summary-title{font-weight:700;font-size:16px;color:var(--text)}.settings-summary-hint{font-size:12px;color:var(--muted)}.home-settings>h3.sec,.home-settings>h4.sub,.home-settings>p,.home-settings>.setrow,.home-settings>.sw-row,.home-settings>.swatches,.home-settings>.wall-collections,.home-settings>.btnrow,.home-settings>.custom-colours,.home-settings>.layout-controls,.home-settings>.links,.home-settings>div.status,.home-settings>#memGauge,.home-settings>#memSub{margin-left:20px;margin-right:20px}.home-settings>h3.sec{margin-top:0}.home-settings[open]{padding-bottom:16px}.home-settings[open]>*:not(summary){animation:settings-reveal 180ms ease both}@keyframes settings-reveal{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
 @media(max-width:900px){#homeView{grid-template-columns:minmax(0,1fr);gap:14px}#homeView>*{grid-column:1/-1!important}}@media(max-width:520px){#homeView{gap:12px}#layout-shortcuts,#layout-tools,#layout-sessions,#layout-notes,#layout-tasks,#closedWrap,.workspace-switcher{padding:14px;border-radius:15px}#layout-shortcuts .tile{min-height:62px;padding:11px}.home-settings>summary{padding:15px 16px}.home-settings>summary:after{right:16px;top:14px}}
 @media(prefers-reduced-motion:reduce){body.has-nav,.nav,.nav a,.nav-transition-veil,.nav-toggle,.home-settings>summary:after{transition:none!important}.nav a:hover,#layout-shortcuts .tile:hover{transform:none!important}.home-settings[open]>*:not(summary){animation:none!important}}
+
+/* Original block-built Overworld wallpaper palette. */
+:root[data-theme="blockworld"]{--bg-rgb:16,36,27;--panel-rgb:27,51,38;--panel-hi-rgb:43,75,49;--accent-rgb:139,207,98;--accent2-rgb:112,185,230;--text:#eff8e9;--muted:#a6c29a;--w-sky:#86c6e7;--w-far:#6fae9c;--w-mid:#4b8f78;--w-near:#2e654c;--w-light:#b6e67a;--w-shadow:#1b392d}
+#wall.blockworld{background:linear-gradient(180deg,#8bc7e6 0%,#b6dcae 58%,#528c64 100%)}
+#wall.blockworld svg{filter:saturate(.92)}
+@media(prefers-reduced-motion:reduce){#wall.blockworld svg{animation:none!important}}
+
+
+/* Themed personalization details: manually assigned key sounds stay compact
+   and use the current theme's semantic colours. */
+.key-map-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;margin-top:12px;max-height:300px;overflow:auto;padding:2px}
+.key-map-item{display:grid;gap:5px;padding:8px;border:1px solid var(--panel-hi);border-radius:10px;background:var(--panel)}
+.key-map-item span{font-size:11px;font-weight:750;color:var(--muted)}
+.key-map-item select{width:100%;min-width:0;font-size:12px}
+#wall.blockworld .block-clouds{transform-box:fill-box;transform-origin:center;animation:cloudDrift 58s cubic-bezier(.45,0,.55,1) infinite alternate}
+@keyframes cloudDrift{to{transform:translateX(4.5%) translateY(-1.5%)}}
+#wall.blockworld svg{transform-origin:center bottom;animation:overworldBreath 72s ease-in-out infinite alternate}
+@keyframes overworldBreath{to{transform:scale(1.018) translateY(-.3%)}}
+/* The shooting star fades in and out well before the cycle resets. */
+#wall.stars b{animation:shoot 84s linear infinite}
+@keyframes shoot{
+  0%,2%{opacity:0;transform:translate(0,0) rotate(24deg)}
+  5%{opacity:.72}
+  10%{opacity:.45;transform:translate(42vw,21vh) rotate(24deg)}
+  15%,100%{opacity:0;transform:translate(95vw,48vh) rotate(24deg)}
+}
+#wall.void .sky i{animation:deepTwinkle 9s ease-in-out infinite alternate}
+@keyframes deepTwinkle{from{opacity:.16;transform:scale(.92)}to{opacity:.72;transform:scale(1.12)}}
+@media(prefers-reduced-motion:reduce){
+ #wall.blockworld .block-clouds,#wall.blockworld svg,#wall.stars b,#wall.void .sky i{animation:none!important;transform:none!important}
+}
+:root[data-motion="off"] #wall.blockworld .block-clouds,:root[data-motion="off"] #wall.blockworld svg,:root[data-motion="off"] #wall.stars b,:root[data-motion="off"] #wall.void .sky i{animation:none!important;transform:none!important}
+
+.wall-collections .filebtn.disabled{opacity:.42;pointer-events:none;filter:saturate(.5)}

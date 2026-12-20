@@ -24,3 +24,5 @@ body.pop{width:300px;min-height:0;padding:16px 16px 14px;background:var(--bg)}
 .tsgo{display:block;margin-top:8px;color:var(--accent);font-size:12px;text-decoration:none}
 .tsgo:hover{text-decoration:underline}
 .pop *{animation:none!important}
+
+#pUpdates.has-updates{border:1px solid var(--accent);color:var(--accent);font-weight:700}

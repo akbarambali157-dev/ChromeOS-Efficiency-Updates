@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+
+const base='new-tab-launcher/';
+const read=(name)=>fs.readFileSync(base+name,'utf8');
+const manifest=JSON.parse(read('manifest.json'));
+const jukebox=read('jukebox.html');
+const player=read('jukebox.js');
+const overlay=read('now-playing.js');
+const popup=read('popup.html');
+const popupJs=read('popup.js');
+const home=read('newtab.html');
+const look=read('home-look.js');
+const theme=read('theme.js');
+const darkCss=read('dark.css');
+const darkDetect=read('dark-detect.js');
+const sound=read('soundscape.js');
+const styles=read('jukebox.css');
+
+assert.ok(manifest.content_scripts.some((entry)=>entry.js.includes('now-playing.js')&&entry.matches.includes('https://*/*')),
+  'Now-playing overlay must be registered on websites');
+assert.ok(popup.includes('id="pJukebox"'),'Extension popup must provide a Jukebox entry');
+assert.ok(popupJs.includes("chrome.runtime.getURL('jukebox.html')"),'Popup must open the Jukebox extension page');
+assert.ok(jukebox.includes('id="musicFiles"'),'Jukebox must allow local audio selection');
+assert.ok(jukebox.includes('id="themeTarget"'),'Jukebox must support soundtrack assignments by theme');
+assert.ok(jukebox.includes('id="playThemeTrack"'),'Assigned theme music must be user-startable');
+assert.ok(player.includes("indexedDB.open('launcher-jukebox'"),'Audio files must be stored locally in IndexedDB');
+assert.ok(player.includes('.put(t)'),'Local music must be persisted');
+assert.ok(player.includes('launcherThemeMusic'),'Theme soundtrack assignments must persist');
+assert.ok(player.includes('announce(true)'),'Track completion must emit a now-playing event');
+assert.ok(player.includes('track-edit-form'),'Track metadata editor should be inline rather than a browser prompt');
+assert.ok(overlay.includes("setAttribute('aria-live','polite')"),'Now-playing announcements should be exposed accessibly');
+assert.ok(overlay.includes('JUST FINISHED'),'Overlay must show a completed-track state');
+assert.ok(overlay.includes('left:18px;bottom:18px'),'Now-playing card must appear at bottom-left');
+assert.ok(overlay.includes('discRoll'),'Now-playing card must use a rolling disc');
+assert.ok(overlay.includes('navigator.mediaSession'),'Website Media Session metadata should be used when available');
+assert.ok(overlay.includes("addEventListener('ended'"),'Website media completion should also trigger the overlay');
+assert.ok(look.includes('launcher-wallpapers'),'Personal wallpaper images must use local IndexedDB');
+assert.ok(look.includes('photo:'),'Wallpaper collection must support photo references');
+assert.ok(look.includes('wallCollectionPhotos'),'Users must be able to select multiple wallpaper photos');
+assert.ok(theme.includes('Math.random()'),'Automatic wallpaper selection must be random');
+assert.ok(theme.includes('wallpaperRotationLast'),'Random rotation must remember the previous choice');
+assert.ok(home.includes('id="keySoundMode"'),'Home must expose keyboard sound modes');
+assert.ok(home.includes('id="keyMapGrid"'),'Home must expose per-key mapping controls');
+assert.ok(sound.includes('function playSearch'),'Search field interaction must have audio feedback');
+assert.ok(sound.includes('Math.pow(2,offset/12)'),'Varied keys must use subtle semitone changes, not octave jumps');
+assert.ok(!darkCss.includes('filter: invert'),'Dark mode must not invert the entire page or artwork');
+assert.ok(darkCss.includes('data-ld-dark-bg'),'Dark mode must use targeted surface styling');
+assert.ok(darkDetect.includes('toneVisibleElements'),'Dark mode should adapt discovered light surfaces');
+assert.ok(styles.includes('@media(prefers-reduced-motion:reduce)'),'Jukebox animation must respect reduced motion');
+assert.ok(!player.includes('fetch(')&&!player.includes('XMLHttpRequest')&&!player.includes('sendBeacon'),'Local music must not be uploaded or sent to remote services');
+
+console.log('Jukebox, website now-playing, photo wallpaper, keyboard customization and site dark-mode contracts passed.');

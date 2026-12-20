@@ -44,6 +44,35 @@
     chrome.tabs.create({ url: chrome.runtime.getURL('memory.html') });
     window.close();
   });
+  $('pJukebox').addEventListener('click', function () {
+    chrome.tabs.create({ url: chrome.runtime.getURL('jukebox.html') });
+    window.close();
+  });
+  function paintUpdateAction() {
+    chrome.runtime.sendMessage({type:'marketplaceUpdatesGet'},function(reply){
+      var state=reply&&reply.state, count=state&&state.available?Number(state.changeCount)||1:0;
+      $('pUpdates').textContent=count?'Review updates ('+count+')':'Check for updates';
+      $('pUpdates').classList.toggle('has-updates',!!count);
+    });
+  }
+  paintUpdateAction();
+  $('pUpdates').addEventListener('click',function(){
+    $('pUpdates').disabled=true;$('pUpdates').textContent='Checking…';
+    chrome.runtime.sendMessage({type:'marketplaceUpdatesCheck',force:true},function(reply){
+      $('pUpdates').disabled=false;
+      if(chrome.runtime.lastError||!reply||!reply.ok){
+        say('Could not reach the Vercel catalogue. Your saved catalogue is unchanged.');
+        paintUpdateAction();return;
+      }
+      if(reply.state&&reply.state.hasChanges){
+        chrome.tabs.create({url:chrome.runtime.getURL('apps.html?updates=1')});
+        window.close();
+      }else{
+        say('You are up to date with the Vercel mini-app catalogue ('+(reply.state&&reply.state.catalogueVersion||'latest')+').');
+        paintUpdateAction();
+      }
+    });
+  });
 
   /* ---------- Turnstile diagnostic ---------- */
   /* Cloudflare's docs say extensions that inject CSS or JS into challenge pages

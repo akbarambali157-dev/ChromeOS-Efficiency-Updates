@@ -2,7 +2,7 @@
   'use strict';
   var de = document.documentElement;
   var MODES = [
-    'none', 'aurora', 'mountains', 'stars', 'ridges', 'dunes', 'waves', 'grid',
+    'none', 'aurora', 'mountains', 'stars', 'ridges', 'dunes', 'waves', 'grid', 'blockworld',
     'canopy', 'bloom', 'embers', 'void',
     /* texture wallpapers — all drawn from CSS gradients, one SVG or one small
        canvas, so the extension still ships no image assets */
@@ -14,6 +14,7 @@
      The settings page derives its controls from this list rather than copying IDs. */
   var LAUNCHER_THEMES = [
     { id: 'slate', name: 'Slate', a: '#7fd1b9', b: '#5aa9ff', bg: '#13212b', wall: 'ridges' },
+    { id: 'blockworld', name: 'Overworld', a: '#8bcf62', b: '#70b9e6', bg: '#14271e', wall: 'blockworld' },
     { id: 'aurora', name: 'Aurora', a: '#7cf2c9', b: '#8a7dff', bg: '#091020', wall: 'aurora' },
     { id: 'sunset', name: 'Sunset', a: '#ff9a76', b: '#ff5d8f', bg: '#1c0f21', wall: 'dunes' },
     { id: 'ocean', name: 'Ocean', a: '#4fd1ff', b: '#3a7bff', bg: '#061620', wall: 'waves' },
@@ -51,6 +52,49 @@
   var MOTION_OFF = ls('motion') === 'off';
 
   var t = ls('theme'); if (t) de.setAttribute('data-theme', t);
+
+  function rgbFromHex(value) {
+    var hex = String(value || '').replace('#', '');
+    if (!/^[0-9a-f]{6}$/i.test(hex)) return '';
+    return parseInt(hex.slice(0, 2), 16) + ',' + parseInt(hex.slice(2, 4), 16) + ',' + parseInt(hex.slice(4, 6), 16);
+  }
+  function applyGlobalStyle(data) {
+    data = data && typeof data === 'object' ? data : {};
+    var p = data.uiPreferences && typeof data.uiPreferences === 'object' ? data.uiPreferences : {};
+    var a = data.accessibilityPrefs && typeof data.accessibilityPrefs === 'object' ? data.accessibilityPrefs : {};
+    var palette = data.customPalette && typeof data.customPalette === 'object' ? data.customPalette : {};
+    var radius = ['sharp', 'soft', 'round'].indexOf(p.radius) >= 0 ? p.radius : 'soft';
+    var surface = ['solid', 'glass'].indexOf(p.surface) >= 0 ? p.surface : 'solid';
+    var depth = ['flat', 'soft', 'raised'].indexOf(p.depth) >= 0 ? p.depth : 'soft';
+    var font = ['system', 'rounded', 'mono'].indexOf(p.font) >= 0 ? p.font : 'system';
+    de.setAttribute('data-ui-radius', radius);
+    de.setAttribute('data-ui-surface', surface);
+    de.setAttribute('data-ui-depth', depth);
+    de.setAttribute('data-ui-font', font);
+    var density = ['compact', 'comfortable', 'spacious'].indexOf(a.density || p.density) >= 0
+      ? (a.density || p.density) : 'comfortable';
+    de.setAttribute('data-density', density);
+    de.setAttribute('data-text-size', ['small', 'normal', 'large'].indexOf(a.textSize) >= 0 ? a.textSize : 'normal');
+    if (a.highContrast) de.setAttribute('data-contrast', 'high'); else de.removeAttribute('data-contrast');
+    var accent = rgbFromHex(palette.accent), accent2 = rgbFromHex(palette.accent2);
+    if (accent) de.style.setProperty('--accent-rgb', accent); else de.style.removeProperty('--accent-rgb');
+    if (accent2) de.style.setProperty('--accent2-rgb', accent2); else de.style.removeProperty('--accent2-rgb');
+    if (typeof data.theme === 'string' && window.LAUNCHER_THEME_IDS.indexOf(data.theme) >= 0) de.setAttribute('data-theme', data.theme);
+    if (data.motion === 'off') de.setAttribute('data-motion', 'off'); else de.removeAttribute('data-motion');
+    if (typeof data.wallMode === 'string' && window.WALLPAPER_MODES.indexOf(data.wallMode) >= 0) {
+      try { localStorage.setItem('wallMode', data.wallMode); } catch (e) {}
+      if (window.setWall) window.setWall(data.wallMode);
+    }
+  }
+  if (window.chrome && chrome.storage && chrome.storage.local) {
+    var GLOBAL_KEYS = ['theme', 'customPalette', 'accessibilityPrefs', 'uiPreferences', 'motion', 'wallMode'];
+    chrome.storage.local.get(GLOBAL_KEYS, applyGlobalStyle);
+    chrome.storage.onChanged.addListener(function (changes, area) {
+      if (area !== 'local') return;
+      var relevant = GLOBAL_KEYS.some(function (key) { return !!changes[key]; });
+      if (relevant) chrome.storage.local.get(GLOBAL_KEYS, applyGlobalStyle);
+    });
+  }
   var m = ls('motion'); if (m === 'off') de.setAttribute('data-motion', 'off');
 
   /* Every scene is built from the same five palette slots, which each theme
@@ -79,6 +123,25 @@
     return '<svg viewBox="0 0 1440 800" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">' +
       '<defs>' + defs + '</defs>' + body + '</svg>';
   }
+
+  /* Overworld — original block-built hills and square-canopy trees. This is a
+     voxel-inspired scene, not copied game artwork or a game texture. */
+  var BLOCKWORLD = svg(
+    sky('blockSky') +
+    '<linearGradient id="blockGrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9bd66d"/><stop offset="1" stop-color="#4d963f"/></linearGradient>' +
+    '<linearGradient id="blockDirt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a603e"/><stop offset="1" stop-color="#563b2a"/></linearGradient>',
+    '<rect width="1440" height="800" fill="url(#blockSky)"/>' +
+    '<rect x="1040" y="112" width="118" height="118" fill="#f6d77b"/>' +
+    '<g class="block-clouds" fill="#e8f5f4" opacity=".88"><rect x="180" y="168" width="190" height="32"/><rect x="218" y="136" width="112" height="32"/><rect x="1040" y="290" width="155" height="26"/><rect x="1070" y="264" width="95" height="26"/></g>' +
+    '<g fill="#6fae9c"><rect x="0" y="410" width="260" height="170"/><rect x="260" y="350" width="250" height="230"/><rect x="510" y="390" width="230" height="190"/><rect x="740" y="330" width="280" height="250"/><rect x="1020" y="382" width="230" height="198"/><rect x="1250" y="340" width="190" height="240"/></g>' +
+    '<g fill="#4b8f78"><rect x="0" y="462" width="220" height="118"/><rect x="260" y="402" width="250" height="178"/><rect x="510" y="440" width="230" height="140"/><rect x="740" y="380" width="280" height="200"/><rect x="1020" y="432" width="230" height="148"/><rect x="1250" y="390" width="190" height="190"/></g>' +
+    '<path d="M0 540h190v-38h190v-44h200v42h210v-68h210v38h250v-46h190v376H0Z" fill="url(#blockDirt)"/>' +
+    '<path d="M0 540h190v-38h190v-44h200v42h210v-68h210v38h250v-46h190v74h-190v46h-250v-38H790v68H580v-42H380v44H190v38H0Z" fill="url(#blockGrass)"/>' +
+    '<g fill="#8cbb65"><rect x="82" y="514" width="34" height="22"/><rect x="412" y="456" width="42" height="22"/><rect x="850" y="424" width="48" height="22"/><rect x="1142" y="466" width="30" height="22"/></g>' +
+    '<g><rect x="310" y="260" width="56" height="140" fill="#6d4c35"/><rect x="278" y="220" width="124" height="62" fill="#357f49"/><rect x="294" y="190" width="92" height="48" fill="#4d9b58"/><rect x="292" y="278" width="32" height="32" fill="#3d8d4d"/><rect x="356" y="278" width="32" height="32" fill="#3d8d4d"/></g>' +
+    '<g><rect x="910" y="248" width="48" height="132" fill="#735039"/><rect x="872" y="208" width="124" height="66" fill="#2e7545"/><rect x="892" y="174" width="86" height="52" fill="#4e9a54"/><rect x="872" y="270" width="32" height="32" fill="#367d49"/><rect x="962" y="270" width="34" height="32" fill="#367d49"/></g>' +
+    '<g fill="#4d8c43"><rect x="90" y="524" width="12" height="16"/><rect x="720" y="504" width="12" height="16"/><rect x="1320" y="492" width="14" height="18"/></g>'
+  );
 
   /* Mountains — layered, irregular peaks with distant haze and restrained snow light. */
   var MOUNTAINS = svg(
@@ -301,6 +364,8 @@
       }
     } else if (mode === 'mountains') {
       w.innerHTML = MOUNTAINS;
+    } else if (mode === 'blockworld') {
+      w.innerHTML = BLOCKWORLD;
     } else if (mode === 'ridges') {
       w.innerHTML = RIDGES;
     } else if (mode === 'dunes') {
@@ -359,6 +424,42 @@
   window.setWall = setWall;
   window.setCustomWall = function (url) { custom = url || ''; };
 
+  function fallbackPhoto() {
+    var fallback = THEME_WALL[ls('theme')] || 'aurora';
+    try { localStorage.setItem('wallMode', fallback); } catch (e) {}
+    chrome.storage.local.set({ wallpaperPhotoCurrent: '', wallMode: fallback });
+    setWall(fallback);
+  }
+  function applyPhotoReference(reference) {
+    if (typeof reference !== 'string' || reference.indexOf('photo:') !== 0) return false;
+    var id = reference.slice(6);
+    if (!id || id.length > 80) return false;
+    try {
+      var request = indexedDB.open('launcher-wallpapers', 1);
+      request.onupgradeneeded = function () {
+        if (!request.result.objectStoreNames.contains('photos')) request.result.createObjectStore('photos', { keyPath: 'id' });
+      };
+      request.onsuccess = function () {
+        var db = request.result;
+        if (!db.objectStoreNames.contains('photos')) { db.close(); return; }
+        var tx = db.transaction('photos', 'readonly');
+        var get = tx.objectStore('photos').get(id);
+        get.onsuccess = function () {
+          var record = get.result;
+          db.close();
+          if (!record || !record.blob) { fallbackPhoto(); return; }
+          if (window.__launcherWallObjectUrl) URL.revokeObjectURL(window.__launcherWallObjectUrl);
+          window.__launcherWallObjectUrl = URL.createObjectURL(record.blob);
+          custom = window.__launcherWallObjectUrl;
+          setWall('custom');
+        };
+        get.onerror = function () { db.close(); fallbackPhoto(); };
+      };
+      request.onerror = function () { fallbackPhoto(); };
+      return true;
+    } catch (e) { return false; }
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     /* Day/night is resolved before the wallpaper is chosen so the two agree. */
     if (ls('themeMode') === 'auto') {
@@ -367,27 +468,33 @@
       try { localStorage.setItem('theme', at); } catch (e) {}
     }
     var mode = ls('wallMode');
-    chrome.storage.local.get(['wallpaper', 'wallpaperCollections', 'activeWallpaperCollection', 'wallpaperRotation', 'wallpaperRotationIndex'], function (d) {
+    chrome.storage.local.get(['wallpaper', 'wallpaperCollections', 'activeWallpaperCollection', 'wallpaperRotation', 'wallpaperRotationLast', 'wallpaperPhotoCurrent'], function (d) {
       custom = d.wallpaper || '';
       if (!mode) mode = custom ? 'custom' : (THEME_WALL[ls('theme')] || 'aurora');
-      /* One rotation step per new-tab startup; no timers or background worker. */
+      var selected = d.wallpaperPhotoCurrent || '';
       if (d.wallpaperRotation && Array.isArray(d.wallpaperCollections)) {
         var active = d.wallpaperCollections.filter(function (c) { return c && c.id === d.activeWallpaperCollection; })[0];
-        var ids = active && Array.isArray(active.wallpapers) ? active.wallpapers.filter(function (id, i, a) {
-          return MODES.indexOf(id) >= 0 && id !== 'custom' && a.indexOf(id) === i;
+        var seen = {};
+        var entries = active && Array.isArray(active.wallpapers) ? active.wallpapers.filter(function (entry) {
+          if (typeof entry !== 'string' || seen[entry]) return false;
+          seen[entry] = true;
+          return (MODES.indexOf(entry) >= 0 && entry !== 'custom') || /^photo:[a-z0-9-]{6,80}$/i.test(entry);
         }).slice(0, 20) : [];
-        if (ids.length > 1) {
-          /* The saved wallpaper is the source of truth. A single global index
-             can point at the wrong item after switching to a collection with
-             a different order or length. Derive the next item from the current
-             wallpaper so each collection rotates independently. */
-          var currentMode = typeof d.wallMode === 'string' ? d.wallMode : mode;
-          var currentIndex = ids.indexOf(currentMode);
-          var nextIndex = currentIndex >= 0 ? (currentIndex + 1) % ids.length : 0;
-          mode = ids[nextIndex];
-          chrome.storage.local.set({ wallpaperRotationIndex: nextIndex, wallMode: mode });
+        if (entries.length > 1) {
+          var last = typeof d.wallpaperRotationLast === 'string' ? d.wallpaperRotationLast : '';
+          var candidates = entries.filter(function (entry) { return entry !== last; });
+          if (!candidates.length) candidates = entries;
+          selected = candidates[Math.floor(Math.random() * candidates.length)];
+          chrome.storage.local.set({ wallpaperRotationLast: selected });
         }
       }
+      if (selected && /^photo:/.test(selected) && applyPhotoReference(selected)) {
+        chrome.storage.local.set({ wallpaperPhotoCurrent: selected, wallMode: 'custom' });
+        try { localStorage.setItem('wallMode', 'custom'); } catch (e) {}
+        return;
+      }
+      if (selected && MODES.indexOf(selected) >= 0 && selected !== 'custom') mode = selected;
+      if (mode === 'custom' && d.wallpaperPhotoCurrent && /^photo:/.test(d.wallpaperPhotoCurrent) && applyPhotoReference(d.wallpaperPhotoCurrent)) return;
       try { localStorage.setItem('wallMode', mode); } catch (e) {}
       setWall(mode);
     });

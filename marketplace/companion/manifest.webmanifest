@@ -1,0 +1,15 @@
+{
+  "id": "/companion/",
+  "name": "My Launcher Phone Companion",
+  "short_name": "Launcher",
+  "description": "Secure phone companion for the My Launcher AI workspace and direct file sharing.",
+  "start_url": "/companion/",
+  "scope": "/companion/",
+  "display": "standalone",
+  "background_color": "#0b121a",
+  "theme_color": "#101923",
+  "orientation": "portrait",
+  "icons": [
+    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
+  ]
+}

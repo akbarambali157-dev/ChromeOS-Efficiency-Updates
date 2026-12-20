@@ -50,7 +50,7 @@ jobs:
           set -euo pipefail
           while IFS= read -r -d '' file; do
             node --check "$file"
-          done < <(find new-tab-launcher -type f -name '*.js' -print0)
+          done < <(find new-tab-launcher marketplace -type f -name '*.js' -print0)
       - name: Test Project Atlas diagnostics core
         run: node scripts/test-diagnostics-core.mjs
       - name: Test Project Atlas page and selector contracts
@@ -59,7 +59,7 @@ jobs:
         run: node scripts/test-ai-response.mjs
       - name: Test provider-specific model effort capabilities
         run: node scripts/test-model-effort.mjs
-      - name: Test scoped project folder tool adapter
+      - name: Test project-wide internal and external workspace tools
         run: node scripts/test-project-tools.mjs
       - name: Test Parallel Search response handling
         run: node scripts/test-parallel-search.mjs
@@ -81,6 +81,14 @@ jobs:
         run: node scripts/test-design-system.mjs
       - name: Test redesigned home and unified mini-app stores
         run: node scripts/test-home-redesign.mjs
+      - name: Test local theme packs and Overworld wallpaper
+        run: node scripts/test-theme-store.mjs
+      - name: Test adaptive soundscape privacy and integration
+        run: node scripts/test-soundscape.mjs
+      - name: Test Jukebox, website now-playing and deep customization
+        run: node scripts/test-jukebox-experience.mjs
+      - name: Test Vercel marketplace updates and notification
+        run: node scripts/test-marketplace-updates.mjs
       - name: Test Claude UI overhaul foundation
         run: node scripts/test-claude-ui-foundation.mjs
       - name: Validate Claude focus mode
@@ -125,6 +133,22 @@ jobs:
         run: node scripts/test-claude-project-context-inspector.mjs
       - name: Test main-chat project-tool loop behavior
         run: node scripts/test-claude-main-chat-tool-loop.mjs
+      - name: Test VS Code-inspired Claude workbench and command palette
+        run: node scripts/test-claude-workbench.mjs
+      - name: Test Creation Lab versioning and Recreation Lab handoff
+        run: node scripts/test-claude-creation-lab.mjs
+      - name: Test persistent notifications and native alerts
+        run: node scripts/test-launcher-notifications.mjs
+      - name: Test device companion, pairing security and WhatsApp Business
+        run: node scripts/test-claude-integrations.mjs
+      - name: Test queued instructions, exact-path approvals, offline LAN and phone push
+        run: node scripts/test-claude-mobile-workflows.mjs
+      - name: Test Nova navigation and API settings entry points
+        run: node scripts/test-nova-home-navigation.mjs
+      - name: Test OAuth connectors and opt-in alerts
+        run: node scripts/test-claude-connectors.mjs
+      - name: Test web research retry and terminal errors
+        run: node scripts/test-claude-research-retry.mjs
       - name: Validate AI Team run guard and design
         run: node scripts/test-claude-ai-team-guard-and-design.mjs
       - name: Test project-folder tool adapter runtime
