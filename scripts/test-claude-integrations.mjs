@@ -16,7 +16,7 @@ const extensionManifest=JSON.parse(read('new-tab-launcher/manifest.json'));
 
 assert.match(desktop,/created\.desktopSecret/);assert.match(desktop,/from=desktop/);
 assert.match(desktop,/new RTCPeerConnection/);assert.match(desktop,/MAX_FILE=25\*1024\*1024/);
-assert.match(desktop,/kind:'assistant_reply'/);assert.match(desktop,/bufferedAmount>512\*1024/);
+assert.match(phone,/kind==='assistant_reply'/);\nconst claudeApp=read('new-tab-launcher/claude-app.js');\nassert.match(claudeApp,/CCDeviceBridge\.send\(\{kind:'assistant_reply'/);assert.match(desktop,/bufferedAmount>512\*1024/);
 assert.match(phone,/from=phone/);assert.match(phone,/confirm\('Pair this phone/);
 assert.match(phone,/kind==='file_start'/);assert.match(phone,/25\*1024\*1024/);assert.match(phone,/Save to Files/);
 assert.match(phone,/sessionStorage/);assert.match(phone,/Create a fresh pairing link/);
