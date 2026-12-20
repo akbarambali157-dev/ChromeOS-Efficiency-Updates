@@ -29,10 +29,22 @@
         <div id="time" class="time">00:00</div>
         <div id="clock2" class="date" hidden></div>
       </div>
-      <div class="home-intro-actions" aria-label="Nova assistant shortcuts"><a class="nova-home-link" href="assistant.html">Open Nova</a><a class="nova-home-link secondary" href="assistant.html#aiSettings">Nova API settings</a></div>
+      <div class="home-intro-actions" aria-label="Home workspace shortcuts"><a class="nova-home-link" href="assistant.html">Open Nova</a><a class="nova-home-link secondary" href="assistant.html#aiSettings">Nova API settings</a><button type="button" class="nova-home-link secondary" id="homeFocusToggle" aria-pressed="false">Focus mode</button></div>
 
     </header>
 
+    <section class="home-focus-panel" id="homeFocusPanel" hidden aria-label="Focus session controls">
+      <div class="home-focus-copy"><p class="home-kicker">FOCUS SESSION</p><h2>One thing at a time.</h2><p class="hint">Focus Mode keeps your tasks and quick note visible. It does not block websites or track activity.</p></div>
+      <div class="home-focus-controls">
+        <label class="settings-inline">Duration<select id="homeFocusDuration"><option value="25">25 minutes</option><option value="50">50 minutes</option><option value="custom">Custom</option></select></label>
+        <label class="settings-inline">Custom minutes<input id="homeFocusCustom" type="number" min="5" max="180" value="25" inputmode="numeric"></label>
+        <strong id="homeFocusCountdown" class="home-focus-countdown">No timer running</strong>
+        <button type="button" class="primary" id="homeFocusStart">Start timer</button>
+        <button type="button" class="filebtn" id="homeFocusPause" disabled>Pause</button>
+        <button type="button" class="filebtn" id="homeFocusStop">Stop</button>
+      </div>
+      <div id="homeFocusStatus" class="status" aria-live="polite"></div>
+    </section>
     <form id="searchForm" class="search" autocomplete="off" role="search">
       <span class="search-mark" aria-hidden="true">⌕</span>
       <input id="q" type="text" placeholder="Search the web or type a launcher command…" autofocus aria-label="Search or enter a launcher command">
@@ -124,7 +136,7 @@
       <div class="settings-body">
         <div class="settings-intro"><p class="home-kicker">MAKE IT YOURS</p><h2>Preferences</h2><p class="hint">Choose how the launcher looks and behaves. Your settings are saved on this device.</p></div>
         <nav class="settings-nav" aria-label="Settings categories">
-          <a href="#settings-look">Appearance</a><a href="#settings-colours">Colours</a><a href="#settings-style">Global style</a><a href="#settings-sound">Soundscape</a><a href="#settings-layout">Layout &amp; access</a><a href="#settings-sites">Websites</a><a href="#settings-time">Time &amp; weather</a><a href="#settings-performance">Performance</a><a href="#settings-backup">Backup</a>
+          <a href="#settings-look">Appearance</a><a href="#settings-colours">Colours</a><a href="#settings-style">Global style</a><a href="#settings-sound">Soundscape</a><a href="#settings-layout">Layout &amp; access</a><a href="#settings-sites">Websites</a><a href="#settings-time">Time &amp; weather</a><a href="#settings-performance">Performance</a><a href="#settings-security">Security</a><a href="#settings-backup">Backup</a>
         </nav>
 
         <section class="settings-group" id="settings-look" aria-labelledby="settingsLookHeading">
@@ -225,8 +237,18 @@
           <p class="hint tip">Suspended tabs reload when clicked, so unsaved typing can be lost. Pinned tabs, tabs playing audio and GitHub Codespaces tabs are never suspended.</p>
         </section>
 
+        <section class="settings-group" id="settings-security" aria-labelledby="settingsSecurityHeading">
+          <div class="settings-group-heading"><div><p class="home-kicker">07 / SECURITY</p><h3 id="settingsSecurityHeading">Encrypted credential vault</h3><p class="hint">Protect provider keys and connected-service credentials with one passphrase. Unlock once per browser session; the vault locks after 30 minutes of inactivity.</p></div></div>
+          <div class="settings-control-grid">
+            <label class="settings-field">Vault passphrase<input id="vaultPassphrase" type="password" minlength="12" maxlength="512" autocomplete="new-password" placeholder="At least 12 characters"></label>
+            <label class="settings-field">Confirm passphrase when creating<input id="vaultPassphraseConfirm" type="password" minlength="12" maxlength="512" autocomplete="new-password" placeholder="Enter it again"></label>
+          </div>
+          <p class="hint tip">Your passphrase is never saved. Keep a recovery copy separately. Without the passphrase or an encrypted backup, vault contents cannot be recovered.</p>
+          <div class="settings-inline-row"><button type="button" class="filebtn main" id="vaultUnlockBtn">Create / unlock vault</button><button type="button" class="filebtn" id="vaultLockBtn" disabled>Lock now</button></div>
+          <div id="vaultStatus" class="status" aria-live="polite"></div>
+        </section>
         <section class="settings-group" id="settings-backup" aria-labelledby="settingsBackupHeading">
-          <div class="settings-group-heading"><div><p class="home-kicker">07 / BACKUP</p><h3 id="settingsBackupHeading">Move your settings safely</h3><p class="hint">Export shortcuts, workspaces, notes, tasks and settings. Credentials are excluded.</p></div></div>
+          <div class="settings-group-heading"><div><p class="home-kicker">08 / BACKUP</p><h3 id="settingsBackupHeading">Move your settings safely</h3><p class="hint">Export shortcuts, workspaces, notes, tasks and settings. Credentials are excluded.</p></div></div>
           <div class="settings-backup-actions"><button type="button" class="tool" id="bkExport">Export backup<small>Download a JSON backup to this device</small></button><label class="tool">Import backup<small>Replaces your current data</small><input id="bkImport" type="file" accept=".json,application/json" hidden></label></div>
           <div id="bkStatus" class="status" aria-live="polite"></div>
         </section>
@@ -246,6 +268,6 @@
 <dialog id="dlg"><form id="dlgForm" method="dialog"><h2 id="dlgTitle">Add shortcut</h2><label>Name <input id="fName" type="text" required maxlength="24"></label><label>Address <input id="fUrl" type="text" required placeholder="example.com"></label><div class="row"><button type="button" id="cancel" class="ghost">Cancel</button><button type="submit" class="primary">Save shortcut</button></div></form></dialog>
 <dialog id="dlgS"><form id="dlgSForm" method="dialog"><h2>Save session</h2><label>Name <input id="sName" type="text" required maxlength="40" placeholder="e.g. School project"></label><div class="row"><button type="button" id="sCancel" class="ghost">Cancel</button><button type="submit" class="primary">Save session</button></div></form></dialog>
 <dialog id="dlgW"><form id="dlgWForm" method="dialog"><h2>Save workspace</h2><p class="hint">This saves a separate copy of your current shortcuts. Your existing workspace stays unchanged.</p><label>Name <input id="wName" type="text" required maxlength="24" placeholder="e.g. Study"></label><div class="row"><button type="button" id="wCancel" class="ghost">Cancel</button><button type="submit" class="primary">Create workspace</button></div></form></dialog>
-<script src="nav.js"></script><script src="onboarding.js"></script><script src="tools.js"></script><script src="newtab.js"></script><script src="tasks.js"></script><script src="home-tools.js"></script><script src="sessions.js"></script><script src="gauge.js"></script><script src="home-settings.js"></script><script src="customization.js"></script><script src="home-dark.js"></script><script src="home-look.js"></script><script src="soundscape.js"></script><script src="home-personalization.js"></script><script src="assistant-intents.js"></script><script src="assistant-core.js"></script><script src="orb.js"></script><script src="defer.js"></script><script src="update-notice.js"></script>
+<script src="nav.js"></script><script src="credential-vault.js"></script><script src="onboarding.js"></script><script src="tools.js"></script><script src="newtab.js"></script><script src="tasks.js"></script><script src="home-tools.js"></script><script src="sessions.js"></script><script src="gauge.js"></script><script src="home-settings.js"></script><script src="home-vault-ui.js"></script><script src="home-focus.js"></script><script src="customization.js"></script><script src="home-dark.js"></script><script src="home-look.js"></script><script src="soundscape.js"></script><script src="home-personalization.js"></script><script src="assistant-intents.js"></script><script src="assistant-core.js"></script><script src="orb.js"></script><script src="defer.js"></script><script src="update-notice.js"></script>
 </body>
 </html>
