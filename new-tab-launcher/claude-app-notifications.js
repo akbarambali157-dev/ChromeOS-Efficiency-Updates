@@ -18,6 +18,7 @@ function add(payload){
    if(err)return reject(new Error('Notification service unavailable: '+err.message));
    if(!result||result.ok!==true)return reject(new Error(result&&result.message||'Notification could not be saved.'));
    resolve(result);
+   if(!payload.skipWhatsApp&&g.CCConnectors&&typeof g.CCConnectors.alertForNotification==='function')g.CCConnectors.alertForNotification(payload).catch(function(error){add({title:'WhatsApp alert was not sent',message:error&&error.message||'The optional WhatsApp alert could not be delivered.',category:'whatsapp',level:'error',skipWhatsApp:true,source:'Connector hub'}).catch(function(){});});
   });
  });
 }
