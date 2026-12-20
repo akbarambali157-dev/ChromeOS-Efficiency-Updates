@@ -114,6 +114,9 @@
   function loadEditor() {
     $('editor').value = activeFile ? activeFile.content : '';
     $('tabName').textContent = activeFile ? activeFile.name : 'untitled';
+    var statusFile=$('editorStatusFile'),statusContext=$('editorStatusContext');
+    if(statusFile)statusFile.textContent=activeFile?activeFile.name:'No file selected';
+    if(statusContext)statusContext.textContent=activeFile?(activeFile.attached!==false?'Included in AI context':'Excluded from AI context'):'Context is user-controlled';
     setDirty(false);
   }
   window.dispatchEvent(new CustomEvent('claude-file-changed', { detail: { name: activeFile ? activeFile.name : 'untitled', content: $('editor').value } }));
