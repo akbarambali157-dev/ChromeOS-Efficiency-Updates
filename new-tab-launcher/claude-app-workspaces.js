@@ -387,18 +387,19 @@
       supabaseManagement(token,'/v1/projects/'+ref,'GET').then(function(p){$('sbOutput').appendChild(card('Project details',JSON.stringify(p,null,2)));status('sbMgmtStatus','Project details loaded.');}).catch(function(e){status('sbMgmtStatus',e.message,true);});
     });
   }
-  async function runSupabaseReadOnlyQuery() {
-    var url=$('sbUrl').value.trim().replace(/\/$/,''),key='',table=$('sbTable').value.trim();
-    if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url))return status('sbStatus','Check the Supabase project URL.',true);
-    try{
-      key=await getSupabaseKey();if(!key)throw new Error('Save your Supabase connection before running a read-only query.');
-      status('sbStatus','Running read-only query…');
-      // Existing query/table controls remain limited to one validated, read-only request.
-      if(!/^[a-zA-Z_][a-zA-Z0-9_]{0,99}$/.test(table))throw new Error('Enter a valid table name.');
-      var response=await fetch(url+'/rest/v1/'+encodeURIComponent(table)+'?select=*&limit=25',{headers:{apikey:key,Authorization:'Bearer '+key,Accept:'application/json'}});
-      var body=await response.text();if(!response.ok)throw new Error('Supabase returned HTTP '+response.status+': '+body.slice(0,180));
-      var rows=JSON.parse(body);supabaseRowsContext=JSON.stringify(rows,null,2).slice(0,8000);$('sbOutput').appendChild(card('Read-only results · '+table,supabaseRowsContext));status('sbStatus','Read '+rows.length+' rows. No data was changed.');
-    }catch(e){status('sbStatus',e.message,true);}
+  function runSupabaseReadOnlyQuery() {
+    var ref=$('sbRef').value.trim(),sql=$('sbQuery').value.trim();
+    if(!/^[a-z]{20}$/.test(ref))return status('sbMgmtStatus','Enter a valid project reference.',true);
+    if(!sql)return status('sbMgmtStatus','Enter a SQL query.',true);
+    getSupabasePAT().then(function(token){
+      if(!token)return status('sbMgmtStatus','Add a scoped Management API token with database read permission.',true);
+      status('sbMgmtStatus','Running read-only SQL…');
+      supabaseManagement(token,'/v1/projects/'+ref+'/database/query/read-only','POST',{query:sql}).then(function(result){
+        supabaseQueryContext=JSON.stringify(result,null,2).slice(0,8000);
+        $('sbOutput').appendChild(card('Read-only SQL results',supabaseQueryContext));
+        status('sbMgmtStatus','Read-only query returned. Attach results only if you want the AI team to see them.');
+      }).catch(function(e){status('sbMgmtStatus',e.message,true);});
+    }).catch(function(e){status('sbMgmtStatus',e.message,true);});
   }
   function videoPrompt(){status('videoStatus','Video Studio 4.5 is loaded in the new workspace.');}
   function drawCanvas(){}
