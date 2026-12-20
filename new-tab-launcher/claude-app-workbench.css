@@ -150,3 +150,11 @@ body.cc .workspace-choice-option{display:flex;align-items:center;justify-content
 body.cc .workspace-choice-option.recommended{border-color:#82b5db;background:#1d3548}
 body.cc .workspace-choice-option:focus-visible{outline:2px solid #9dceef;outline-offset:2px}
 body.cc .workspace-choice-option.chosen{background:#294a3f;border-color:#75b99b}
+
+
+/* Manual offline LAN offer/answer controls. */
+body.cc .device-offline-panel{margin:14px 0;padding:13px;border:1px solid #3c5265;border-radius:11px;background:#121d28}
+body.cc .device-offline-panel h3{margin:0 0 6px;font-size:13px;color:#e2edf5}
+body.cc .device-offline-panel>p{font-size:11px;line-height:1.5;color:#a2b4c3}
+body.cc .device-offline-panel label{display:block;margin:9px 0 4px;font-size:11px;color:#aabac8}
+body.cc .device-offline-panel textarea{width:100%;min-height:74px;resize:vertical;box-sizing:border-box;background:#0d151d;color:#dbe8f1;border:1px solid #334758;border-radius:7px;padding:9px;font:10px/1.45 ui-monospace,monospace;overflow-wrap:anywhere}
