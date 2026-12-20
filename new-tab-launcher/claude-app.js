@@ -1034,7 +1034,7 @@
   $('codeReviewInsert').addEventListener('click',function(){applyReviewedCode('insert');});
   $('codeReviewReplace').addEventListener('click',function(){applyReviewedCode('replace');});
   $('insertCode').addEventListener('click', insertLatestCode);
-  $('fileEditCancel').addEventListener('click',function(){$('dlgFileEdits').close();});
+
   $('fileEditReject').addEventListener('click',rejectAllFileEdits);
   $('fileEditAccept').addEventListener('click',acceptFileEdits);
   $('fileEditAlwaysAllow').addEventListener('click',function(){acceptFileEdits(null,true);});
