@@ -150,7 +150,7 @@ These documents are planning specifications. Their proposed diagnostics, integra
 
 ## Current Phase 4 work (draft branch)
 
-The active Phase 4 implementation is being tracked separately from the production/release branch. It expands Claude's project-folder search and multi-file reads, adds opt-in proposal-based file auto-apply, a local notification centre, structured Creation Lab persistence, Creation-to-Recreation reference handoff, a connector status hub and a manually paired laptop/iPhone companion. The companion transfers small files directly over WebRTC and requires both pages to remain open.
+The active Phase 4 implementation is being tracked separately from the production/release branch. It expands Claude's project-folder search and multi-file reads, adds opt-in proposal-based file auto-apply, a local notification centre, structured Creation Lab persistence, versioned Artifacts capture/editing, Creation-to-Recreation reference handoff, a connector status hub and a manually paired laptop/iPhone companion. The companion transfers small files directly over WebRTC and requires both pages to remain open.
 
 **Important limits:** this is a VS Code-inspired lightweight editor, not a 1:1 VS Code replacement; no terminal or arbitrary command execution is added. The phone companion is not background push. WhatsApp opens a user-reviewed draft rather than sending automatically, and social OAuth connectors still need provider app registration and secure server-side callbacks. Do not treat these Phase 4 changes as released until the draft PR's exact-head CI and manual device checks pass.
 
