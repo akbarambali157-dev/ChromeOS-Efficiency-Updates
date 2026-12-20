@@ -18,7 +18,7 @@ assert.equal(api.test.maxReferences,5);
 assert.equal(api.test.maxRecords,100);
 assert.equal(api.test.maxRecordBytes,100*1024);
 
-assert.match(library,/VERSION=3/,'the Creative Library database version must advance');
+assert.match(library,/VERSION=4/,'the Creative Library database version must advance');
 assert.match(library,/createObjectStore\('assets'/,'existing reference store is retained');
 assert.match(library,/createObjectStore\('profiles'/,'existing profile store is retained');
 assert.match(library,/createObjectStore\('experiments'/,'existing experiment store is retained');
