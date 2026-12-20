@@ -196,22 +196,11 @@
   $('saveTok').addEventListener('click', function () {
     var t = $('tok').value.trim();
     if (!t) return;
-    chrome.storage.local.set({ ghToken: t }, function () {
-      token = t; $('tok').value = ''; $('connect').open = false; loadAll();
-    });
+    window.LauncherVault.set({ghToken:t}).then(function(){token=t;$('tok').value='';$('connect').open=false;loadAll();}).catch(function(e){say('csStatus',e.message||'Could not save GitHub token.',true);});
   });
   $('rmTok').addEventListener('click', function () {
-    chrome.storage.local.remove('ghToken', function () {
-      token = '';
-      ['csList', 'prList', 'cmList', 'bdList'].forEach(function (id) { $(id).textContent = ''; });
-      ['prStatus', 'cmStatus', 'bdStatus'].forEach(function (id) { say(id, ''); });
-      say('csStatus', 'Token removed.');
-      $('connect').open = true;
-    });
+    window.LauncherVault.remove(['ghToken']).then(function(){token='';['csList','prList','cmList','bdList'].forEach(function(id){$(id).textContent='';});['prStatus','cmStatus','bdStatus'].forEach(function(id){say(id,'');});say('csStatus','Token removed from the vault.');$('connect').open=true;}).catch(function(e){say('csStatus',e.message||'Could not remove token.',true);});
   });
 
-  chrome.storage.local.get('ghToken', function (d) {
-    if (d.ghToken) { token = d.ghToken; loadAll(); }
-    else { say('csStatus', 'Not connected yet.'); $('connect').open = true; }
-  });
+  window.LauncherVault.get(['ghToken']).then(function(d){if(d.ghToken){token=d.ghToken;loadAll();}else{say('csStatus','Not connected yet.');$('connect').open=true;}}).catch(function(e){say('csStatus',e.message||'Unlock the credential vault from Home Settings.',true);$('connect').open=true;});
 })();

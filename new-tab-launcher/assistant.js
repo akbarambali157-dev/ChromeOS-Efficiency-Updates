@@ -68,20 +68,11 @@
     var k = $('cKey').value.trim() || core.getKey();
     core.setKey(k);
     $('cKey').value = '';
-    chrome.storage.local.set({ assistant: cfg, aiKey: k }, function () {
-      applyName();
-      $('cStatus').className = 'status';
-      $('cStatus').textContent = k ? 'Saved.' : 'Saved. Add your brewkeg key to enable general questions.';
-      $('cKey').placeholder = k ? 'Key saved (hidden)' : 'bk_live_...';
-      startWake();
-    });
+    window.LauncherVault.set({aiKey:k}).then(function(){return new Promise(function(resolve,reject){chrome.storage.local.set({assistant:cfg},function(){if(chrome.runtime.lastError)reject(new Error('Could not save assistant settings.'));else resolve();});});}).then(function(){applyName();$('cStatus').className='status';$('cStatus').textContent=k?'Saved in the encrypted credential vault.':'Settings saved.';$('cKey').placeholder=k?'Key saved (hidden)':'bk_live_...';startWake();}).catch(function(e){$('cStatus').className='status err';$('cStatus').textContent=e.message||'Could not save settings.';});
   });
   $('cClearKey').addEventListener('click', function () {
     core.setKey('');
-    chrome.storage.local.remove('aiKey', function () {
-      $('cKey').placeholder = 'bk_live_...';
-      $('cStatus').className = 'status'; $('cStatus').textContent = 'Key removed.';
-    });
+    window.LauncherVault.remove(['aiKey']).then(function(){$('cKey').placeholder='bk_live_...';$('cStatus').className='status';$('cStatus').textContent='Key removed from the vault.';}).catch(function(e){$('cStatus').className='status err';$('cStatus').textContent=e.message;});
   });
   /* Diagnostic: separates a bad key from a bad model from a blocked network,
      and prints the raw reason instead of a generic failure. */

@@ -473,7 +473,7 @@
     }
 
     function init(cb) {
-      chrome.storage.local.get(['assistant', 'aiKey'], function (d) {
+      chrome.storage.local.get(['assistant'], function (d) {
         if (d.assistant && typeof d.assistant === 'object') {
           cfg = {
             name: String(d.assistant.name || 'Nova').slice(0, 20),
@@ -483,8 +483,7 @@
             contextEnabled: !!d.assistant.contextEnabled
           };
         }
-        key = d.aiKey || '';
-        if (cb) cb(cfg, key);
+        window.LauncherVault.get(['aiKey']).then(function(secret){key=secret.aiKey||'';if(cb)cb(cfg,key);}).catch(function(){key='';if(cb)cb(cfg,key);});
       });
     }
 
