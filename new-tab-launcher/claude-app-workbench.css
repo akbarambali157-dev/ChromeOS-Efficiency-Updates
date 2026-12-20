@@ -122,3 +122,14 @@
 @media(prefers-reduced-motion:reduce){
  .workbench-command-dialog,.command-item,body.cc .workbench-titlebar *{animation:none!important;transition:none!important}
 }
+
+
+/* Deferred instructions stay visible without blocking the active turn. */
+body.cc .chat-queue{flex:0 0 auto;max-height:150px;overflow:auto;margin:0 10px 8px;padding:8px 9px;border:1px solid #3b5265;border-radius:9px;background:#17232e;color:#dce7ef}
+body.cc .chat-queue-title{font-size:10px;font-weight:750;letter-spacing:.04em;color:#9fc8e5;margin-bottom:6px}
+body.cc .chat-queue-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid #2b3d4c}
+body.cc .chat-queue-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
+body.cc .chat-queue-copy small{font-size:9px;color:#83a2bb;letter-spacing:.08em}
+body.cc .chat-queue-copy span{font-size:11px;color:#e0e9f0;overflow-wrap:anywhere}
+body.cc .chat-queue-remove{flex:0 0 auto;padding:4px 7px;min-height:26px;font-size:10px;border:1px solid #475b6b;border-radius:5px;background:transparent;color:#b5c6d3}
+body.cc .chat-queue-remove:hover{background:#26394a;color:#fff}
