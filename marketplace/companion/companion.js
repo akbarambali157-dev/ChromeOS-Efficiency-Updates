@@ -23,7 +23,7 @@ async function poll(){
  try{
   var response=await fetch(API+'?sid='+encodeURIComponent(state.sid)+'&from=phone',{headers:{'Authorization':'Bearer '+state.secret},cache:'no-store'});
   var body=await response.json().catch(function(){return{};});
-  if(response.status===404){status('This pairing session has expired. Create a new link from the laptop.',true);stop(true);return;}
+  if(response.status===404){if(state.pc&&state.pc.connectionState==='connected'){if(state.timer)clearInterval(state.timer);state.timer=null;status('The one-hour pairing link has expired, but this live connection remains open. Use a new link if you need to reconnect later.',true);return;}status('This pairing link expired before a connection was established. Create a new link from the laptop.',true);stop(true);return;}
   if(!response.ok||!body.ok)throw new Error(body.message||body.error||'Signal check failed.');
   (body.events||[]).forEach(async function(event){
    if(!event||state.seen[event.id]||event.from!=='desktop')return;state.seen[event.id]=true;
