@@ -15,7 +15,7 @@
   var files = [], logs = [], activeFile = null, activeLog = null, projects = [], activeProjectId = 'default', projectData = {}, projectModalMode = 'edit';
   var ccKey = '', model = 'claude-sonnet-5-5', provider = 'brewkeg', openAIKey = '', anthropicKey = '', ghToken = '', pcKey = '';
   var ccEffort = 'medium', ccReasoningMode = 'standard';
-  var webOn = false, chatH = 250, planNext = false;
+  var webOn = false, chatH = 250, chatW = 390, planNext = false;
   var saveTimer = null, busy = false, lastCodeApply = null, pendingFileEdits = [], workspaceWriteBusy = false, companionReplyPending = false;
 
   /* Context limits. The chat used to send only the open file, trimmed to 6000
@@ -1007,18 +1007,20 @@
     $('dlgSet').showModal();
   });
 
-  /* ---------- chat size ---------- */
-  /* The chat row is whatever height the user drags it to (remembered), and ⤢
-     hands it the whole column when a reply needs room. */
-  function applyChatH() {
-    document.documentElement.style.setProperty('--chat-h', chatH + 'px');
+  /* ---------- responsive workbench chat sizing ---------- */
+  function wideWorkbench() {
+    return window.matchMedia && window.matchMedia('(min-width: 1180px)').matches && !document.body.classList.contains('workspace-open');
+  }
+  function applyChatSize() {
+    if (wideWorkbench()) document.documentElement.style.setProperty('--chat-w', chatW + 'px');
+    else document.documentElement.style.setProperty('--chat-h', chatH + 'px');
   }
   window.addEventListener('cc-workspace-preset-change', function (event) {
     var requested = parseInt(event.detail && event.detail.height, 10);
     if (!Number.isFinite(requested)) return;
     var max = Math.max(180, window.innerHeight - 170);
     chatH = Math.max(120, Math.min(max, requested));
-    applyChatH();
+    applyChatSize();
     chrome.storage.local.set({ ccChatH: chatH });
   });
   var grip = $('chatGrip');
@@ -1026,33 +1028,38 @@
     var drag = null;
     grip.addEventListener('pointerdown', function (e) {
       if (document.body.classList.contains('chatmax')) return;
-      drag = { y: e.clientY, h: $('chatPanel').getBoundingClientRect().height };
+      var wide = wideWorkbench(), rect = $('chatPanel').getBoundingClientRect();
+      drag = wide ? { mode: 'width', x: e.clientX, w: rect.width } : { mode: 'height', y: e.clientY, h: rect.height };
       try { grip.setPointerCapture(e.pointerId); } catch (err) {}
       e.preventDefault();
     });
     grip.addEventListener('pointermove', function (e) {
       if (!drag) return;
-      var max = Math.max(180, window.innerHeight - 170);
-      chatH = Math.max(120, Math.min(max, drag.h + (drag.y - e.clientY)));
-      applyChatH();
+      if (drag.mode === 'width') {
+        chatW = Math.max(300, Math.min(Math.min(620, window.innerWidth * .48), drag.w + (drag.x - e.clientX)));
+      } else {
+        var max = Math.max(180, window.innerHeight - 170);
+        chatH = Math.max(120, Math.min(max, drag.h + (drag.y - e.clientY)));
+      }
+      applyChatSize();
     });
     function endDrag() {
       if (!drag) return;
+      var mode = drag.mode;
       drag = null;
-      chrome.storage.local.set({ ccChatH: chatH });
+      chrome.storage.local.set(mode === 'width' ? { ccChatW: chatW } : { ccChatH: chatH });
     }
     grip.addEventListener('pointerup', endDrag);
     grip.addEventListener('pointercancel', endDrag);
-    /* keyboard: arrow keys nudge, Home/End jump */
     grip.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      if (wideWorkbench() && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+        chatW = Math.max(300, Math.min(620, chatW + (e.key === 'ArrowLeft' ? 24 : -24)));
+        applyChatSize();chrome.storage.local.set({ ccChatW: chatW });e.preventDefault();
+      } else if (!wideWorkbench() && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
         chatH = Math.max(120, chatH + (e.key === 'ArrowUp' ? 40 : -40));
-        applyChatH();
-        chrome.storage.local.set({ ccChatH: chatH });
-        e.preventDefault();
+        applyChatSize();chrome.storage.local.set({ ccChatH: chatH });e.preventDefault();
       } else if (e.key === 'Enter' || e.key === ' ') {
-        toggleChatMax();
-        e.preventDefault();
+        toggleChatMax();e.preventDefault();
       }
     });
     grip.addEventListener('dblclick', toggleChatMax);
@@ -1063,6 +1070,8 @@
     if (b) { b.textContent = on ? '⤡' : '⤢'; b.title = on ? 'Restore the editor' : 'Expand chat'; }
   }
   if ($('chatGrow')) $('chatGrow').addEventListener('click', toggleChatMax);
+  window.addEventListener('resize', applyChatSize);
+
 
   /* ---------- web search toggle ---------- */
   if ($('webOn')) {
@@ -1125,7 +1134,7 @@
   });
 
   /* ---------- boot ---------- */
-  chrome.storage.local.get(['ccFiles', 'ccLogs', 'ccProjects', 'ccActiveProject', 'ccProjectData', 'ccPlanMode', 'ccKey', 'ccModel', 'ccProvider', 'ccOpenAIKey', 'ccAnthropicKey', 'ghToken', 'pcKey', 'ccWeb', 'ccChatH', 'ccEffort', 'ccReasoningMode'], function (d) {
+  chrome.storage.local.get(['ccFiles', 'ccLogs', 'ccProjects', 'ccActiveProject', 'ccProjectData', 'ccPlanMode', 'ccKey', 'ccModel', 'ccProvider', 'ccOpenAIKey', 'ccAnthropicKey', 'ghToken', 'pcKey', 'ccWeb', 'ccChatH', 'ccChatW', 'ccEffort', 'ccReasoningMode'], function (d) {
     projects = Array.isArray(d.ccProjects)&&d.ccProjects.length ? d.ccProjects.slice(0,12) : [{id:'default',name:'General',createdAt:Date.now()}];
     projectData = d.ccProjectData&&typeof d.ccProjectData==='object' ? d.ccProjectData : {};
     activeProjectId = projects.some(function(p){return p.id===d.ccActiveProject;}) ? d.ccActiveProject : projects[0].id;
@@ -1148,6 +1157,8 @@
     pcKey = d.pcKey || '';
     webOn = !!d.ccWeb;
     chatH = parseInt(d.ccChatH, 10) || 250;
+    chatW = parseInt(d.ccChatW, 10) || 390;
+    applyChatSize();
     applyChatH();
     if ($('webOn')) $('webOn').checked = webOn;
     if ($('planMode')) $('planMode').checked = !!d.ccPlanMode;
