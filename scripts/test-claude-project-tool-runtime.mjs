@@ -24,7 +24,7 @@ assert.equal(JSON.parse(await tools.execute(app,'workspace_status',{})).external
 assert.deepEqual(JSON.parse(await tools.execute(app,'workspace_list_files',{})).map(f=>f.name),['instructions.md','src/open.js']);
 assert.equal(JSON.parse(await tools.execute(app,'workspace_read_file',{path:'src/open.js'})).content,'open file content');
 assert.equal(JSON.parse(await tools.execute(app,'workspace_read_file',{path:'instructions.md'})).content,'Follow the instructions.');
-await assert.rejects(()=>tools.execute(app,'workspace_read_file',{path:'../outside.js'}),/not found|invalid/i);
+await assert.rejects(()=>tools.execute(app,'workspace_read_file',{path:'../outside.js'}),/unsafe|not found|invalid/i);
 const proposal=JSON.parse(await tools.execute(app,'workspace_propose_file',{path:'src/new.js',content:'new file content'}));
 assert.equal(proposal.status,'proposal_ready');assert.equal(proposal.approvalRequired,true);
 assert.equal(files.some(f=>f.name==='src/new.js'),false,'proposed file must not be written before approval');
