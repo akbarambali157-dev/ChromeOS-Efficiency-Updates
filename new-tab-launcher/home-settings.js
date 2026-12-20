@@ -145,7 +145,7 @@
         }
         var hadLocalPhotoWallpaper = !!data.wallpaperPhotoCurrent;
         data.wallpaperPhotoCurrent = '';
-        if (hadLocalPhotoWallpaper && data.wallMode === 'custom' && !data.wallpaper) data.wallMode = 'aurora';
+        if (hadLocalPhotoWallpaper && data.wallMode === 'custom') { data.wallMode = 'aurora'; data.wallpaper = ''; }
         if (data.wallpaperRotationLast && String(data.wallpaperRotationLast).indexOf('photo:') === 0) data.wallpaperRotationLast = '';
         delete data.launcherThemeMusic;
         var blob = new Blob([JSON.stringify({ app: 'my-launcher', v: 1, data: data }, null, 2)], { type: 'application/json' });
