@@ -285,9 +285,35 @@ function relaySupabaseManagement(msg, sendResponse) {
     .catch(function(e){sendResponse({status:0,text:String((e&&e.message)||e)});});
   return true;
 }
+function saveLauncherNotification(raw,sendResponse){
+  raw=raw&&typeof raw==='object'?raw:{};
+  var title=String(raw.title||'Launcher update').replace(/\s+/g,' ').trim().slice(0,100);
+  var message=String(raw.message||'').replace(/\s+/g,' ').trim().slice(0,500);
+  if(!message){sendResponse({ok:false,message:'Notification message is empty.'});return;}
+  var category=/^[a-z0-9_-]{1,32}$/i.test(String(raw.category||''))?String(raw.category):'general';
+  var level=['info','success','warning','error'].indexOf(raw.level)>=0?raw.level:'info';
+  var record={id:'launcher-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),title:title||'Launcher update',message:message,category:category,level:level,source:String(raw.source||'Launcher').slice(0,60),createdAt:Date.now(),read:false};
+  chrome.storage.local.get('launcherNotifications',function(saved){
+    if(chrome.runtime.lastError){sendResponse({ok:false,message:'Could not read notification history.'});return;}
+    var items=Array.isArray(saved.launcherNotifications)?saved.launcherNotifications:[];
+    items.unshift(record);items=items.slice(0,150);
+    chrome.storage.local.set({launcherNotifications:items},function(){
+      if(chrome.runtime.lastError){sendResponse({ok:false,message:'Notification was not saved to history.'});return;}
+      chrome.notifications.create(record.id,{type:'basic',iconUrl:'icons/app-128.png',title:record.title,message:record.message,priority:level==='error'||level==='warning'?2:0},function(){
+        var displayed=!chrome.runtime.lastError;
+        sendResponse({ok:true,persisted:true,displayed:displayed,notificationId:record.id});
+      });
+    });
+  });
+  return true;
+}
+chrome.notifications.onClicked.addListener(function(id){
+  chrome.tabs.create({url:chrome.runtime.getURL('notifications.html#'+encodeURIComponent(id))}).catch(noop);
+});
 chrome.runtime.onMessage.addListener(function (msg, sender, sendResponse) {
   if (!msg || !sender || sender.id !== chrome.runtime.id) return;
   if (msg.type === 'atlasDiagnosticsPing') { sendResponse({ ok: true, serviceWorker: 'alive' }); return; }
+  if (msg.type === 'launcherNotificationAdd') return saveLauncherNotification(msg.notification, sendResponse);
   if (msg.type === 'darkSync') { applyDark(); return; }
   if (msg.type === 'reregister') { applyDark(); configureAutoSuspend(); return; }
   if (msg.type === 'autoSuspendConfigChanged') { configureAutoSuspend(); return; }
