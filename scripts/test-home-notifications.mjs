@@ -10,14 +10,14 @@ const ws=fs.readFileSync('new-tab-launcher/claude-app-workspaces.js','utf8');
 
 assert.match(home,/id="homeNotificationButton"/);
 assert.match(home,/id="homeNotificationCount"/);
-assert.match(home,/<script src="claude-app-notifications.js"><\\/script>/);
-assert.match(home,/<script src="home-notifications.js"><\\/script>/);
+assert.ok(home.includes('<script src="claude-app-notifications.js"></script>'));
+assert.ok(home.includes('<script src="home-notifications.js"></script>'));
 assert.match(script,/CCNotifications.list/);
 assert.match(script,/CCNotifications.subscribe/);
 assert.match(script,/chrome.storage.onChanged/);
-assert.match(script,/claude-app.html\\?view=notifications/);
-assert.match(claude,/initialWorkspace==='notifications'\\?'notifications':'project'/);
-assert.match(ws,/if\\(name==='notifications'\\)openNotifications/);
+assert.ok(script.includes('claude-app.html?view=notifications'));
+assert.ok(claude.includes("initialWorkspace==='notifications'?'notifications':'project'"));
+assert.ok(ws.includes("if(name==='notifications')openNotifications()"));
 
 const button={handlers:{},attrs:{},title:'',addEventListener(name,fn){this.handlers[name]=fn;},setAttribute(name,value){this.attrs[name]=value;}};
 const count={textContent:''};
