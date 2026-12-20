@@ -50,7 +50,7 @@ jobs:
           set -euo pipefail
           while IFS= read -r -d '' file; do
             node --check "$file"
-          done < <(find new-tab-launcher -type f -name '*.js' -print0)
+          done < <(find new-tab-launcher marketplace -type f -name '*.js' -print0)
       - name: Test Project Atlas diagnostics core
         run: node scripts/test-diagnostics-core.mjs
       - name: Test Project Atlas page and selector contracts
@@ -65,6 +65,10 @@ jobs:
         run: node scripts/test-parallel-search.mjs
       - name: Test persistent Claude workspace notifications
         run: node scripts/test-claude-notifications.mjs
+      - name: Test Claude Creation Lab persistence and consent
+        run: node scripts/test-claude-creation-lab.mjs
+      - name: Test paired phone companion and Claude bridge
+        run: node scripts/test-claude-companion.mjs
       - name: Test project folder safety and path boundaries
         run: node scripts/test-project-folders.mjs
       - name: Test project-folder search byte-budget regressions
