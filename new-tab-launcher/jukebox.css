@@ -50,3 +50,8 @@ body.jukebox-page{min-height:100vh;background:var(--bg);color:var(--text);paddin
 @media(max-width:780px){.jukebox-layout{grid-template-columns:1fr}.jukebox-player{position:relative;top:auto}.jukebox-header{align-items:flex-start;flex-direction:column}}
 @media(max-width:420px){.library-heading{align-items:flex-start;flex-direction:column}.track-row{grid-template-columns:32px minmax(0,1fr)}.track-actions{grid-column:2;justify-content:flex-end}}
 @media(prefers-reduced-motion:reduce){.record,.switch span::after{animation:none!important;transition:none!important}}
+
+.track-edit-form{grid-column:2/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto auto;gap:8px;padding:10px;border-radius:12px;background:var(--panel);border:1px solid var(--panel-hi)}
+.track-edit-form input{width:100%;min-width:0;background:var(--bg);color:var(--text);border:1px solid var(--panel-hi);border-radius:9px;padding:9px;font:inherit}
+.track-edit-form button{white-space:nowrap}
+@media(max-width:520px){.track-edit-form{grid-template-columns:1fr 1fr}.track-edit-form button{grid-row:2}}
