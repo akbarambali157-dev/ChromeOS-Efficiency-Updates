@@ -11,6 +11,46 @@ function randomBytes(n){var bytes=new Uint8Array(n);crypto.getRandomValues(bytes
 function b64url(buffer){var bytes=new Uint8Array(buffer),s='';for(var i=0;i<bytes.length;i++)s+=String.fromCharCode(bytes[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
 async function pkce(){var verifier=b64url(randomBytes(48)),digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier));return{verifier:verifier,challenge:b64url(digest)};}
 function randomState(){return b64url(randomBytes(24));}
+function apiBase(){
+ return String(config.companionApiBase||'https://chromeos-efficiency-marketplace-qv62x9cmc.vercel.app').replace(/\/+$/,'');
+}
+async function getWhatsAppInbox(options){
+ options=options||{};
+ var saved=await get(['launcherWhatsAppTriggerSecret']),secret=String(saved.launcherWhatsAppTriggerSecret||'');
+ if(!secret)throw new Error('WhatsApp deployment trigger token is not configured.');
+ var response=await fetch(apiBase()+'/api/companion/whatsapp-inbox?limit='+encodeURIComponent(Math.min(50,Math.max(1,Number(options.limit)||25))),{headers:{Authorization:'Bearer '+secret},cache:'no-store'});
+ var body=await response.json().catch(function(){return{};});
+ if(!response.ok||!body.ok)throw new Error(body.message||body.error||'WhatsApp inbox could not be read.');
+ return Array.isArray(body.messages)?body.messages:[];
+}
+async function sendWhatsAppMessage(to,message){
+ var saved=await get(['launcherWhatsAppTriggerSecret','launcherWhatsAppOptIn']);
+ if(!saved.launcherWhatsAppOptIn)throw new Error('Confirm the configured WhatsApp recipient opt-in first.');
+ var secret=String(saved.launcherWhatsAppTriggerSecret||'');if(!secret)throw new Error('WhatsApp deployment trigger token is not configured.');
+ var response=await fetch(apiBase()+'/api/companion/whatsapp',{method:'POST',headers:{Authorization:'Bearer '+secret,'Content-Type':'application/json'},body:JSON.stringify({to:String(to||'').replace(/^\+/,'').slice(0,20),message:String(message||'').replace(/\s+/g,' ').slice(0,300)})});
+ var body=await response.json().catch(function(){return{};});
+ if(!response.ok||!body.ok)throw new Error(body.message||body.error||'WhatsApp reply was not accepted.');
+ return body;
+}
+async function refreshWhatsAppInbox(){
+ if(!ui||!ui.waInboxList)return;
+ ui.waInboxList.textContent='Loading inbox…';
+ try{
+  var messages=await getWhatsAppInbox({limit:30});ui.waInboxList.textContent='';
+  if(!messages.length){ui.waInboxList.textContent='No recent inbound messages. Configure the Meta webhook to receive new messages.';return messages;}
+  messages.forEach(function(message){
+   var card=node('article',undefined,'wa-inbox-message');
+   var header=node('div',undefined,'wa-inbox-head');
+   var sender=node('strong','+'+String(message.from||'unknown'));var when=node('time',message.timestamp?new Date(Number(message.timestamp)*1000).toLocaleString():new Date(message.receivedAt||Date.now()).toLocaleString());
+   header.appendChild(sender);header.appendChild(when);card.appendChild(header);
+   if(message.name)card.appendChild(node('small',message.name,'wa-inbox-name'));
+   card.appendChild(node('p',String(message.text||'').slice(0,1000),'wa-inbox-text'));
+   var reply=button('Reply to this number',function(){ui.waReplyTo.value=String(message.from||'');ui.waReplyText.focus();status('Compose a reply. Sending requires a second confirmation.');});
+   card.appendChild(reply);ui.waInboxList.appendChild(card);
+  });
+  return messages;
+ }catch(error){ui.waInboxList.textContent='Inbox unavailable: '+error.message;throw error;}
+}
 function redirectUri(){if(!chrome.identity||!chrome.identity.getRedirectURL)throw new Error('Chrome identity OAuth is unavailable in this runtime.');return chrome.identity.getRedirectURL('connector');}
 function formRequest(url,params){return fetch(url,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','Accept':'application/json'},body:new URLSearchParams(params)}).then(function(r){return r.json().catch(function(){return{};}).then(function(d){if(!r.ok||d.error)throw new Error(d.error_description||d.error||'Token exchange failed ('+r.status+').');return d;});});}
 function oauthFlow(provider,clientId){
@@ -70,7 +110,7 @@ function renderState(){
  get(['ghToken','launcherWhatsAppAlertsEnabled','launcherWhatsAppTriggerSecret','launcherWhatsAppOptIn','launcherOAuthConfig']).then(function(d){
   if(!ui)return;ui.ghState.textContent=d.ghToken?'Uses existing GitHub workspace token':'Not connected in this workspace';
   ui.waEnabled.checked=d.launcherWhatsAppAlertsEnabled===true;ui.waOptIn.checked=d.launcherWhatsAppOptIn===true;ui.waSecret.value=d.launcherWhatsAppTriggerSecret||'';
-  config=d.launcherOAuthConfig||{};ui.googleClient.value=config.googleClientId||'';ui.xClient.value=config.xClientId||'';
+  config=d.launcherOAuthConfig||{};ui.googleClient.value=config.googleClientId||'';ui.xClient.value=config.xClientId||'';if(ui.apiBase)ui.apiBase.value=config.companionApiBase||'https://chromeos-efficiency-marketplace-qv62x9cmc.vercel.app';
  }).catch(function(e){status('Could not load connector state: '+e.message,true);});
 }
 function build(){
@@ -88,6 +128,22 @@ function build(){
  var enabled=node('label',undefined,'connector-check');ui.waEnabled=node('input');ui.waEnabled.type='checkbox';enabled.appendChild(ui.waEnabled);enabled.appendChild(document.createTextNode('Send selected workspace completion and critical-error alerts to WhatsApp.'));wa.appendChild(enabled);
  wa.appendChild(button('Save WhatsApp alert settings',async function(){await set({launcherWhatsAppTriggerSecret:ui.waSecret.value.trim(),launcherWhatsAppOptIn:ui.waOptIn.checked,launcherWhatsAppAlertsEnabled:ui.waEnabled.checked});status('WhatsApp alert preferences saved on this device. Server configuration is still required.');},'primary'));
  wa.appendChild(button('Send test alert',async function(){await set({launcherWhatsAppTriggerSecret:ui.waSecret.value.trim(),launcherWhatsAppOptIn:ui.waOptIn.checked});if(!ui.waOptIn.checked)throw new Error('Confirm your opt-in before sending a test alert.');var result=await g.CCConnectors.sendWhatsAppAlert('My Launcher connector test: WhatsApp Business alerts are configured.');ui.waState.textContent=result?'Server accepted a WhatsApp template message.':'Not accepted';status('WhatsApp Business accepted the test message request.');}));
+
+ var baseLabel=node('label','Marketplace API base URL');ui.apiBase=node('input');ui.apiBase.maxLength=240;ui.apiBase.placeholder='https://your-marketplace-project.vercel.app';ui.apiBase.value=config.companionApiBase||'https://chromeos-efficiency-marketplace-qv62x9cmc.vercel.app';baseLabel.appendChild(ui.apiBase);wa.appendChild(baseLabel);
+ wa.appendChild(button('Save Marketplace API URL',async function(){var value=ui.apiBase.value.trim().replace(/\/+$/,'');if(!/^https:\/\/[a-z0-9.-]+(?::[0-9]+)?$/i.test(value))throw new Error('Enter an HTTPS deployment origin only.');config.companionApiBase=value;await set({launcherOAuthConfig:config});status('Marketplace API base URL saved for connector requests.');}));
+ ui.waInboxList=node('div',undefined,'wa-inbox-list');wa.appendChild(ui.waInboxList);
+ wa.appendChild(button('Refresh WhatsApp inbox',async function(){var messages=await refreshWhatsAppInbox();status('Loaded '+messages.length+' recent WhatsApp messages.');}));
+ var replyForm=node('div',undefined,'wa-reply-form');ui.waReplyTo=node('input');ui.waReplyTo.placeholder='Allowlisted phone number from inbox';ui.waReplyTo.maxLength=20;ui.waReplyTo.inputMode='numeric';ui.waReplyText=node('textarea');ui.waReplyText.rows=3;ui.waReplyText.maxLength=300;ui.waReplyText.placeholder='Write a WhatsApp reply…';
+ replyForm.appendChild(ui.waReplyTo);replyForm.appendChild(ui.waReplyText);
+ replyForm.appendChild(button('Send WhatsApp reply',async function(){
+  var to=ui.waReplyTo.value.trim().replace(/^\+/,'').replace(/\s/g,''),message=ui.waReplyText.value.trim();
+  if(!/^[0-9]{8,20}$/.test(to)||!message)throw new Error('Select a sender from the inbox and write a message.');
+  if(!confirm('Send this WhatsApp message to +'+to+'?\\n\\n'+message))return;
+  var result=await sendWhatsAppMessage(to,message);
+  ui.waReplyText.value='';status('WhatsApp accepted the reply using '+result.deliveryMode+' delivery.');
+ }));
+ wa.appendChild(replyForm);
+
  wa.appendChild(node('p','The recipient number, sender phone number ID, Meta access token and approved template are configured only on the server. This control cannot choose or change the recipient.','connector-note'));grid.appendChild(wa);
  shell.appendChild(grid);ui.status=node('div','','status');ui.status.setAttribute('role','status');ui.status.setAttribute('aria-live','polite');shell.appendChild(ui.status);
  var footer=node('p','OAuth applications must be registered with the exact redirect URI shown above. Connection prompts start only after you tap Connect. Access tokens remain local to this extension profile; disconnecting removes the local token.','connector-footer');shell.appendChild(footer);root.appendChild(shell);
@@ -101,7 +157,7 @@ async function open(appInstance){
 async function disconnect(provider){
  delete tokens[provider];await set({launcherOAuthTokens:tokens});renderState();
 }
-async function execute(name,args){
+async function execute(name,args,agentApp){
  args=args||{};if(name==='connector_drive_search'){
   var token=tokens.google;if(!token||token.expiresAt<Date.now())throw new Error('Google Drive is not connected or token has expired.');
   var q=String(args.query||'').trim().slice(0,160);if(!q)throw new Error('Search query required.');
@@ -115,6 +171,15 @@ async function execute(name,args){
   var searchUrl='https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=10&q='+encodeURIComponent(term);
   return apiGet(searchUrl,yt);
  }
+ if(name==='connector_whatsapp_inbox')return getWhatsAppInbox({limit:args.limit||25});
+ if(name==='connector_whatsapp_reply'){
+  if(!agentApp||typeof agentApp.askWorkspaceQuestion!=='function')throw new Error('User confirmation is unavailable; no WhatsApp message was sent.');
+  var to=String(args.to||'').replace(/^\+/,'').slice(0,20),message=String(args.message||'').trim().slice(0,300);
+  if(!/^[0-9]{8,20}$/.test(to)||!message)throw new Error('Valid phone number and message text required.');
+  var choice=await agentApp.askWorkspaceQuestion({question:'Send this exact WhatsApp message to +'+to+'?\\n\\n'+message,options:['Send this message','Cancel'],recommendedIndex:1});
+  if(!choice||choice.selectedIndex!==0)return{sent:false,cancelled:true};
+  return sendWhatsAppMessage(to,message);
+ }
  if(name==='connector_x_profile'){
   var xt=tokens.x;if(!xt||xt.expiresAt<Date.now())throw new Error('X is not connected or token expired.');
   var username=String(args.username||'').replace(/^@/,'').slice(0,50);if(!/^[A-Za-z0-9_]{1,50}$/.test(username))throw new Error('Valid X username required.');
@@ -122,14 +187,7 @@ async function execute(name,args){
  }
  throw new Error('Unknown connector tool: '+name);
 }
-async function sendWhatsAppAlert(message){
- var saved=await get(['launcherWhatsAppTriggerSecret','launcherWhatsAppOptIn','launcherWhatsAppAlertsEnabled']);
- if(!saved.launcherWhatsAppOptIn)throw new Error('WhatsApp recipient opt-in is not confirmed.');
- var secret=String(saved.launcherWhatsAppTriggerSecret||'');if(!secret)throw new Error('WhatsApp deployment trigger token is not configured.');
- var response=await fetch('https://chromeos-efficiency-marketplace.vercel.app/api/companion/whatsapp',{method:'POST',headers:{Authorization:'Bearer '+secret,'Content-Type':'application/json'},body:JSON.stringify({message:String(message||'').replace(/\s+/g,' ').slice(0,300)})});
- var body=await response.json().catch(function(){return{};});if(!response.ok||!body.ok)throw new Error(body.message||body.error||'WhatsApp Business alert was not accepted.');
- return body;
-}
+async function sendWhatsAppAlert(message){return sendWhatsAppMessage('',message);}
 function alertForNotification(payload){
  return get(['launcherWhatsAppAlertsEnabled','launcherWhatsAppOptIn']).then(function(saved){
   if(!saved.launcherWhatsAppAlertsEnabled||!saved.launcherWhatsAppOptIn)return false;
@@ -142,8 +200,10 @@ function getDefinitions(){
  return[
   {name:'connector_drive_search',description:'Search file metadata in the user-authorized Google Drive account. Read-only; returns file names, IDs, types, modified times and web links, not file content.',parameters:{type:'object',properties:{query:{type:'string'}},required:['query'],additionalProperties:false}},
   {name:'connector_youtube_search',description:'Search public YouTube videos using the user-authorized Google account token. Read-only; returns video IDs, titles, descriptions and channel metadata.',parameters:{type:'object',properties:{query:{type:'string'}},required:['query'],additionalProperties:false}},
-  {name:'connector_x_profile',description:'Read a public X profile by username using the user-authorized X account. Does not post, message or follow.',parameters:{type:'object',properties:{username:{type:'string'}},required:['username'],additionalProperties:false}}
+  {name:'connector_x_profile',description:'Read a public X profile by username using the user-authorized X account. Does not post, message or follow.',parameters:{type:'object',properties:{username:{type:'string'}},required:['username'],additionalProperties:false}},
+  {name:'connector_whatsapp_inbox',description:'Read recent inbound WhatsApp Business messages from the configured sender. This is a private server-side inbox.',parameters:{type:'object',properties:{limit:{type:'integer',minimum:1,maximum:50}},additionalProperties:false}},
+  {name:'connector_whatsapp_reply',description:'Draft a reply to an inbound WhatsApp Business sender. Always asks the user to confirm the exact recipient and message before sending. Server allowlist and WhatsApp time-window/template rules still apply.',parameters:{type:'object',properties:{to:{type:'string'},message:{type:'string'}},required:['to','message'],additionalProperties:false}}
  ];
 }
-g.CCConnectors=Object.freeze({open:open,disconnect:disconnect,execute:execute,definitions:getDefinitions(),sendWhatsAppAlert:sendWhatsAppAlert,alertForNotification:alertForNotification,test:Object.freeze({providers:['github','google-drive','youtube','x','whatsapp-business'],scopes:{google:['drive.metadata.readonly','youtube.readonly'],x:['users.read','tweet.read']}})});
+g.CCConnectors=Object.freeze({open:open,disconnect:disconnect,execute:execute,definitions:getDefinitions(),sendWhatsAppAlert:sendWhatsAppAlert,sendWhatsAppMessage:sendWhatsAppMessage,getWhatsAppInbox:getWhatsAppInbox,refreshWhatsAppInbox:refreshWhatsAppInbox,alertForNotification:alertForNotification,test:Object.freeze({providers:['github','google-drive','youtube','x','whatsapp-business'],scopes:{google:['drive.metadata.readonly','youtube.readonly'],x:['users.read','tweet.read']}})});
 })(window);
