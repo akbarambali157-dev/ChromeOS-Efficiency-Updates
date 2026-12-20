@@ -4,6 +4,7 @@ import vm from 'node:vm';
 
 const source=fs.readFileSync('new-tab-launcher/claude-app-connectors.js','utf8');
 const projectTools=fs.readFileSync('new-tab-launcher/claude-app-project-tools.js','utf8');
+const whatsappServer=fs.readFileSync('marketplace/api/companion/whatsapp.js','utf8');
 const context={window:{},Promise,String,Array,Number,Date,Error,chrome:{storage:{local:{get(keys,callback){callback({});}}}}};
 vm.runInNewContext(source,context);
 const api=context.window.CCConnectors;
@@ -15,7 +16,8 @@ assert.match(source,/chrome\.identity\.getRedirectURL/);assert.match(source,/lau
 assert.match(source,/code_verifier/);assert.match(source,/returnedState!==state/);
 assert.match(source,/Authorization:'Bearer '\+token\.accessToken/);
 assert.match(source,/launcherOAuthTokens/);assert.match(source,/launcherOAuthConfig/);
-assert.match(source,/WHATSAPP_RECIPIENT_OPTED_IN/);
+assert.match(source,/launcherWhatsAppOptIn/);
+assert.match(whatsappServer,/WHATSAPP_RECIPIENT_OPTED_IN!=='true'/);
 await assert.rejects(()=>api.execute('connector_drive_search',{query:'report'}),/not connected/i);
 await assert.rejects(()=>api.sendWhatsAppAlert('hello'),/opt-in/i);
 console.log('OAuth connector registration, local-token isolation and opt-in alert contracts passed.');
