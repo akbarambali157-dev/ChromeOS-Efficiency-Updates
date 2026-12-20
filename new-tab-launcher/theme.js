@@ -424,6 +424,12 @@
   window.setWall = setWall;
   window.setCustomWall = function (url) { custom = url || ''; };
 
+  function fallbackPhoto() {
+    var fallback = THEME_WALL[ls('theme')] || 'aurora';
+    try { localStorage.setItem('wallMode', fallback); } catch (e) {}
+    chrome.storage.local.set({ wallpaperPhotoCurrent: '', wallMode: fallback });
+    setWall(fallback);
+  }
   function applyPhotoReference(reference) {
     if (typeof reference !== 'string' || reference.indexOf('photo:') !== 0) return false;
     var id = reference.slice(6);
@@ -441,15 +447,15 @@
         get.onsuccess = function () {
           var record = get.result;
           db.close();
-          if (!record || !record.blob) return;
+          if (!record || !record.blob) { fallbackPhoto(); return; }
           if (window.__launcherWallObjectUrl) URL.revokeObjectURL(window.__launcherWallObjectUrl);
           window.__launcherWallObjectUrl = URL.createObjectURL(record.blob);
           custom = window.__launcherWallObjectUrl;
           setWall('custom');
         };
-        get.onerror = function () { db.close(); };
+        get.onerror = function () { db.close(); fallbackPhoto(); };
       };
-      request.onerror = function () {};
+      request.onerror = function () { fallbackPhoto(); };
       return true;
     } catch (e) { return false; }
   }
