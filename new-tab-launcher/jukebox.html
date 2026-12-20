@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jukebox · My Launcher</title>
+<link rel="stylesheet" href="newtab.css">
+<link rel="stylesheet" href="design-system.css">
+<link rel="stylesheet" href="jukebox.css">
+<script src="theme.js"></script>
+<script src="common.js"></script>
+</head>
+<body data-app="jukebox" class="jukebox-page">
+<main class="jukebox-shell">
+  <header class="jukebox-header">
+    <div><p class="eyebrow">MY LAUNCHER / YOUR MUSIC</p><h1>Jukebox</h1><p class="page-sub">Your own tracks, kept on this device. Nothing is uploaded or streamed by the extension.</p></div>
+    <div class="jukebox-header-actions"><a class="ui-button" href="newtab.html">Back to Home</a></div>
+  </header>
+  <section class="jukebox-layout">
+    <section class="jukebox-player ui-card" aria-label="Music player">
+      <div class="record-stage"><div class="record" id="recordDisc"><span class="record-label"></span><span class="record-hole"></span></div><div class="record-arm"></div></div>
+      <p class="ui-eyebrow" id="playerState">READY WHEN YOU ARE</p>
+      <h2 id="currentTitle">Nothing playing</h2><p id="currentArtist" class="current-artist">Add a few tracks to your library.</p>
+      <div class="track-progress"><span id="currentTime">0:00</span><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Track position"><span id="totalTime">0:00</span></div>
+      <div class="player-controls">
+        <button type="button" id="previousTrack" aria-label="Previous track">|◀</button>
+        <button type="button" id="togglePlay" class="play-button" aria-label="Play">▶</button>
+        <button type="button" id="nextTrack" aria-label="Next track">▶|</button>
+        <button type="button" id="shuffleToggle" aria-pressed="false">Shuffle</button>
+        <button type="button" id="repeatToggle" aria-pressed="false">Repeat: Off</button>
+      </div>
+      <label class="player-volume">Volume <input id="playerVolume" type="range" min="0" max="1" step=".01" value=".7"></label>
+      <audio id="audioEngine" preload="metadata"></audio>
+      <p id="jukeboxStatus" class="ui-status" role="status" aria-live="polite">Your music library is stored locally in this browser profile.</p>
+    </section>
+    <section class="jukebox-library ui-card">
+      <div class="library-heading"><div><p class="eyebrow">LOCAL LIBRARY</p><h2>Your tracks</h2><p class="ui-status">MP3, M4A, WAV, OGG and other audio formats supported by Chrome.</p></div><label class="ui-button ui-button-primary add-tracks">Add music<input type="file" id="musicFiles" accept="audio/*" multiple hidden></label></div>
+      <div id="trackList" class="track-list"><div class="ui-empty">Your playlist is empty. Add music from your device to get started.</div></div>
+      <div class="jukebox-options">
+        <label class="sw-row"><span>Show the now-playing card on websites</span><span class="switch"><input type="checkbox" id="overlayEnabled" checked><span></span></span></label>
+        <div class="theme-assignment">
+          <div><h3>Theme soundtrack</h3><p class="ui-status">Assign a track to a theme. Choose “Play theme track” to start it; browser autoplay rules still require a click.</p></div>
+          <div class="assignment-controls"><label class="sr-only" for="themeTarget">Theme</label><select id="themeTarget" class="ui-field"></select><label class="sr-only" for="themeTrack">Track</label><select id="themeTrack" class="ui-field"></select><button type="button" class="ui-button" id="assignThemeTrack">Assign</button><button type="button" class="ui-button ui-button-primary" id="playThemeTrack">Play theme track</button></div>
+        </div>
+      </div>
+    </section>
+  </section>
+  <footer class="jukebox-footer">Audio stays in the Jukebox tab while it is open. Closing that tab stops playback; your library and theme assignments remain saved.</footer>
+</main>
+<script src="jukebox.js"></script>
+</body></html>
