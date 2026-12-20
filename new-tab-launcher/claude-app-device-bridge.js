@@ -1,7 +1,7 @@
 /* Desktop-side phone companion: short-lived signalling + peer-to-peer encrypted data channel. */
 (function(g){
 'use strict';
-var API='https://chromeos-efficiency-marketplace-qv62x9cmc.vercel.app/api/companion',MAX_FILE=25*1024*1024;
+var API='https://chromeos-efficiency-marketplace.vercel.app/api/companion',MAX_FILE=25*1024*1024;
 var app=null,ui=null,initialized=false,session={sid:'',secret:'',expiresAt:0},pc=null,channel=null,pollTimer=null,seen=Object.create(null),pendingIce=[],remoteReady=false,incoming=null,busy=false;
 function $(id){return document.getElementById(id);}
 function status(text,error){if(!ui)return;ui.status.textContent=text||'';ui.status.className='status'+(error?' err':'');}
@@ -170,7 +170,20 @@ function bind(){
  ui.offlineAnswer.addEventListener('input',function(){ui.offlineApply.disabled=!ui.offlineAnswer.value.trim();});
 ui.file.addEventListener('change',function(){var f=ui.file.files&&ui.file.files[0];ui.fileSend.disabled=!f||!channel||channel.readyState!=='open';if(f&&f.size>MAX_FILE)status('Selected file exceeds 25 MB.',true);});
 }
-function open(appInstance){app=appInstance||app;bind();return Promise.resolve({available:true,relay:API});}
+function open(appInstance){
+ app=appInstance||app;bind();
+ return new Promise(function(resolve){
+  if(!g.chrome||!chrome.storage||!chrome.storage.local)return resolve({available:true,relay:API});
+  chrome.storage.local.get('launcherOAuthConfig',function(saved){
+   var config=saved&&saved.launcherOAuthConfig||{},candidate=String(config.companionApiBase||'').trim();
+   if(candidate){
+    try{var parsed=new URL(candidate);if(parsed.protocol==='https:'||parsed.hostname==='localhost')API=parsed.origin+'/api/companion';}
+    catch(ignore){}
+   }
+   resolve({available:true,relay:API});
+  });
+ });
+}
 function suspend(){}
 function notifyPhone(title,message){
  if(!session.sid||!session.secret)return Promise.resolve({sent:false,reason:'not_paired'});
