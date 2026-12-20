@@ -21,7 +21,7 @@ function build(){
  title.input.maxLength=100;brief.input.maxLength=3000;brief.input.rows=4;criteria.input.maxLength=1200;criteria.input.rows=4;ui.title=title.input;ui.brief=brief.input;ui.profile=profile.input;ui.criteria=criteria.input;
  form.appendChild(title.wrap);form.appendChild(brief.wrap);form.appendChild(profile.wrap);form.appendChild(criteria.wrap);ui.scorePanel=el('div',undefined,'rl-scorecard');form.appendChild(ui.scorePanel);
  var refPanel=el('div',undefined,'rl-ref-panel');refPanel.appendChild(el('h4','Choose up to five references'));ui.refs=el('div',undefined,'rl-ref-list');refPanel.appendChild(ui.refs);form.appendChild(refPanel);
- var actions=el('div',undefined,'rl-actions');ui.generate=button('Generate experiment plan','primary');ui.save=button('Save experiment','ghost');actions.appendChild(ui.generate);actions.appendChild(ui.save);form.appendChild(actions);shell.appendChild(form);
+ var actions=el('div',undefined,'rl-actions');ui.generate=button('Generate experiment plan','primary');ui.save=button('Save experiment','ghost');ui.continue=button('Continue in Creation Lab','ghost');actions.appendChild(ui.generate);actions.appendChild(ui.save);actions.appendChild(ui.continue);form.appendChild(actions);shell.appendChild(form);
  var results=el('section',undefined,'rl-panel');results.appendChild(el('h3','Experiment workspace'));
  var columns=el('div',undefined,'rl-columns'),plan=el('div',undefined,'rl-result-card'),notes=el('div',undefined,'rl-result-card');
  plan.appendChild(el('h4','AI experiment plan'));ui.output=el('pre','Your generated plan will appear here.','rl-output');plan.appendChild(ui.output);
@@ -31,6 +31,7 @@ function build(){
  ui.status=el('div','','rl-status');ui.status.setAttribute('role','status');ui.status.setAttribute('aria-live','polite');shell.appendChild(ui.status);root.appendChild(shell);
  ui.saved.addEventListener('change',function(){loadExperiment(ui.saved.value);});ui.criteria.addEventListener('input',renderScorecard);renderScorecard();
  ui.delete.addEventListener('click',deleteExperiment);ui.generate.addEventListener('click',generate);ui.save.addEventListener('click',saveCurrent);
+ ui.continue.disabled=true;ui.continue.addEventListener('click',continueInCreationLab);
 }
 function renderScorecard(){
  var names=criteriaList(ui.criteria.value),next={};ui.scorePanel.textContent='';
@@ -111,9 +112,18 @@ function generate(){
   if(!active||run!==generation)return;
   var answerText=String(answer||'').trim();if(!answerText)throw new Error('The provider returned an empty response; no experiment was saved.');
   ui.output.textContent=answerText.slice(0,16000);
+  ui.continue.disabled=false;
   var record=currentRecord();record.generatedPlan=ui.output.textContent;
   return g.CCCreativeLibrary.saveExperiment(record).then(function(saved){selectedId=saved.id;return refresh();}).then(function(){ui.saved.value=selectedId;ui.generate.disabled=false;ui.save.disabled=false;setStatus('Experiment plan generated and saved locally. Add your result and comparison notes, then save again.');});
  }).catch(function(e){if(active&&run===generation)setStatus('Experiment generation failed: '+(e.message||e),true);}).then(function(){if(active&&run===generation){ui.generate.disabled=false;ui.save.disabled=false;}});
+}
+function continueInCreationLab(){
+ if(!ui||!ui.output.textContent||ui.output.textContent.indexOf('Your generated plan')===0)return setStatus('Generate an experiment plan before sending it to Creation Lab.',true);
+ if(!g.CCWorkspaces||typeof g.CCWorkspaces.openCreationDraft!=='function')return setStatus('Creation Lab is unavailable. Reload the workspace and try again.',true);
+ var title=(ui.title.value.trim()||'Creative experiment')+' — working draft';
+ var brief='Continue this Recreation Lab experiment. Refine the generated plan into a production-ready creative brief or working document. Preserve decisions and mark unknowns rather than inventing facts.\\n\\nOriginal brief:\\n'+ui.brief.value.slice(0,3000)+'\\n\\nComparison criteria:\\n'+criteriaList(ui.criteria.value).join('; ')+'\\n\\nSelected reference metadata:\\n'+refs.filter(function(r){return selectedRefs.indexOf(r.id)>=0;}).map(function(r){return r.name+' ('+r.type+'): '+String(r.description||'').slice(0,500)+'; tags: '+(r.tags||[]).join(', ');}).join('\\n');
+ var content='## Recreation Lab experiment plan\\n\\n'+ui.output.textContent.slice(0,16000)+'\\n\\n## Observations\\n\\n'+ui.resultNotes.value.slice(0,4000)+'\\n\\n## Comparison and decisions\\n\\n'+ui.comparison.value.slice(0,4000);
+ g.CCWorkspaces.openCreationDraft({title:title,type:'creative brief',brief:brief,content:content}).then(function(){setStatus('Experiment passed to Creation Lab as an editable draft. Save or refine it there.');}).catch(function(e){setStatus('Could not open Creation Lab: '+(e.message||e),true);});
 }
 function open(appInstance){
  app=appInstance||app;root=document.getElementById('recreationLabRoot');if(!root)return Promise.reject(new Error('Recreation Lab panel is missing.'));
