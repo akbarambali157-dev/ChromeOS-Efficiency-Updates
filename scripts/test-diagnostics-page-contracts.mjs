@@ -11,7 +11,7 @@ const inventory={
   'brewkeg.html':[],
   'sessions.html':['pickDir','pickFiles','status','stats','sN','sIO','sC','list','clear'],
   'memory.html':['gauge','memSum','bySite','tabList','refresh','suspendAll','mStatus'],
-  'files.html':['pick','reconnect','scanBtn','fStatus','results','stFiles','stSize','stClean','types','groups','moveBtn','selInfo'],
+  'files.html':['pick','reconnect','scanBtn','fStatus','results','stFiles','stSize','stClean','types','groups','copyBtn','selInfo'],
   'claude-app.html':['paneChat','paneTeam','paneResearch','paneGitHub','paneSupabase','paneVideo','paneCreative','paneRecreation','editor','chatForm','chatIn'],
   'popup.html':['gDark','pOpen','pStatus'],
   'app-workspace.html':['miniFrame','closeApp','workspaceName','workspaceNotice'],
