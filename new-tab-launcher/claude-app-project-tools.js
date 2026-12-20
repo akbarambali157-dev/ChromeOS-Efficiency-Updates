@@ -66,7 +66,7 @@ function createInternalProposal(app,items){
  pending[id]={type:'internal-write',app:app,projectId:projectId,changes:changes};
  return {status:'proposal_ready',proposalId:id,paths:changes.map(function(x){return x.path;}),changedFiles:changes.length,kind:changes.length===1?(changes[0].beforeExists?'edit':'create'):'batch',approvalRequired:true,preview:changes.slice(0,3).map(function(x){return {path:x.path,kind:x.beforeExists?'edit':'create',beforePreview:x.beforeExists?String(x.before).slice(0,700):'(new file)',afterPreview:x.content.slice(0,700)};})};
 }
-function execute(app,name,args){
+async function execute(app,name,args){
  args=args&&typeof args==='object'&&!Array.isArray(args)?args:{};
  if(name.indexOf('connector_')===0){if(!g.CCConnectors||typeof g.CCConnectors.execute!=='function')throw new Error('Connector hub is not loaded.');return Promise.resolve(g.CCConnectors.execute(name,args,app)).then(clip);}
  if(name==='connector_whatsapp_inbox'){
