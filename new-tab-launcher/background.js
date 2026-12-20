@@ -520,7 +520,12 @@ function checkMarketplaceUpdates(force) {
       credentials: 'omit',
       headers: { Accept: 'application/json' }
     }).then(function (response) {
-      if (!response.ok || response.redirected) throw new Error('Catalogue response unavailable.');
+      if (!response.ok) throw new Error('Catalogue response unavailable.');
+      var finalUrl = new URL(response.url || MARKETPLACE_CATALOGUE_URL);
+      var expectedUrl = new URL(MARKETPLACE_CATALOGUE_URL);
+      if (finalUrl.origin !== expectedUrl.origin || finalUrl.pathname !== expectedUrl.pathname) {
+        throw new Error('Catalogue redirect target was not accepted.');
+      }
       return response.text();
     }).then(function (raw) {
       if (raw.length > 65536) throw new Error('Catalogue exceeds the accepted size limit.');
@@ -530,11 +535,19 @@ function checkMarketplaceUpdates(force) {
           !catalogue.publisher || catalogue.publisher.repository !== 'https://github.com/akbarambali157-dev/ChromeOS-Efficiency-Updates') {
         throw new Error('Catalogue schema or publisher was not accepted.');
       }
-      var apps = catalogue.apps.filter(safeMarketplaceApp);
+      var appsSeen = Object.create(null);
+      var apps = catalogue.apps.filter(function (app) {
+        if (!safeMarketplaceApp(app) || appsSeen[app.id]) return false;
+        appsSeen[app.id] = true;
+        return true;
+      });
       if (!apps.length) throw new Error('No valid catalogue entries.');
       var previous = Array.isArray(saved.launcherMarketplaceCatalogue) ? saved.launcherMarketplaceCatalogue : [];
       var previousVersion = typeof saved.launcherMarketplaceCatalogueVersion === 'string'
         ? saved.launcherMarketplaceCatalogueVersion : '';
+      if (previousVersion && compareMarketplaceVersions(catalogue.catalogueVersion, previousVersion) < 0) {
+        throw new Error('A catalogue older than the saved version was rejected.');
+      }
       var baselineKnown = !!previousVersion || previous.length > 0;
       var catalogueChanged = !!previousVersion && previousVersion !== catalogue.catalogueVersion;
       var changes = catalogueChanges(previous, apps);
