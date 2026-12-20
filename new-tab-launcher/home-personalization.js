@@ -2,7 +2,7 @@
 'use strict';
 var $=function(id){return document.getElementById(id);};
 var defaults={radius:'soft',surface:'solid',depth:'soft',font:'system'};
-var soundDefaults={enabled:false,ambient:true,keyboard:true,browser:false,profile:'auto',masterVolume:.7,ambientVolume:.18,keyVolume:.26,adaptive:true,pauseOnMedia:true,keyMode:'shared',keyPreset:'soft',pitchRange:2,keyMap:{},codingAmbientOnly:false};
+var soundDefaults={enabled:false,ambient:true,keyboard:true,browser:true,profile:'auto',masterVolume:.7,ambientVolume:.18,keyVolume:.26,adaptive:true,pauseOnMedia:true,keyMode:'shared',keyPreset:'soft',pitchRange:2,keyMap:{},codingAmbientOnly:false};
 var KEY_CODES=['KeyQ','KeyW','KeyE','KeyR','KeyT','KeyY','KeyU','KeyI','KeyO','KeyP','KeyA','KeyS','KeyD','KeyF','KeyG','KeyH','KeyJ','KeyK','KeyL','KeyZ','KeyX','KeyC','KeyV','KeyB','KeyN','KeyM','Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9','Digit0','Enter','Space','Backspace'];
 var KEY_LABELS={Enter:'Enter',Space:'Space',Backspace:'Backspace'};
 KEY_CODES.forEach(function(k){if(!KEY_LABELS[k])KEY_LABELS[k]=k.replace(/^Key/,'').replace(/^Digit/,'');});
@@ -46,7 +46,7 @@ function applyPreset(name){
 function readSound(raw){
  raw=raw&&typeof raw==='object'?raw:{};
  return {
-  enabled:raw.enabled===true,ambient:raw.ambient!==false,keyboard:raw.keyboard!==false,browser:raw.browser===true,
+  enabled:raw.enabled===true,ambient:raw.ambient!==false,keyboard:raw.keyboard!==false,browser:raw.browser!==false,
   profile:valid(raw.profile,['auto','overworld','terminal','calm','arcade'],'auto'),
   masterVolume:Math.max(0,Math.min(1,Number.isFinite(Number(raw.masterVolume))?Number(raw.masterVolume):.7)),
   ambientVolume:Math.max(0,Math.min(.45,Number.isFinite(Number(raw.ambientVolume))?Number(raw.ambientVolume):.18)),
