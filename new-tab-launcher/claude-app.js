@@ -633,7 +633,7 @@
   }
 
   function send(text) {
-    if (busy) return;
+    if (busy) {if(companionReplyPending&&window.CCDeviceBridge){window.CCDeviceBridge.send({kind:'assistant_reply',message:'The laptop AI workspace is busy with another request. Please try again shortly.'});companionReplyPending=false;}return;}
     pendingFileEdits=[];$('insertCode').disabled=true;$('insertCode').textContent='Review code';
     var planMode = false;
     if(/^\/plan(?:\s|$)/i.test(text)){
@@ -1304,6 +1304,7 @@
         if(!text)return Promise.reject(new Error('The phone message was empty.'));
         var input=$('chatIn'),form=$('chatForm');
         if(!input||!form)return Promise.reject(new Error('The Claude chat workspace is not available.'));
+        if(busy)return Promise.reject(new Error('The laptop AI workspace is busy. Try again when the current request finishes.'));
         companionReplyPending=true;
         input.value=text;
         form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
