@@ -56,6 +56,24 @@ function mutate(id,patch,remove){
  var next=items.map(function(n){if(n.id!==id)return n;if(remove)return null;return Object.assign({},n,patch||{});}).filter(Boolean);
  save(next).then(function(){status(remove?'Notification dismissed.':'Notification updated.');}).catch(function(e){status(e.message,true);}).then(function(){busy=false;});
 }
+function updateNativeButton(){
+ var button=$('enableDesktopNotifications');if(!button)return;
+ chrome.permissions.contains({permissions:['notifications']},function(granted){
+  if(chrome.runtime.lastError){button.textContent='Desktop alerts unavailable';button.disabled=true;return;}
+  button.textContent=granted?'Desktop alerts enabled':'Enable desktop alerts';
+  button.setAttribute('aria-pressed',String(!!granted));
+ });
+}
+$('enableDesktopNotifications').addEventListener('click',function(){
+ var button=$('enableDesktopNotifications');button.disabled=true;
+ chrome.permissions.request({permissions:['notifications']},function(granted){
+  if(chrome.runtime.lastError){status('Could not request desktop alert permission: '+chrome.runtime.lastError.message,true);button.disabled=false;updateNativeButton();return;}
+  if(!granted)status('Desktop alerts were not enabled. In-app notification history remains available.');
+  else status('Desktop alerts enabled. Your saved notification history is unchanged.');
+  button.disabled=false;updateNativeButton();
+ });
+});
+updateNativeButton();
 $('notificationFilter').addEventListener('change',render);
 $('markAllRead').addEventListener('click',function(){
  if(busy)return;busy=true;save(items.map(function(n){return Object.assign({},n,{read:true});})).then(function(){status('All notifications marked as read.');}).catch(function(e){status(e.message,true);}).then(function(){busy=false;});
