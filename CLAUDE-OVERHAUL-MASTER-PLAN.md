@@ -409,3 +409,32 @@ These are strategic milestones, not tasks to start before Phases 0–11 are prio
 6. Verify backups intentionally exclude image/audio binaries and safely restore built-in settings without broken personal-media references.
 
 **Release rule:** do not merge, bump manifest version or mark Phase 3 device-accepted until the user has reviewed the actual extension and the manual checklist is signed off.
+
+
+## 7. Phase 3 extension — Vercel mini-app catalogue updates and user notification
+
+**Status:** Implemented on draft PR #66. CI run #651 passed 53/53 steps on the pre-final edge-case commit; final status-transition regression and this addendum require a fresh full workflow run. The PR remains open, draft and unmerged.
+
+### Production resource source audited
+- Vercel project: `chromeos-efficiency-marketplace`.
+- Production alias: `https://chromeos-efficiency-marketplace.vercel.app`.
+- Latest production deployment audited in this task: READY, main branch commit `fb643694a29aaae486c9a9352038163f69cd6ea0`.
+- Published catalogue URL: `https://chromeos-efficiency-marketplace.vercel.app/catalogue/index.json`.
+- Catalogue at the audited main source: version `1.3.0`, 40 app entries; catalogue app versions are metadata, not remote executable packages.
+
+### Implemented behaviour
+- The extension service worker performs a catalogue check on install/startup and via a bounded six-hour alarm; Home/Store and the extension popup can request a manual check.
+- Last accepted catalogue, catalogue version, checked time, pending notice and dismissal key are stored in `chrome.storage.local`. The last validated catalogue is retained when Vercel/network is unavailable.
+- Catalogue validation checks the fixed HTTPS Vercel URL, final redirect origin/path, 64 KB response bound, schema version, expected repository publisher, semantic versions, app metadata fields and unique IDs. Older catalogue versions are rejected rather than rolled back.
+- The diff detects newly listed live apps, planned apps transitioning to live, per-app semantic version increases and catalogue version changes.
+- A theme-aware, accessible, dismissible notification appears on Home and Mini-app Store. The toolbar action icon gets a count badge; the extension popup and Mini-app Store also expose manual update controls and a review summary.
+- Store details distinguish Vercel metadata version from code actually bundled in the installed extension. When a newer code version is already included in this extension, users can update the installed record while preserving app-scoped IndexedDB data. When Vercel advertises a newer package not bundled locally, users are told to update the Launcher extension to receive the code.
+- Remote catalogue data is never evaluated or injected as JavaScript. Vercel remains a metadata/resource catalogue; executable mini-app code continues to come only from the extension bundle. No new manifest permission or external runtime dependency was added.
+
+### Validation and manual acceptance
+- Added `scripts/test-marketplace-updates.mjs`, wired into Mini-app validation. It covers the Vercel source, scheduler/message/badge, notification lifecycle/accessibility, catalogue validation/rollback policy and bundled-code-only installation model.
+- The full workflow run #651 passed 53/53 steps before the final planned-to-live transition edge-case assertion was added. A new complete run must pass on the exact final head before this addendum is marked CI-accepted.
+- Manual ChromeOS UI review, notification timing, real-network offline recovery and any release deployment were not performed in this environment. This branch is not live in Vercel production; the extension feature reaches users only after the PR is accepted and a new extension build is released.
+- No production Vercel deployment was attempted or modified in this task.
+
+**Release rule:** keep PR #66 draft/unmerged until the exact-head CI passes and the user reviews the notification and update flow in an installed extension.
