@@ -57,7 +57,7 @@
   $('asMin').addEventListener('change', saveAS);
 
   /* ---------- Backup ---------- */
-  var KEYS = ['layoutPrefs', 'accessibilityPrefs', 'customPalette', 'wallpaperCollections', 'activeWallpaperCollection', 'wallpaperRotation', 'wallpaperRotationIndex', 'wallpaperRotationLast', 'wallpaperPhotoCurrent', 'shortcuts', 'workspaces', 'activeWorkspace', 'note', 'tasks', 'sessions', 'ccSessions', 'darkMode', 'darkSkip', 'autoSuspend', 'theme', 'themeMode', 'weather', 'wallMode', 'motion', 'assistant', 'ccFiles', 'ccLogs', 'launcherMarketplaceInstalled', 'launcherMarketplaceFavourites', 'launcherMarketplaceProfile', 'uiPreferences', 'launcherSoundscape', 'launcherThemePacks', 'activeThemePack', 'launcherThemeMusic', 'launcherNowPlayingEnabled'];
+  var KEYS = ['layoutPrefs', 'accessibilityPrefs', 'customPalette', 'wallpaperCollections', 'activeWallpaperCollection', 'wallpaperRotation', 'wallpaperRotationIndex', 'wallpaperRotationLast', 'wallpaperPhotoCurrent', 'shortcuts', 'workspaces', 'activeWorkspace', 'note', 'tasks', 'sessions', 'ccSessions', 'darkMode', 'darkSkip', 'autoSuspend', 'theme', 'themeMode', 'weather', 'wallMode', 'motion', 'assistant', 'ccFiles', 'ccLogs', 'launcherMarketplaceInstalled', 'launcherMarketplaceFavourites', 'launcherMarketplaceProfile', 'uiPreferences', 'launcherSoundscape', 'launcherThemePacks', 'activeThemePack', 'launcherNowPlayingEnabled'];
   var MINI_APP_VERSIONS = {
     'research-library':'1.0.0','pdf-reader':'1.0.0','citation-manager':'1.0.0',
     'focus-timer':'1.0.0','markdown-editor':'1.0.0','json-studio':'1.0.0',
@@ -136,13 +136,23 @@
     chrome.storage.local.get(KEYS, function (data) {
       readMiniAppData().then(function (records) {
         data.miniAppData = cleanMiniAppData(records);
+        /* Binary photo and music files stay local; the JSON backup carries only
+           portable preferences and built-in wallpaper entries. */
+        if (Array.isArray(data.wallpaperCollections)) {
+          data.wallpaperCollections = data.wallpaperCollections.map(function (c) {
+            return Object.assign({}, c, { wallpapers: (c.wallpapers || []).filter(function (id) { return typeof id === 'string' && id.indexOf('photo:') !== 0; }) });
+          }).filter(function (c) { return c.wallpapers.length > 0; });
+        }
+        data.wallpaperPhotoCurrent = '';
+        if (data.wallpaperRotationLast && String(data.wallpaperRotationLast).indexOf('photo:') === 0) data.wallpaperRotationLast = '';
+        delete data.launcherThemeMusic;
         var blob = new Blob([JSON.stringify({ app: 'my-launcher', v: 1, data: data }, null, 2)], { type: 'application/json' });
         var a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
         a.download = 'launcher-backup-' + new Date().toISOString().slice(0, 10) + '.json';
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
-        say('Backup downloaded, including installed mini-apps and their local data. Credentials are excluded.');
+        say('Backup downloaded with installed mini-apps and settings. Personal wallpaper photos and Jukebox audio stay on this device and are not included. Credentials are excluded.');
       }).catch(function () { say('Could not read mini-app data, so no incomplete backup was created.', true); });
     });
   });
