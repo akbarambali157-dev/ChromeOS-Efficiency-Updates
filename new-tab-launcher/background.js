@@ -299,9 +299,12 @@ function saveLauncherNotification(raw,sendResponse){
     items.unshift(record);items=items.slice(0,150);
     chrome.storage.local.set({launcherNotifications:items},function(){
       if(chrome.runtime.lastError){sendResponse({ok:false,message:'Notification was not saved to history.'});return;}
-      chrome.notifications.create(record.id,{type:'basic',iconUrl:'icons/app-128.png',title:record.title,message:record.message,priority:level==='error'||level==='warning'?2:0},function(){
-        var displayed=!chrome.runtime.lastError;
-        sendResponse({ok:true,persisted:true,displayed:displayed,notificationId:record.id});
+      chrome.permissions.contains({permissions:['notifications']},function(granted){
+        if(chrome.runtime.lastError||!granted){sendResponse({ok:true,persisted:true,displayed:false,permissionRequired:true,notificationId:record.id});return;}
+        chrome.notifications.create(record.id,{type:'basic',iconUrl:'icons/app-128.png',title:record.title,message:record.message,priority:level==='error'||level==='warning'?2:0},function(){
+          var displayed=!chrome.runtime.lastError;
+          sendResponse({ok:true,persisted:true,displayed:displayed,notificationId:record.id});
+        });
       });
     });
   });
