@@ -104,7 +104,7 @@ failed.accept([0]);
 assert.equal(failed.files[0].content,'before-one');
 assert.equal(failed.readState().pendingFileEdits.length,2);
 assert.equal(failed.lastCodeApply,null);
-assert.ok(failed.notes.some(n=>String(n.msg||'').includes('rolled back in memory')));
+assert.equal(failed.reviewRenders,1,'failed persistence must re-render the review for retry');
 const rejected=makeReviewContext();rejected.reject=rejected.runFunction('rejectFileEdit');rejected.reject(0);
 assert.equal(rejected.readState().pendingFileEdits.length,1);
 assert.equal(rejected.readState().pendingFileEdits[0].fileId,'f2');
