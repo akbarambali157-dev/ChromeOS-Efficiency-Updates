@@ -26,7 +26,7 @@ function isCodeHost(){
   try{appId=new URLSearchParams(location.search).get('id')||'';}catch(e){}
   var launcherCodePage=!!(body&&(body.classList.contains('cc')||body.getAttribute('data-app')==='github'))||['code-playground','json-studio'].indexOf(appId)>=0;
   return launcherCodePage||h==='github.dev'||/\.github\.dev$/.test(h)||h==='vscode.dev'||/\.vscode\.dev$/.test(h)||
-    h==='github.com'&&/\/codespaces(?:\/|$)/i.test(location.pathname)||
+    h==='github.com'||h==='gitlab.com'||/\.gitlab\.com$/.test(h)||h==='bitbucket.org'||/\.bitbucket.org$/.test(h)||
     h==='codespaces.new'||/\.codespaces\.new$/.test(h)||/(^|\.)githubpreview\.dev$/.test(h)||
     h==='gitpod.io'||/\.gitpod\.io$/.test(h)||h==='replit.com'||/\.replit\.com$/.test(h)||
     h==='stackblitz.com'||/\.stackblitz\.com$/.test(h);
