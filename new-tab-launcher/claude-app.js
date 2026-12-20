@@ -1296,7 +1296,7 @@
         return CCResponse.request(provider,model,messages,3072,{brewkeg:ccKey,openai:openAIKey,anthropic:anthropicKey},'Recreation Lab');
       }
     };
-    CCWorkspaces.setApp(window.CCApp);CCWorkspaces.init();CCWorkspaces.setWorkspace('project');CCWorkspaces.refreshProject();
+    CCWorkspaces.setApp(window.CCApp);CCWorkspaces.init();var initialWorkspace=new URLSearchParams(location.search).get('view');CCWorkspaces.setWorkspace(initialWorkspace==='notifications'?'notifications':'project');CCWorkspaces.refreshProject();
     if(window.CCProjectFolders&&window.CCProjectFolders.init)window.CCProjectFolders.init(window.CCApp);
     $('contextStatus').textContent = files.filter(function (f) { return f.attached !== false; }).length + ' files in context';
     if($('filePreflightRun'))$('filePreflightRun').addEventListener('click',function(){
