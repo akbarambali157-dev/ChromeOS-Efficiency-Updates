@@ -146,5 +146,5 @@ $('disconnectButton').addEventListener('click',function(){stop(true);status('Thi
 $('installHint').addEventListener('click',function(){$('installDialog').showModal();});
 $('closeInstall').addEventListener('click',function(){$('installDialog').close();});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
-(function(){var saved=sessionStorage.getItem('launcherCompanionPair');if(saved&&!location.hash){try{var p=JSON.parse(saved);if(p.sid&&p.secret){state.sid=p.sid;state.secret=p.secret;}}catch(ignore){}}if(pairFromUrl())status('Private pairing link detected. Tap Connect when ready.');})();
+(function(){var saved=sessionStorage.getItem('launcherCompanionPair');if(saved&&!location.hash){try{var p=JSON.parse(saved);if(p.sid&&p.secret){state.sid=p.sid;state.secret=p.secret;status('Previous pairing found. Tap Connect to resume while the session is still valid.');}}catch(ignore){}}if(pairFromUrl())status('Private pairing link detected. Tap Connect when ready.');})();
 })();
