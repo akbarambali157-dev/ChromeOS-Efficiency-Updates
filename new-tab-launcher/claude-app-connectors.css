@@ -20,3 +20,16 @@ body.cc .connector-link{font-size:12px;color:#a4d2f0;text-decoration:underline}
 body.cc .connector-footer{font-size:11px;line-height:1.5;color:var(--cc-text-muted,#9fb0be);margin:16px 3px 0}
 @media(max-width:720px){body.cc .connectors-shell{padding:8px}body.cc .connector-grid{grid-template-columns:1fr}body.cc .connectors-head{padding:14px}body.cc .connectors-head h2{font-size:19px}}
 @media(prefers-reduced-motion:reduce){body.cc .connectors-shell *{transition:none!important;animation:none!important}}
+
+body.cc .wa-inbox-list{display:grid;gap:7px;width:100%;max-height:330px;overflow:auto;padding:7px 0}
+body.cc .wa-inbox-message{padding:9px 10px;border:1px solid var(--cc-border,#304252);border-radius:8px;background:#101a24;width:100%;min-width:0}
+body.cc .wa-inbox-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+body.cc .wa-inbox-head strong{font-size:11px;color:var(--cc-text,#e7eef5)}
+body.cc .wa-inbox-head time{font-size:9px;color:var(--cc-text-muted,#98aaba)}
+body.cc .wa-inbox-name{display:block;font-size:10px;color:var(--cc-text-muted,#9eb0c0);margin:4px 0}
+body.cc .wa-inbox-text{white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;line-height:1.45;color:var(--cc-text,#dce5ec);margin:6px 0}
+body.cc .wa-inbox-message button{min-height:30px;padding:5px 8px;font-size:10px}
+body.cc .wa-reply-form{display:grid;gap:7px;width:100%;padding-top:8px;border-top:1px solid var(--cc-border,#293a49)}
+body.cc .wa-reply-form input,body.cc .wa-reply-form textarea{width:100%;padding:9px 10px;border:1px solid var(--cc-border,#304252);border-radius:7px;background:#0d151e;color:var(--cc-text,#e7eef5);font:12px/1.45 inherit;box-sizing:border-box}
+body.cc .wa-reply-form textarea{resize:vertical}
+body.cc .connector-card .wa-inbox-list button{align-self:flex-start}
