@@ -300,7 +300,7 @@
   function ghRequest(token,path,options) { return GitHubApi.request(token,path,Object.assign({notFoundAsMissing:true},options||{})); }
   function loadGithub() {
     var repo=$('ghRepo').value.trim(),branch=$('ghBranch').value.trim()||'main';if(!/^[\w.-]+\/[\w.-]+$/.test(repo))return status('ghStatus','Repository should be owner/name.',true);
-    chrome.storage.local.get('ghToken',function(d){var token=d.ghToken||'';if(!token)return status('ghStatus','Connect GitHub in launcher GitHub settings first.',true);
+    window.LauncherVault.get(['ghToken']).then(function(d){var token=d.ghToken||'';if(!token)return status('ghStatus','Connect GitHub in launcher GitHub settings first.',true);
       status('ghStatus','Loading repository…');$('ghOutput').textContent='';
       ghRequest(token,'/repos/'+repo).then(function(meta){if(meta.missing)throw new Error('Repository not found or access denied.');$('ghOutput').appendChild(card(meta.full_name,meta.description||'No description.','https://github.com/'+repo));
         return ghRequest(token,'/repos/'+repo+'/git/trees/'+encodeURIComponent(branch)+'?recursive=1');
@@ -316,7 +316,7 @@
   function createGithubBranch() {
     var repo=$('ghRepo').value.trim(),base=$('ghBase').value.trim()||'main',branch=$('ghNewBranch').value.trim();
     if(!validRepoName(repo)||!validBranchName(branch)||!validBranchName(base))return status('ghStatus','Enter a valid repository and branch name.',true);
-    chrome.storage.local.get('ghToken',function(d){var token=d.ghToken||'';if(!token)return status('ghStatus','Connect GitHub first.',true);status('ghStatus','Creating branch…');
+    window.LauncherVault.get(['ghToken']).then(function(d){var token=d.ghToken||'';if(!token)return status('ghStatus','Connect GitHub first.',true);status('ghStatus','Creating branch…');
       var refPath='/repos/'+repo+'/git/ref/heads/'+base.split('/').map(encodeURIComponent).join('/');
       ghRequest(token,refPath).then(function(ref){if(ref.missing||!ref.object||!ref.object.sha)throw new Error('Base branch not found.');return ghRequest(token,'/repos/'+repo+'/git/refs',{method:'POST',body:{ref:'refs/heads/'+branch,sha:ref.object.sha}});}).then(function(){ $('ghBranch').value=branch;$('pushBranch').value=branch;status('ghStatus','Branch created: '+branch);}).catch(function(e){status('ghStatus',e.message,true);});
     });
@@ -324,13 +324,13 @@
   function createGithubPR() {
     var repo=$('ghRepo').value.trim(),head=$('ghNewBranch').value.trim(),base=$('ghBase').value.trim()||'main',title=$('ghPRTitle').value.trim(),body=$('ghPRBody').value.trim();
     if(!validRepoName(repo)||!validBranchName(head)||!validBranchName(base)||!title)return status('ghStatus','Repository, valid branches and PR title are required.',true);
-    chrome.storage.local.get('ghToken',function(d){var token=d.ghToken||'';if(!token)return status('ghStatus','Connect GitHub first.',true);status('ghStatus','Creating pull request…');
+    window.LauncherVault.get(['ghToken']).then(function(d){var token=d.ghToken||'';if(!token)return status('ghStatus','Connect GitHub first.',true);status('ghStatus','Creating pull request…');
       ghRequest(token,'/repos/'+repo+'/pulls',{method:'POST',body:{title:title,head:head,base:base,body:body}}).then(function(pr){$('ghOutput').appendChild(card('Pull request #'+pr.number,pr.title,pr.html_url));status('ghStatus','Pull request created.');}).catch(function(e){status('ghStatus',e.message,true);});
     });
   }
   function searchGithub() {
     var q=prompt('GitHub code search query (requires token):');if(!q)return;
-    chrome.storage.local.get('ghToken',function(d){var token=d.ghToken||'';if(!token)return status('ghStatus','Connect GitHub in launcher settings first.',true);var repo=$('ghRepo').value.trim();var query=encodeURIComponent(q+(repo?' repo:'+repo:''));ghRequest(token,'/search/code?q='+query).then(function(r){var out=$('ghOutput');out.textContent='';(r.items||[]).slice(0,10).forEach(function(x){out.appendChild(card(x.path,x.repository.full_name,x.html_url));});status('ghStatus',(r.items||[]).length+' matches.');}).catch(function(e){status('ghStatus',e.message,true);});});
+    window.LauncherVault.get(['ghToken']).then(function(d){var token=d.ghToken||'';if(!token)return status('ghStatus','Connect GitHub in launcher settings first.',true);var repo=$('ghRepo').value.trim();var query=encodeURIComponent(q+(repo?' repo:'+repo:''));ghRequest(token,'/search/code?q='+query).then(function(r){var out=$('ghOutput');out.textContent='';(r.items||[]).slice(0,10).forEach(function(x){out.appendChild(card(x.path,x.repository.full_name,x.html_url));});status('ghStatus',(r.items||[]).length+' matches.');}).catch(function(e){status('ghStatus',e.message,true);});});
   }
   function listSupabaseFunctions() {
     var ref=$('sbRef').value.trim();if(!/^[a-z]{20}$/.test(ref))return status('sbMgmtStatus','Enter a valid project reference.',true);
@@ -338,9 +338,16 @@
       supabaseManagement(token,'/v1/projects/'+ref+'/functions','GET').then(function(items){var out=$('sbOutput');out.textContent='';(Array.isArray(items)?items:[]).slice(0,50).forEach(function(fn){out.appendChild(card(fn.name||fn.slug,(fn.status||'Unknown status')+' · '+(fn.verify_jwt?'JWT verification on':'JWT verification off')+' · '+fn.slug));});status('sbMgmtStatus',(items||[]).length+' Edge Functions listed. Read-only.');}).catch(function(e){status('sbMgmtStatus',e.message,true);});
     });
   }
-  function listSupabaseBuckets() {
-    var url=$('sbUrl').value.trim().replace(/\/$/,''),key=$('sbKey').value.trim();if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)||!key)return status('sbStatus','Project URL and publishable/anon key are required.',true);
-    status('sbStatus','Loading Storage buckets…');fetch(url+'/storage/v1/bucket',{headers:{apikey:key,Authorization:'Bearer '+key,Accept:'application/json'}}).then(function(r){return r.text().then(function(t){if(!r.ok)throw new Error('Storage API returned HTTP '+r.status+': '+t.slice(0,160));return JSON.parse(t);});}).then(function(items){var out=$('sbOutput');out.textContent='';(Array.isArray(items)?items:[]).slice(0,50).forEach(function(b){out.appendChild(card(b.name,b.public?'Public bucket':'Private bucket'));});status('sbStatus',(items||[]).length+' buckets returned.');}).catch(function(e){status('sbStatus',e.message,true);});
+  async function listSupabaseBuckets() {
+    var url=$('sbUrl').value.trim().replace(/\/$/,'');
+    if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url))return status('sbStatus','Check the project URL.',true);
+    try{
+      var key=await getSupabaseKey();if(!key)throw new Error('Save your Supabase connection before listing buckets.');
+      status('sbStatus','Loading Storage buckets…');
+      var response=await fetch(url+'/storage/v1/bucket',{headers:{apikey:key,Authorization:'Bearer '+key,Accept:'application/json'}});
+      var text=await response.text();if(!response.ok)throw new Error('Storage API returned HTTP '+response.status+': '+text.slice(0,160));
+      var items=JSON.parse(text),out=$('sbOutput');out.textContent='';(Array.isArray(items)?items:[]).slice(0,50).forEach(function(b){out.appendChild(card(b.name,b.public?'Public bucket':'Private bucket'));});status('sbStatus',(items||[]).length+' buckets returned.');
+    }catch(e){status('sbStatus',e.message,true);}
   }
   function localDateTime(ms) { var d=new Date(ms-Date.now()*0+0);return new Date(ms-d.getTimezoneOffset()*60000).toISOString().slice(0,16); }
   function querySupabaseLogs() {
