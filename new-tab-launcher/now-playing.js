@@ -61,7 +61,7 @@ function nativeTrack(media,ended){
  var title=sessionMeta&&sessionMeta.title?sessionMeta.title:'';
  var artist=sessionMeta&&sessionMeta.artist?sessionMeta.artist:'';
  if(!title){var og=document.querySelector('meta[property="og:title"],meta[name="title"]');title=og&&og.content||document.title||'Media playback';}
- if(!artist){var meta=document.querySelector('meta[property="music:musician"],meta[name="author"]');artist=meta&&meta.content||location.hostname.replace(/^www\\./,'');}
+ if(!artist){var meta=document.querySelector('meta[property="music:musician"],meta[name="author"]');artist=meta&&meta.content||location.hostname.replace(/^www[.]/,'');}
  var duration=Number(media&&media.duration);
  if(!Number.isFinite(duration)||duration<0)duration=0;
  var data={active:!ended,ended:!!ended,title:String(title).slice(0,180),artist:String(artist).slice(0,120),duration:duration,eventId:'native-'+Date.now()};
