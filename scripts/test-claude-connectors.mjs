@@ -5,7 +5,7 @@ import vm from 'node:vm';
 const source=fs.readFileSync('new-tab-launcher/claude-app-connectors.js','utf8');
 const projectTools=fs.readFileSync('new-tab-launcher/claude-app-project-tools.js','utf8');
 const whatsappServer=fs.readFileSync('marketplace/api/companion/whatsapp.js','utf8');
-const context={window:{},Promise,String,Array,Number,Date,Error,chrome:{storage:{local:{get(keys,callback){callback({});}}}}};
+const context={window:{},Promise,String,Array,Number,Date,Error,chrome:{runtime:{lastError:null},storage:{local:{get(keys,callback){callback({});}}}}};
 vm.runInNewContext(source,context);
 const api=context.window.CCConnectors;
 assert.ok(api);assert.deepEqual(Array.from(api.test.providers),['github','google-drive','youtube','x','whatsapp-business']);
