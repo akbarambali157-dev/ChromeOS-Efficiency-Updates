@@ -881,3 +881,41 @@ body.cc .preflight-item p{margin:2px 0;color:var(--cc-text-muted,#a8bacb)}
 .notification-item-actions{display:flex;gap:8px;flex-wrap:wrap}
 .notification-item-actions button{min-height:34px}
 @media(max-width:700px){.notification-item{padding:12px}.notification-item-actions button{flex:1 1 110px}}
+
+
+/* ---------- Phase 4: editor chrome, accessibility and connectors ---------- */
+.claude-skip-link{
+ position:fixed;z-index:10000;left:12px;top:10px;transform:translateY(-160%);
+ padding:9px 13px;border-radius:8px;background:#7fd1b9;color:#08131a;font-size:13px;font-weight:700;text-decoration:none;
+}
+.claude-skip-link:focus{transform:translateY(0);outline:2px solid #fff;outline-offset:2px}
+.editor-statusbar{
+ flex:0 0 24px;min-height:24px;display:flex;align-items:center;gap:14px;
+ padding:0 10px;background:#14382f;color:#d9f1e9;border-top:1px solid #235444;
+ font:10px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:nowrap;overflow:hidden;
+}
+.statusbar-project{display:inline-flex;align-items:center;gap:6px;font-weight:700}
+.statusbar-dot{width:7px;height:7px;border-radius:50%;background:#86d8c1}
+.statusbar-spacer{flex:1}
+#editorStatusFile{max-width:35%;overflow:hidden;text-overflow:ellipsis}
+.connectors-intro{margin:4px 0 16px}
+.connectors-intro h2{font-size:21px;letter-spacing:-.025em;margin:0 0 5px}
+.connectors-intro p,.connectors-note{color:#8b9bb0;font-size:12px;line-height:1.55;max-width:78ch}
+.connectors-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;align-items:stretch}
+.connector-card{display:flex;flex-direction:column;gap:8px;min-width:0;padding:14px;border:1px solid #1c2530;border-radius:12px;background:#101720}
+.connector-card-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.connector-card h3{margin:0;font-size:14px}
+.connector-card p{margin:0;color:#a9b8c7;font-size:12px;line-height:1.5}
+.connector-card small{color:#6f8194;font-size:10px;line-height:1.4;overflow-wrap:anywhere}
+.connector-card button{align-self:flex-start;margin-top:auto}
+.connector-status{padding:3px 7px;border:1px solid #314151;border-radius:999px;font-size:9px;white-space:nowrap;color:#a9b8c7}
+.connector-status.Configured,.connector-status.available{border-color:#356554;color:#91dcc5}
+.connector-status.limited{border-color:#7b6337;color:#e5c58b}
+.connector-status.not-configured{color:#9aa8b6}
+.connector-loading{color:#8b9bb0;font-size:12px}
+.workspace-panel[hidden]{display:none!important}
+@media(max-width:700px){
+ .editor-statusbar{gap:8px;padding:0 7px;font-size:9px}
+ .editor-statusbar>span:nth-last-child(3),.editor-statusbar>span:nth-last-child(1){display:none}
+ #editorStatusFile{max-width:42%}
+}
