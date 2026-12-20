@@ -7,14 +7,15 @@
     anthropic: ['claude-sonnet-5-5','claude-haiku-5-5','claude-opus-5-5']
   };
   var EFFORTS = ['low','medium','high','xhigh','max'];
-  var STORAGE = ['ccProvider','ccModel','ccKey','ccOpenAIKey','ccAnthropicKey','ccEffort','ccReasoningMode'];
+  var STORAGE = ['ccProvider','ccModel','ccEffort','ccReasoningMode'];
   function readSettings() {
     return new Promise(function (resolve) {
       chrome.storage.local.get(STORAGE, function (d) {
-        var provider=d.ccProvider||'brewkeg',model=d.ccModel||'claude-sonnet-5-5';
-        resolve({ provider: provider, model: model,
-          effort: d.ccEffort || effortProfile(provider,model).defaultEffort || 'medium', reasoningMode: d.ccReasoningMode || 'standard',
-          keys: { brewkeg: d.ccKey || '', openai: d.ccOpenAIKey || '', anthropic: d.ccAnthropicKey || '' } });
+        window.LauncherVault.get(['ccKey','ccOpenAIKey','ccAnthropicKey']).then(function(secrets){
+          var provider=d.ccProvider||'brewkeg',model=d.ccModel||'claude-sonnet-5-5';
+          resolve({provider:provider,model:model,effort:d.ccEffort||effortProfile(provider,model).defaultEffort||'medium',reasoningMode:d.ccReasoningMode||'standard',
+            keys:{brewkeg:secrets.ccKey||'',openai:secrets.ccOpenAIKey||'',anthropic:secrets.ccAnthropicKey||''}});
+        }).catch(function(){var provider=d.ccProvider||'brewkeg',model=d.ccModel||'claude-sonnet-5-5';resolve({provider:provider,model:model,effort:d.ccEffort||'medium',reasoningMode:d.ccReasoningMode||'standard',keys:{brewkeg:'',openai:'',anthropic:''}});});
       });
     });
   }
@@ -50,10 +51,13 @@
   function request(provider, model, messages, maxTokens, keys, options) {
     provider = MODELS[provider] ? provider : 'brewkeg';
     var key = keys && keys[provider] || '';
-    if (!key) return Promise.reject(new Error('Add a key for ' + provider + ' in Settings.'));
+    // Credentials are re-read from the vault before each request.
+
     options=options||{};
     var body = { model: String(model || MODELS[provider][0]), messages: messages, max_tokens: Math.max(1, Math.min(16384, Number(maxTokens) || 2048)) };
     function send(settings) {
+      key=settings.keys[provider]||key;
+      if(!key)throw new Error('Add or unlock the '+provider+' credential from Home Settings.');
       var resolved=resolveEffort(provider,body.model,{
         effort:options.effort||settings.effort,
         reasoningMode:options.reasoningMode||settings.reasoningMode

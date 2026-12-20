@@ -1263,7 +1263,7 @@
     if(!confirm('Clear the saved Brewkeg, Parallel, OpenAI and Anthropic API keys from this extension?'))return;
     ccKey='';pcKey='';openAIKey='';anthropicKey='';
     $('ccKeyIn').value='';$('pcKeyIn').value='';$('openAIKeyIn').value='';$('anthropicKeyIn').value='';
-    chrome.storage.local.remove(['ccKey','pcKey','ccOpenAIKey','ccAnthropicKey'],function(){$('testConnectionStatus').textContent='Saved API keys cleared.';$('testConnectionStatus').className='status';});
+    window.LauncherVault.remove(['ccKey','pcKey','ccOpenAIKey','ccAnthropicKey']).then(function(){$('testConnectionStatus').textContent='Saved API keys cleared.';$('testConnectionStatus').className='status';}).catch(function(e){$('testConnectionStatus').textContent=e.message;$('testConnectionStatus').className='status err';});
   });
   $('setForm').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -1274,10 +1274,7 @@
     provider = $('ccProvider').value;
     model = $('ccModel').value;
     var effortControl=$('ccEffort'),reasoningControl=$('ccReasoningMode');var effort=effortControl?effortControl.value:(ccEffort||'medium'),reasoningMode=reasoningControl?reasoningControl.value:(ccReasoningMode||'standard');ccEffort=effort;ccReasoningMode=reasoningMode;
-    chrome.storage.local.set({ ccKey: ccKey, pcKey: pcKey, ccOpenAIKey: openAIKey, ccAnthropicKey: anthropicKey, ccProvider: provider, ccModel: model, ccEffort:effort, ccReasoningMode:reasoningMode }, function () {
-      say('setStatus', 'Settings saved.');
-      setTimeout(function () { $('dlgSet').close(); }, 500);
-    });
+    window.LauncherVault.set({ccKey:ccKey,pcKey:pcKey,ccOpenAIKey:openAIKey,ccAnthropicKey:anthropicKey}).then(function(){return new Promise(function(resolve,reject){chrome.storage.local.set({ccProvider:provider,ccModel:model,ccEffort:effort,ccReasoningMode:reasoningMode},function(){if(chrome.runtime.lastError)reject(new Error('Could not save AI workspace settings.'));else resolve();});});}).then(function(){say('setStatus','Settings saved. Credentials are encrypted when the vault is enabled.');setTimeout(function(){$('dlgSet').close();},500);}).catch(function(e){say('setStatus',e.message||'Could not save settings.',true);});
   });
 
   $('pushCancel').addEventListener('click', function () { $('dlgPush').close(); });
@@ -1288,7 +1285,8 @@
   });
 
   /* ---------- boot ---------- */
-  chrome.storage.local.get(['ccFiles', 'ccLogs', 'ccProjects', 'ccActiveProject', 'ccProjectData', 'ccPlanMode', 'ccKey', 'ccModel', 'ccProvider', 'ccOpenAIKey', 'ccAnthropicKey', 'ghToken', 'pcKey', 'ccWeb', 'ccChatH', 'ccChatW', 'ccEffort', 'ccReasoningMode'], function (d) {
+  chrome.storage.local.get(['ccFiles','ccLogs','ccProjects','ccActiveProject','ccProjectData','ccPlanMode','ccModel','ccProvider','ccWeb','ccChatH','ccChatW','ccEffort','ccReasoningMode'], function (d) {
+    window.LauncherVault.get(['ccKey','ccOpenAIKey','ccAnthropicKey','ghToken','pcKey']).then(function(secrets){Object.assign(d,secrets);
     projects = Array.isArray(d.ccProjects)&&d.ccProjects.length ? d.ccProjects.slice(0,12) : [{id:'default',name:'General',createdAt:Date.now()}];
     projectData = d.ccProjectData&&typeof d.ccProjectData==='object' ? d.ccProjectData : {};
     activeProjectId = projects.some(function(p){return p.id===d.ccActiveProject;}) ? d.ccActiveProject : projects[0].id;
@@ -1553,5 +1551,6 @@
     if (!ccKey && !logs.length) {
       pushMessage('assistant', 'Welcome. Add your brewkeg key in Settings (the gear on the left) to start chatting. The editor and the GitHub push work without it.');
     }
+    }).catch(function(error){say('chatStatus',error.message||'Unlock the credential vault from Home Settings.',true);});
   });
 })();
