@@ -301,6 +301,18 @@
       if(m.role==='assistant'&&window.CCFilePreview&&window.CCFilePreview.markdownTo){
         window.CCFilePreview.markdownTo(message,m.content);
       }else message.textContent=m.content;
+      if(m.role==='assistant'){
+        var artifactAction=document.createElement('div');artifactAction.className='message-artifact-actions';
+        var capture=document.createElement('button');capture.type='button';capture.className='artifact-capture-button';capture.textContent='Save as artifact';
+        capture.disabled=String(m.content||'').length>50000;
+        capture.title=capture.disabled?'Responses over 50,000 characters cannot be stored as one artifact.':'Save this response to the local Artifacts workspace.';
+        capture.addEventListener('click',function(){
+          if(!window.CCArtifacts||typeof window.CCArtifacts.captureMessage!=='function'){say('chatStatus','Artifacts is unavailable. Reload the Claude workspace and try again.',true);return;}
+          capture.disabled=true;
+          window.CCArtifacts.captureMessage(m.content,activeLog&&activeLog.id||'').then(function(){say('chatStatus','Response saved. Open Artifacts to edit it and manage versions.');}).catch(function(e){say('chatStatus','Could not save response as an artifact: '+(e.message||e),true);if(window.CCNotifications)window.CCNotifications.add({title:'Could not save chat artifact',detail:String(e&&e.message||'Local artifact storage failed.').slice(0,200),level:'error',source:'artifacts'});}).then(function(){capture.disabled=String(m.content||'').length>50000;});
+        });
+        artifactAction.appendChild(capture);message.appendChild(artifactAction);
+      }
       box.appendChild(message);
     });
     var latest=activeLog.messages.slice().reverse().filter(function(m){return m.role==='assistant';})[0];
