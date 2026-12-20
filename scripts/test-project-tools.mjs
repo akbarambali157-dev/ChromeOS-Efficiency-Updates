@@ -47,8 +47,8 @@ assert.equal((await parse(tools.execute(app,'workspace_find_files',{query:'util'
 const grep=await parse(tools.execute(app,'workspace_grep',{query:'answer',maxResults:5}));
 assert.equal(grep.totalMatches,1);
 assert.equal((await parse(tools.execute(app,'workspace_read_file',{path:'src/util.js'}))).content,content['src/util.js']);
-assert.throws(()=>tools.execute(app,'workspace_read_file',{path:'../secrets.json'}),/unsafe/i);
-assert.throws(()=>tools.execute(app,'workspace_read_file',{path:'.env'}),/unsafe/i);
+await assert.rejects(()=>tools.execute(app,'workspace_read_file',{path:'../secrets.json'}),/unsafe/i);
+await assert.rejects(()=>tools.execute(app,'workspace_read_file',{path:'.env'}),/unsafe/i);
 const folder=await parse(tools.execute(app,'workspace_create_folder',{path:'new/folder'}));
 assert.equal(folder.created,true);assert.deepEqual(calls.folder,['new/folder']);
 const existingFolder=await parse(tools.execute(app,'workspace_create_folder',{path:'existing'}));
@@ -84,5 +84,5 @@ const remote=await parse(tools.execute(app,'project_read_file',{path:'remote/a.j
 assert.equal(remote.content,'remote file');
 const connector=await parse(tools.execute(app,'connector_drive_search',{query:'budget'}));
 assert.equal(connector.name,'connector_drive_search');assert.equal(calls.connector.length,1);
-assert.throws(()=>tools.execute({getProjectInfo:()=>null},'project_list_files',{}),/open a project/i);
+await assert.rejects(()=>tools.execute({getProjectInfo:()=>null},'project_list_files',{}),/open a project/i);
 console.log('Project-wide workspace tools, safe paths, batch approval and connector forwarding tests passed.');
