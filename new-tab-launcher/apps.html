@@ -15,8 +15,17 @@
   <nav class="nav"></nav>
   <header class="apps-head">
     <div class="apps-heading-copy"><p class="eyebrow">MY LAUNCHER / WORKSPACE</p><h1 class="page-title">Mini-app Store</h1><p class="page-sub">Small, focused tools that run locally in their own restricted workspace. Browse once, install what you need, and use bundled apps offline.</p></div>
-    <div class="store-principles" aria-label="Store principles"><span>Local-first</span><span>40 tools listed</span><span>Built for modest devices</span></div>
+    <div class="apps-heading-actions">
+       <div class="store-principles" aria-label="Store principles"><span>Local-first</span><span>40 tools listed</span><span>Built for modest devices</span></div>
+       <button type="button" id="checkMarketplaceUpdates" class="ui-button">Check for updates</button>
+     </div>
   </header>
+  <section id="storeUpdatesPanel" class="store-updates-panel ui-card" hidden aria-labelledby="storeUpdatesHeading">
+    <div class="store-updates-heading"><div><p class="eyebrow">VERCEL / CATALOGUE</p><h2 id="storeUpdatesHeading">Marketplace updates</h2></div><button type="button" id="closeStoreUpdates" class="ui-button secondary" aria-label="Close updates">×</button></div>
+    <p id="storeUpdatesSummary" class="app-status" role="status">Checking the latest catalogue…</p>
+    <ul id="storeUpdatesList" class="store-updates-list"></ul>
+    <div class="store-updates-actions"><button type="button" id="updateBundledApps" class="ui-button" disabled>Update installed apps</button><span id="storeBundledUpdateHint" class="app-status"></span></div>
+  </section>
   <nav class="store-tabs" aria-label="Store collections">
     <button type="button" class="store-tab active" id="appsTab" data-store-view="apps" aria-selected="true">Mini-apps <span>40</span></button>
     <button type="button" class="store-tab" id="themesTab" data-store-view="themes" aria-selected="false">Themes <span>5</span></button>
