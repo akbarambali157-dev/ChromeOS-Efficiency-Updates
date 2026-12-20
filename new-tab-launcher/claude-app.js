@@ -396,6 +396,8 @@
     $('fileEditAccept').textContent='Allow once · remaining';
     $('fileEditReject').textContent='Reject remaining';
     var remember=$('fileEditAlwaysAllow');if(remember)remember.textContent='Always allow · remaining exact paths';
+    $('fileEditAccept').hidden=false;$('fileEditReject').hidden=false;$('fileEditAlwaysAllow').hidden=false;
+    var allowlist=$('fileEditAllowlist');if(allowlist)allowlist.hidden=true;
     $('dlgFileEdits').showModal();
   }
   function acceptFileEdits(indices,rememberAlways) {
@@ -1036,6 +1038,44 @@
   $('fileEditReject').addEventListener('click',rejectAllFileEdits);
   $('fileEditAccept').addEventListener('click',acceptFileEdits);
   $('fileEditAlwaysAllow').addEventListener('click',function(){acceptFileEdits(null,true);});
+
+  function renderRememberedWorkspaceApprovals(){
+    var panel=$('fileEditAllowlist');if(!panel)return;
+    panel.textContent='';panel.hidden=false;
+    var heading=el('div','file-edit-allowlist-heading','Remembered permissions · this project only');panel.appendChild(heading);
+    var note=el('p','file-edit-allowlist-note','Only these exact project-relative file paths can be updated without another approval. Removing a path returns it to Allow once.');
+    panel.appendChild(note);
+    var paths=window.CCApp&&window.CCApp.getWorkspaceAlwaysAllowPaths?window.CCApp.getWorkspaceAlwaysAllowPaths():[];
+    if(!paths.length){panel.appendChild(el('p','file-edit-allowlist-empty','No remembered permissions for this project.'));return;}
+    paths.forEach(function(path){
+      var row=el('div','file-edit-allow-row');
+      row.appendChild(el('code','file-edit-allow-path',path));
+      var revoke=el('button','ghost file-edit-action','Revoke');revoke.type='button';
+      revoke.addEventListener('click',function(){
+        revoke.disabled=true;
+        window.CCApp.saveWorkspaceAlwaysAllowPaths(paths.filter(function(x){return x!==path;})).then(function(){
+          say('chatStatus','Remembered approval revoked for '+path+'.');
+          renderRememberedWorkspaceApprovals();
+        }).catch(function(e){revoke.disabled=false;say('chatStatus','Could not revoke saved permission: '+e.message,true);});
+      });
+      row.appendChild(revoke);panel.appendChild(row);
+    });
+  }
+  function manageWorkspaceApprovals(){
+    var title=$('fileEditMeta'),diff=$('fileEditDiff');
+    if(title)title.textContent='Manage remembered permissions for this project';
+    if(diff)diff.textContent='';
+    $('fileEditInfo').textContent='Revoke any remembered path below. This does not change existing files.';
+    $('fileEditAccept').hidden=true;$('fileEditReject').hidden=true;$('fileEditAlwaysAllow').hidden=true;
+    renderRememberedWorkspaceApprovals();
+    $('dlgFileEdits').showModal();
+  }
+  $('fileEditManageAllow').addEventListener('click',manageWorkspaceApprovals);
+  $('manageWorkspaceApprovals').addEventListener('click',manageWorkspaceApprovals);
+  $('fileEditCancel').addEventListener('click',function(){
+    $('fileEditAccept').hidden=false;$('fileEditReject').hidden=false;$('fileEditAlwaysAllow').hidden=false;
+    $('dlgFileEdits').close();
+  });
   $('undoCodeApply').addEventListener('click', undoReviewedCode);
   function updateChatInputCount() {
     var input=$('chatIn'),count=$('chatCharCount');if(!input||!count)return;
