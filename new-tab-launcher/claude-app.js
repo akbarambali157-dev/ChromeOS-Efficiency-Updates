@@ -727,6 +727,7 @@
         pushMessage('assistant',e.partialText+'\n\n[The response was cut off. Automatic continuation could not finish it.]');
         cstat('Continuation stopped: '+m,true);
       } else pushMessage('assistant', m);
+      if(window.CCCompanionBridge)window.CCCompanionBridge.sendAssistant(m).catch(function(){});
     }).then(function () {
       if(window.CCActivity)CCActivity.end();
       busy = false;
@@ -1274,5 +1275,6 @@
     if (!ccKey && !logs.length) {
       pushMessage('assistant', 'Welcome. Add your brewkeg key in Settings (the gear on the left) to start chatting. The editor and the GitHub push work without it.');
     }
+    if(window.CCCompanionBridge&&window.CCCompanionBridge.activate)window.CCCompanionBridge.activate().catch(function(){if(window.CCNotifications)window.CCNotifications.add({title:'Phone inbox not ready',detail:'The laptop companion could not check pending messages or files. Open Phone Companion again after reloading this workspace.',level:'warning',source:'companion',dedupeKey:'phone-inbox-activation'});});
   });
 })();
