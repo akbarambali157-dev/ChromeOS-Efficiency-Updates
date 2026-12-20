@@ -132,7 +132,7 @@
     '<linearGradient id="blockDirt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a603e"/><stop offset="1" stop-color="#563b2a"/></linearGradient>',
     '<rect width="1440" height="800" fill="url(#blockSky)"/>' +
     '<rect x="1040" y="112" width="118" height="118" fill="#f6d77b"/>' +
-    '<g fill="#e8f5f4" opacity=".88"><rect x="180" y="168" width="190" height="32"/><rect x="218" y="136" width="112" height="32"/><rect x="1040" y="290" width="155" height="26"/><rect x="1070" y="264" width="95" height="26"/></g>' +
+    '<g class="block-clouds" fill="#e8f5f4" opacity=".88"><rect x="180" y="168" width="190" height="32"/><rect x="218" y="136" width="112" height="32"/><rect x="1040" y="290" width="155" height="26"/><rect x="1070" y="264" width="95" height="26"/></g>' +
     '<g fill="#6fae9c"><rect x="0" y="410" width="260" height="170"/><rect x="260" y="350" width="250" height="230"/><rect x="510" y="390" width="230" height="190"/><rect x="740" y="330" width="280" height="250"/><rect x="1020" y="382" width="230" height="198"/><rect x="1250" y="340" width="190" height="240"/></g>' +
     '<g fill="#4b8f78"><rect x="0" y="462" width="220" height="118"/><rect x="260" y="402" width="250" height="178"/><rect x="510" y="440" width="230" height="140"/><rect x="740" y="380" width="280" height="200"/><rect x="1020" y="432" width="230" height="148"/><rect x="1250" y="390" width="190" height="190"/></g>' +
     '<path d="M0 540h190v-38h190v-44h200v42h210v-68h210v38h250v-46h190v376H0Z" fill="url(#blockDirt)"/>' +
