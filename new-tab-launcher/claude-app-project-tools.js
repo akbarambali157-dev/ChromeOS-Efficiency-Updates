@@ -30,7 +30,9 @@ var definitions=[
  ,
 {name:'connector_drive_search',description:'Search metadata in the connected Google Drive account. Read-only and does not return file content.',parameters:{type:'object',properties:{query:{type:'string'}},required:['query'],additionalProperties:false}},
 {name:'connector_youtube_search',description:'Search YouTube videos with the connected Google account. Read-only.',parameters:{type:'object',properties:{query:{type:'string'}},required:['query'],additionalProperties:false}},
-{name:'connector_x_profile',description:'Read a public X profile by username. Does not post, message or follow.',parameters:{type:'object',properties:{username:{type:'string'}},required:['username'],additionalProperties:false}}
+{name:'connector_x_profile',description:'Read a public X profile by username. Does not post, message or follow.',parameters:{type:'object',properties:{username:{type:'string'}},required:['username'],additionalProperties:false}},
+{name:'connector_whatsapp_inbox',description:'Read the recent inbound WhatsApp Business messages received by the configured business sender. The private inbox is restricted by the deployment trigger secret.',parameters:{type:'object',properties:{limit:{type:'integer',minimum:1,maximum:50}},additionalProperties:false}},
+{name:'connector_whatsapp_reply',description:'Prepare a WhatsApp Business reply to a recently inbound sender. This tool always pauses for explicit user confirmation before sending. Recipient must be allowlisted by the deployment; regular text is available within the 24-hour customer-service window, otherwise an approved template is required.',parameters:{type:'object',properties:{to:{type:'string'},message:{type:'string'}},required:['to','message'],additionalProperties:false}}
 ,
 {name:'workspace_ask_user',description:'Pause the current task and ask the user to choose between 2–5 concrete options. Use only when a real decision is needed to avoid a wrong or risky outcome; do not ask about routine choices with a sensible default. The task resumes with the selected option.',parameters:{type:'object',properties:{question:{type:'string'},options:{type:'array',minItems:2,maxItems:5,items:{type:'string'}},recommendedIndex:{type:'integer',minimum:0,maximum:4}},required:['question','options'],additionalProperties:false}},
 {name:'workspace_capability_catalog',description:'Look up what the Claude Workbench can actually do, including editor tools, labs, research, connectors, phone companion, notifications, approval choices and limitations. Use when a request involves a feature and you are unsure what is implemented or how to call it.',parameters:{type:'object',properties:{query:{type:'string'}},additionalProperties:false}}
@@ -64,7 +66,20 @@ function createInternalProposal(app,items){
 }
 function execute(app,name,args){
  args=args&&typeof args==='object'&&!Array.isArray(args)?args:{};
- if(name.indexOf('connector_')===0){if(!g.CCConnectors||typeof g.CCConnectors.execute!=='function')throw new Error('Connector hub is not loaded.');return Promise.resolve(g.CCConnectors.execute(name,args)).then(clip);}
+ if(name.indexOf('connector_')===0){if(!g.CCConnectors||typeof g.CCConnectors.execute!=='function')throw new Error('Connector hub is not loaded.');return Promise.resolve(g.CCConnectors.execute(name,args,app)).then(clip);}
+ if(name==='connector_whatsapp_inbox'){
+  if(!g.CCConnectors||typeof g.CCConnectors.getWhatsAppInbox!=='function')throw new Error('WhatsApp inbox connector is unavailable.');
+  return Promise.resolve(g.CCConnectors.getWhatsAppInbox({limit:Math.min(50,Math.max(1,Number(args.limit)||25))})).then(clip);
+ }
+ if(name==='connector_whatsapp_reply'){
+  if(!app||typeof app.askWorkspaceQuestion!=='function')throw new Error('User confirmation is unavailable; WhatsApp reply was not sent.');
+  var recipient=String(args.to||'').replace(/^\+/,'').slice(0,20),message=String(args.message||'').trim().slice(0,300);
+  if(!/^[0-9]{8,20}$/.test(recipient)||!message)throw new Error('A valid allowlisted recipient and message are required.');
+  var choice=await app.askWorkspaceQuestion({question:'Send this exact WhatsApp message to +'+recipient+'?\\n\\n'+message,options:['Send this message','Cancel'],recommendedIndex:1});
+  if(!choice||choice.selectedIndex!==0)return clip({sent:false,cancelled:true,message:'The WhatsApp reply was not sent.'});
+  if(!g.CCConnectors||typeof g.CCConnectors.sendWhatsAppMessage!=='function')throw new Error('WhatsApp sending is unavailable.');
+  return Promise.resolve(g.CCConnectors.sendWhatsAppMessage(recipient,message)).then(clip);
+ }
  if(name==='workspace_ask_user'){
   if(!app||typeof app.askWorkspaceQuestion!=='function')throw new Error('Interactive decision cards are unavailable.');
   return Promise.resolve(app.askWorkspaceQuestion(args)).then(clip);
@@ -76,7 +91,7 @@ function execute(app,name,args){
    {name:'Creation Lab',description:'Draft, edit, save, version, restore, delete and export writing/code artifacts. Stage output into the project for review.'},
    {name:'Recreation Lab',description:'Build structured creative experiments from references and pass plans/notes into Creation Lab.'},
    {name:'AI Team and research',description:'Open the Team and Research workspaces. Web research requires a configured Parallel Search key; the browser tool is not a local shell.'},
-   {name:'Connectors',description:'User-authorized read-only Google Drive metadata, YouTube search, X public profile and existing GitHub connection. WhatsApp Business is separately configured server-side.'},
+   {name:'Connectors',description:'User-authorized read-only Google Drive metadata, YouTube search and X public profile; GitHub uses the existing connection. WhatsApp Business inbox is readable and replies require a user confirmation card plus a server allowlist.'},
    {name:'Phone companion',description:'When paired, send/receive chat with this laptop workspace and transfer bounded files. Push notifications require VAPID setup; live WebRTC requires the companion page to stay open.'},
    {name:'Notifications',description:'Save workspace activity notifications and optionally display native Chrome alerts after permission.'},
    {name:'Limits',description:'No unrestricted local terminal, no ChromeOS system process access, no remote VS Code extension host, no automatic hotspot creation, and no personal WhatsApp Web automation.'}
