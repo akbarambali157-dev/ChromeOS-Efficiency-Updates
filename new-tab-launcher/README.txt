@@ -77,7 +77,7 @@ Claude Code
   here. This is an editor, a chat and a push button, not a Codespace. The banner
   in the app links to a real Codespace when you need one.
 
-Files: open the Files tab, choose a folder, press Scan. Duplicate candidates are checked with a full-file SHA-256 digest up to 16 MB and are not selected automatically. Files are copied into _Review and byte-verified before the original is removed. Then ask the assistant 'what files do I have'.
+Files: open the Files tab, choose a folder, press Scan. Duplicate candidates are checked with a full-file SHA-256 digest up to 16 MB and are not selected automatically. Selected files are copied into _Review and verified byte-for-byte. Original files are never moved or deleted by the cleaner. Project and extension folders (including folders containing manifest.json) are skipped. Then ask the assistant 'what files do I have'.
 
 Sessions: usage JSONL imports are streamed and bounded by file count, total size, line length and record count. Browser sessions are limited to 100 saved sessions and 200 web tabs per session; tabs are not closed unless saving succeeds.
 Email: ask the assistant 'check my email'. It reads your signed-in Gmail unread
