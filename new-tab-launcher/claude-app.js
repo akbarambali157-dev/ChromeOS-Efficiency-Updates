@@ -1170,7 +1170,6 @@
     chatH = parseInt(d.ccChatH, 10) || 250;
     chatW = parseInt(d.ccChatW, 10) || 390;
     applyChatSize();
-    applyChatH();
     if ($('webOn')) $('webOn').checked = webOn;
     if ($('planMode')) $('planMode').checked = !!d.ccPlanMode;
     if ($('planMode')) $('planMode').addEventListener('change',function(){chrome.storage.local.set({ccPlanMode:!!this.checked});});
