@@ -34,7 +34,7 @@ assert.match(artifacts,/MAX_VERSIONS=5/);
 
 const stored=[];
 const events=[];
-const box={window:{dispatchEvent(event){events.push(event);},CCCreativeLibrary:{saveArtifact:async value=>{const item=Object.assign({id:'artifact-1',versions:[{id:'v1',content:value.content}],versionCount:1},value);stored.push(item);return item;}},CCNotifications:{add(){return Promise.resolve();}}},document:{},Date,Math,Promise,String,Number,Object,Array,RegExp,JSON};
+const box={window:{dispatchEvent(event){events.push(event);},CCCreativeLibrary:{listArtifacts:async()=>[],saveArtifact:async value=>{const item=Object.assign({id:'artifact-1',versions:[{id:'v1',content:value.content}],versionCount:1},value);stored.push(item);return item;}},CCNotifications:{add(){return Promise.resolve();}}},document:{},Date,Math,Promise,String,Number,Object,Array,RegExp,JSON};
 vm.runInNewContext(artifacts,box);
 const api=box.window.CCArtifacts;
 assert.ok(api);
