@@ -66,14 +66,17 @@
       .then(function(){creationLoadPromise=null;if(current==='creation'&&g.CCCreationLab)return g.CCCreationLab.open(app);})
       .catch(function(e){creationLoadPromise=null;var r=$('creationLabRoot');if(r)r.textContent='Creation Lab could not load: '+(e.message||e);if(g.CCNotifications)g.CCNotifications.add({title:'Creation Lab failed to load',detail:'The structured creation workspace could not start. Reload the Claude workspace and try again.',level:'error',source:'creation-lab',dedupeKey:'creation-load-error'});});
   }
-  function loadRecreationLab() {
-    if(g.CCRecreationLab&&g.CCRecreationLab.open){g.CCRecreationLab.open(app).catch(function(e){var r=$('recreationLabRoot');if(r)r.textContent='Recreation Lab could not open: '+(e.message||e);});return;}
-    if(recreationLoadPromise)return;
+  function loadRecreationLab(selectIds) {
+    function applySelection(){if(Array.isArray(selectIds)&&g.CCRecreationLab&&g.CCRecreationLab.selectReferences)g.CCRecreationLab.selectReferences(selectIds);}
+    if(g.CCRecreationLab&&g.CCRecreationLab.open){var opened=g.CCRecreationLab.open(app);return opened.then(function(){applySelection();}).catch(function(e){var r=$('recreationLabRoot');if(r)r.textContent='Recreation Lab could not open: '+(e.message||e);throw e;});}
+    if(recreationLoadPromise)return recreationLoadPromise.then(function(){if(g.CCRecreationLab)applySelection();});
     function loadScript(src){return new Promise(function(resolve,reject){var script=document.createElement('script');script.src=src;script.onload=resolve;script.onerror=function(){reject(new Error(src+' failed to load.'));};document.body.appendChild(script);});}
     recreationLoadPromise=(g.CCCreativeLibrary?Promise.resolve():loadScript('claude-app-creative-library.js'))
       .then(function(){if(!document.querySelector('link[data-recreation-lab]')){var link=document.createElement('link');link.rel='stylesheet';link.href='claude-app-recreation-lab.css';link.setAttribute('data-recreation-lab','');document.head.appendChild(link);}return loadScript('claude-app-recreation-lab.js');})
-      .then(function(){recreationLoadPromise=null;if(current==='recreation'&&g.CCRecreationLab)g.CCRecreationLab.open(app).catch(function(e){var r=$('recreationLabRoot');if(r)r.textContent='Recreation Lab could not open: '+(e.message||e);});})
-      .catch(function(e){recreationLoadPromise=null;var r=$('recreationLabRoot');if(r)r.textContent='Recreation Lab could not load: '+(e.message||e);});
+      .then(function(){if(current==='recreation'&&g.CCRecreationLab)return g.CCRecreationLab.open(app).then(function(){applySelection();});})
+      .catch(function(e){var r=$('recreationLabRoot');if(r)r.textContent='Recreation Lab could not load: '+(e.message||e);if(g.CCNotifications)g.CCNotifications.add({title:'Recreation Lab failed to load',detail:'The experiment workspace could not open. Reload the Claude workspace and try again.',level:'error',source:'recreation-lab',dedupeKey:'recreation-load-error'});throw e;})
+      .then(function(result){recreationLoadPromise=null;return result;},function(e){recreationLoadPromise=null;throw e;});
+    return recreationLoadPromise;
   }
   var notificationUnsubscribe=null;
   function renderNotifications(){
@@ -433,6 +436,7 @@
     app=g.CCApp||null;
     if(!app){status('projectNotesStatus','Workspace initialization is waiting for the app controller.',true);return;}
     $('paneProject').addEventListener('click',function(){setWorkspace('project');refreshProject();});
+    g.addEventListener('cc-creation-open-recreation',function(event){var ids=event&&event.detail&&event.detail.referenceIds||[];setWorkspace('recreation');loadRecreationLab(ids).catch(function(e){status('teamStatus','Could not open Recreation Lab: '+(e.message||e),true);});});
     $('projectTaskForm').addEventListener('submit',addProjectTask);
     $('projectNotes').addEventListener('input',function(){if(projectNotesTimer)clearTimeout(projectNotesTimer);projectNotesTimer=setTimeout(saveProjectNotes,500);});
     ['paneTeam','paneResearch','paneNotifications','paneReference','paneGitHub','paneSupabase','paneVideo','paneCreative','paneCreation','paneRecreation'].forEach(function(id){$(id).addEventListener('click',function(){var name={paneTeam:'team',paneResearch:'research',paneNotifications:'notifications',paneReference:'reference',paneGitHub:'github',paneSupabase:'supabase',paneVideo:'video',paneCreative:'creative',paneCreation:'creation',paneRecreation:'recreation'}[id];setWorkspace(name);});});
