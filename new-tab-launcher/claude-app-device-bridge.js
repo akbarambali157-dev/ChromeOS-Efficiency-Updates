@@ -1,7 +1,7 @@
 /* Desktop-side phone companion: short-lived signalling + peer-to-peer encrypted data channel. */
 (function(g){
 'use strict';
-var API='https://chromeos-efficiency-marketplace.vercel.app/api/companion',MAX_FILE=25*1024*1024;
+var API='https://chromeos-efficiency-marketplace-qv62x9cmc.vercel.app/api/companion',MAX_FILE=25*1024*1024;
 var app=null,ui=null,initialized=false,session={sid:'',secret:'',expiresAt:0},pc=null,channel=null,pollTimer=null,seen=Object.create(null),pendingIce=[],remoteReady=false,incoming=null,busy=false;
 function $(id){return document.getElementById(id);}
 function status(text,error){if(!ui)return;ui.status.textContent=text||'';ui.status.className='status'+(error?' err':'');}
