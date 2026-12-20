@@ -42,7 +42,7 @@ assert.ok(home.includes('id="keySoundMode"'),'Home must expose keyboard sound mo
 assert.ok(home.includes('id="keyMapGrid"'),'Home must expose per-key mapping controls');
 assert.ok(sound.includes('function playSearch'),'Search field interaction must have audio feedback');
 assert.ok(sound.includes('Math.pow(2,offset/12)'),'Varied keys must use subtle semitone changes, not octave jumps');
-assert.doesNotMatch(darkCss,/filter\\s*:\\s*invert/,'Dark mode must not invert the entire page or artwork');
+assert.ok(!darkCss.includes('filter: invert'),'Dark mode must not invert the entire page or artwork');
 assert.ok(darkCss.includes('data-ld-dark-bg'),'Dark mode must use targeted surface styling');
 assert.ok(darkDetect.includes('toneVisibleElements'),'Dark mode should adapt discovered light surfaces');
 assert.ok(styles.includes('@media(prefers-reduced-motion:reduce)'),'Jukebox animation must respect reduced motion');
