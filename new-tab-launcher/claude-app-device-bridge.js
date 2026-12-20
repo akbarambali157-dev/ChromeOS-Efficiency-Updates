@@ -65,6 +65,41 @@ function reset(){
  stopPolling();closePeer();session={sid:'',secret:'',expiresAt:0};seen=Object.create(null);
  if(ui){ui.link.value='';ui.expiry.textContent='';ui.copy.disabled=true;ui.disconnect.disabled=true;ui.fileSend.disabled=true;}
 }
+function waitForIceComplete(peer,limit){
+ if(peer.iceGatheringState==='complete')return Promise.resolve();
+ return new Promise(function(resolve,reject){
+  var timer=setTimeout(function(){peer.removeEventListener('icegatheringstatechange',check);reject(new Error('Local ICE gathering timed out. Keep both devices on the same network and try again.'));},limit||15000);
+  function check(){if(peer.iceGatheringState==='complete'){clearTimeout(timer);peer.removeEventListener('icegatheringstatechange',check);resolve();}}
+  peer.addEventListener('icegatheringstatechange',check);check();
+ });
+}
+function offlineStatus(text,error){if(!ui)return;ui.offlineStatus.textContent=text||'';ui.offlineStatus.className='status'+(error?' err':'');}
+async function createOfflineOffer(){
+ if(busy)return;busy=true;ui.offlineCreate.disabled=true;offlineStatus('Creating an offline offer. No network relay is used…');
+ try{
+  stopPolling();closePeer();
+  pc=new RTCPeerConnection({iceServers:[]});
+  channel=pc.createDataChannel('launcher',{ordered:true});attachChannel(channel);
+  pc.onconnectionstatechange=function(){
+   var state=pc&&pc.connectionState||'closed';
+   if(state==='connected'){status('Offline LAN connection established.');offlineStatus('Connected directly over the local network.');ui.disconnect.disabled=false;ui.fileSend.disabled=false;}
+   else if(state==='failed'){offlineStatus('Offline connection failed. Check that both devices are on the same Wi‑Fi/hotspot.',true);ui.fileSend.disabled=true;}
+  };
+  var offer=await pc.createOffer();await pc.setLocalDescription(offer);await waitForIceComplete(pc,15000);
+  ui.offlineOffer.value=JSON.stringify(pc.localDescription.toJSON?pc.localDescription.toJSON():pc.localDescription);
+  ui.offlineCopy.disabled=false;ui.offlineApply.disabled=true;offlineStatus('Offer ready. Copy it to the phone, create an answer there, then paste the answer below.');
+ }catch(error){offlineStatus('Could not create offline offer: '+(error.message||error),true);}
+ finally{busy=false;ui.offlineCreate.disabled=false;}
+}
+async function applyOfflineAnswer(){
+ if(!pc||pc.signalingState!=='have-local-offer')return offlineStatus('Create an offline offer first.',true);
+ try{
+  var answer=JSON.parse(ui.offlineAnswer.value);
+  if(!answer||answer.type!=='answer'||typeof answer.sdp!=='string')throw new Error('The pasted text is not a valid WebRTC answer.');
+  await pc.setRemoteDescription(answer);remoteReady=true;await flushIce();
+  offlineStatus('Answer accepted. Establishing the direct data connection…');
+ }catch(error){offlineStatus('Could not apply offline answer: '+(error.message||error),true);}
+}
 function sendData(data){return new Promise(function(resolve,reject){
  if(!channel||channel.readyState!=='open'){reject(new Error('The phone is not connected.'));return;}
  function attempt(){if(!channel||channel.readyState!=='open'){reject(new Error('Phone connection closed.'));return;}if(channel.bufferedAmount>512*1024){setTimeout(attempt,80);return;}try{channel.send(data);resolve();}catch(e){reject(e);}}
@@ -124,11 +159,16 @@ async function sendFile(){
  finally{busy=false;ui.fileSend.disabled=!channel||channel.readyState!=='open';}
 }
 function bind(){
- ui={create:$('deviceCreatePair'),disconnect:$('deviceDisconnect'),status:$('deviceStatus'),link:$('devicePairLink'),copy:$('deviceCopyPair'),expiry:$('deviceExpiry'),file:$('deviceFileInput'),fileSend:$('deviceSendFile'),transfers:$('deviceTransferList')};
+ ui={create:$('deviceCreatePair'),disconnect:$('deviceDisconnect'),status:$('deviceStatus'),link:$('devicePairLink'),copy:$('deviceCopyPair'),expiry:$('deviceExpiry'),file:$('deviceFileInput'),fileSend:$('deviceSendFile'),transfers:$('deviceTransferList'),offlineCreate:$('deviceCreateOffline'),offlineCopy:$('deviceCopyOfflineOffer'),offlineOffer:$('deviceOfflineOffer'),offlineAnswer:$('deviceOfflineAnswer'),offlineApply:$('deviceApplyOfflineAnswer'),offlineStatus:$('deviceOfflineStatus')};
  if(!ui.create||ui.create.dataset.bound)return;
  ui.create.dataset.bound='1';ui.create.addEventListener('click',createPair);ui.disconnect.addEventListener('click',function(){reset();status('Phone disconnected.');});
  ui.copy.addEventListener('click',function(){if(!ui.link.value)return;navigator.clipboard&&navigator.clipboard.writeText(ui.link.value).then(function(){status('Private pairing link copied.');}).catch(function(){status('Could not access the clipboard; copy the link from the field.',true);});});
- ui.fileSend.addEventListener('click',sendFile);ui.file.addEventListener('change',function(){var f=ui.file.files&&ui.file.files[0];ui.fileSend.disabled=!f||!channel||channel.readyState!=='open';if(f&&f.size>MAX_FILE)status('Selected file exceeds 25 MB.',true);});
+ ui.fileSend.addEventListener('click',sendFile);
+ ui.offlineCreate.addEventListener('click',createOfflineOffer);
+ ui.offlineCopy.addEventListener('click',function(){if(!ui.offlineOffer.value)return;navigator.clipboard.writeText(ui.offlineOffer.value).then(function(){offlineStatus('Offline offer copied. Paste it into the phone companion.');}).catch(function(){offlineStatus('Clipboard unavailable. Select and copy the offer text manually.',true);});});
+ ui.offlineApply.addEventListener('click',applyOfflineAnswer);
+ ui.offlineAnswer.addEventListener('input',function(){ui.offlineApply.disabled=!ui.offlineAnswer.value.trim();});
+ui.file.addEventListener('change',function(){var f=ui.file.files&&ui.file.files[0];ui.fileSend.disabled=!f||!channel||channel.readyState!=='open';if(f&&f.size>MAX_FILE)status('Selected file exceeds 25 MB.',true);});
 }
 function open(appInstance){app=appInstance||app;bind();return Promise.resolve({available:true,relay:API});}
 function suspend(){}
