@@ -13,6 +13,7 @@
     <button type="button" class="actbtn" id="paneTeam" title="AI Team" aria-label="AI Team"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6" r="3"/><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="M10 9 6.5 15M14 9l3.5 6M8 18h8"/></svg></button>
     <button type="button" class="actbtn" id="paneResearch" title="Research" aria-label="Research"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button>
     <button type="button" class="actbtn" id="paneNotifications" title="Notifications" aria-label="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span id="notificationUnreadDot" class="notification-dot" hidden aria-hidden="true"></span></button>
+    <button type="button" class="actbtn" id="paneConnectors" title="Connectors" aria-label="Connectors"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15 15 9M7 7 5 9a4 4 0 0 0 6 6l2-2M17 17l2-2a4 4 0 0 0-6-6l-2 2"/></svg></button>
     <a class="actbtn" href="companion.html" title="Pair phone companion" aria-label="Pair phone companion"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M10 18.5h4"/></svg></a>
     <button type="button" class="actbtn" id="paneGitHub" title="GitHub workspace" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="7" r="2"/><circle cx="6" cy="19" r="2"/><path d="M6 7v10M8 6h4a4 4 0 0 1 4 4v1"/></svg></button>
     <button type="button" class="actbtn" id="paneSupabase" title="Supabase workspace" aria-label="Supabase"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></button>
@@ -64,6 +65,11 @@
         <div id="referenceList" class="reference-list" aria-label="Local reference selection"></div>
         <div class="workspace-actions"><span id="referenceSelectedCount" class="status">0 of 6 selected</span><button type="button" class="primary" id="referenceAttach">Attach selected to AI Team context</button></div>
         <div id="referencePreview" class="workspace-output" aria-live="polite"></div>
+      </section>
+      <section class="workspace-panel" id="connectorsWorkspace" data-workspace="connectors" hidden>
+        <div class="connectors-intro"><h2>Connectors</h2><p>Manage existing provider and service integrations. Credentials stay in extension-local storage. A status means a credential is present; use each service’s test action to verify live access.</p></div>
+        <div id="connectorsGrid" class="connectors-grid" aria-live="polite"></div>
+        <p class="connectors-note">Social-platform OAuth (Instagram, TikTok, X and similar services) is not enabled yet. Each requires its own developer app, redirect/callback configuration and a secure token-handling service. Do not paste personal account passwords or session cookies here.</p>
       </section>
       <section class="workspace-panel" id="githubWorkspace" data-workspace="github" hidden>
         <div class="two-col"><div><label for="ghRepo">Repository (owner/name)</label><input id="ghRepo" class="workspace-input" maxlength="120" placeholder="owner/repository"></div><div><label for="ghBranch">Branch</label><input id="ghBranch" class="workspace-input" maxlength="120" value="main"></div></div>
