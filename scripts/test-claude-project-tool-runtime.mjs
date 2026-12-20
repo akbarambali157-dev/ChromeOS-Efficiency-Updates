@@ -34,7 +34,7 @@ const proposal2=JSON.parse(await tools.execute(app,'workspace_propose_file',{pat
 assert.equal((await tools.applyProposal(proposal2.proposalId)).applied,true);
 assert.equal(files.find(f=>f.name==='src/new.js').content,'new file content');const edit=JSON.parse(await tools.execute(app,'workspace_propose_file',{path:'instructions.md',content:'Updated instructions'}));assert.equal(edit.kind,'edit');assert.equal(edit.preview[0].beforePreview,'Follow the instructions.');assert.equal((await tools.applyProposal(edit.proposalId)).applied,true);assert.equal(files.find(f=>f.name==='instructions.md').content,'Updated instructions');
 assert.equal(tools.getProposal(proposal2.proposalId),null);
-await assert.rejects(()=>tools.execute(app,'workspace_propose_file',{path:'../escape.js',content:'x'}),/Invalid relative file path/);
+await assert.rejects(()=>tools.execute(app,'workspace_propose_file',{path:'../escape.js',content:'x'}),/Unsafe or unsupported project path|Invalid relative file path/);
 const overwrite=JSON.parse(await tools.execute(app,'workspace_propose_file',{path:'src/open.js',content:'overwrite'}));assert.equal(overwrite.kind,'edit','existing files must be proposed as edits, not rejected');
 await assert.rejects(()=>tools.execute(app,'workspace_propose_file',{path:'x.js',content:'x'.repeat(1048577)}),/1 MiB/);
 assert.deepEqual(JSON.parse(await tools.execute(app,'project_folder_status',{})),{connected:true,permission:'granted'});
