@@ -37,6 +37,8 @@ for(const phrase of [
 ]) assert.ok(response.includes(phrase), 'Missing implementation reporting requirement: '+phrase);
 
 // Safety/accuracy contract: extension must not claim to execute project code.
-assert.match(source,/You do not have arbitrary filesystem or terminal access/);\nassert.match(source,/project-wide internal workspace tools/);\nassert.match(source,/Stage all changes for review/);
+assert.match(source,/You do not have arbitrary filesystem or terminal access/);
+assert.match(source,/project-wide internal workspace tools/);
+assert.match(source,/Stage all changes for review/);
 assert.match(source,/Do not claim to have run tests, changed remote files or saved edits unless the interface explicitly confirms that action/);
 console.log('Priority 2 coding-quality contract tests passed.');
