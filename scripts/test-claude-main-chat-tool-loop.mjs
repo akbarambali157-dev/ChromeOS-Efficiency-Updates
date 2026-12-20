@@ -49,7 +49,7 @@ const call=(name,args={})=>marker+JSON.stringify({name,arguments:args});
 {
  const outputs=Array.from({length:9},()=>call('project_read_file',{path:'a'}));
  const h=createHarness(outputs,'result');
- assert.match(await h.run(),/limit reached \(4 calls\)/);
+ assert.match(await h.run(),/limit reached \(8 calls\)/);
  assert.equal(h.calls.length,8);
 }
 {
