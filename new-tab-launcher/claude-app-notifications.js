@@ -3,7 +3,7 @@
 (function(g){
 'use strict';
 var KEY='ccNotifications',MAX=100,MAX_TITLE=160,MAX_DETAIL=1200,listeners=[];
-function clean(value,max){return String(value==null?'':value).replace(/[\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f]/g,' ').slice(0,max);}
+function clean(value,max){return String(value==null?'':value).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,' ').slice(0,max);}
 function storageGet(){return new Promise(function(resolve,reject){try{chrome.storage.local.get([KEY],function(data){if(chrome.runtime.lastError){reject(new Error(chrome.runtime.lastError.message||'Notification storage is unavailable.'));return;}resolve(Array.isArray(data&&data[KEY])?data[KEY]:[]);});}catch(e){reject(e);}});}
 function storageSet(items){return new Promise(function(resolve,reject){try{chrome.storage.local.set({[KEY]:items.slice(0,MAX)},function(){if(chrome.runtime.lastError){reject(new Error(chrome.runtime.lastError.message||'Notification could not be saved.'));return;}resolve(items.slice(0,MAX));});}catch(e){reject(e);}});}
 function emit(items){listeners.slice().forEach(function(fn){try{fn(items.slice());}catch(ignore){}});try{g.dispatchEvent(new CustomEvent('cc-notifications-change',{detail:{unread:items.filter(function(x){return !x.read;}).length}}));}catch(ignore){}}
