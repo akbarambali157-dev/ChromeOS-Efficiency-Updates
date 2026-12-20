@@ -14,16 +14,18 @@ const folderApi={
  applyProposal:async p=>(calls.push(['apply',p]),{applied:true,path:p.path})
 };
 const app={getProjectInfo:()=>({id:'project-abc',name:'Demo',fileCount:files.length}),getWorkspaceFiles:()=>files.map(f=>({id:f.id,name:f.name,active:f.active,attached:f.attached,characters:f.content.length})),readWorkspaceFile:path=>files.find(f=>f.name===path)||null,getWorkspaceFolders:()=>['docs'],writeWorkspaceFile:(path,content)=>{const f=files.find(f=>f.name===path);if(!f)return false;f.content=content;return true;},createWorkspaceFolder:path=>Promise.resolve(!!path&&!path.includes('..')),importFile:(path,content)=>{files.push({id:'c',name:path,content,active:false,attached:true});return true;}};
-const sandbox={window:{CCProjectFolders:folderApi},Date,Promise,Error,JSON,String,Math};
+const sandbox={window:{CCProjectFolders:folderApi},Date,Promise,Error,JSON,String,Math,TextEncoder};
 vm.runInNewContext(adapterSource,sandbox);
 const tools=sandbox.window.CCProjectTools;
 assert.ok(tools,'adapter should install API');
-assert.ok(tools.definitions.some(d=>d.name==='workspace_read_file'),'internal workspace read tool exists');assert.ok(tools.definitions.some(d=>d.name==='workspace_create_folder'),'internal folder creation tool exists');
+assert.ok(tools.definitions.some(d=>d.name==='workspace_read_file'),'internal workspace read tool exists');assert.ok(tools.definitions.some(d=>d.name==='workspace_search_files'),'internal workspace grep tool exists');assert.ok(tools.definitions.some(d=>d.name==='workspace_read_files'),'internal multi-file read tool exists');assert.ok(tools.definitions.some(d=>d.name==='project_read_files'),'external multi-file read tool exists');assert.ok(tools.definitions.some(d=>d.name==='workspace_create_folder'),'internal folder creation tool exists');
 assert.ok(tools.definitions.some(d=>d.name==='project_read_file'),'external folder read tool remains');
 assert.equal(JSON.parse(await tools.execute(app,'workspace_status',{})).externalFolderRequired,false);assert.deepEqual(JSON.parse(await tools.execute(app,'workspace_create_folder',{path:'new/nested'})),{created:true,path:'new/nested'});assert.throws(()=>tools.execute(app,'workspace_create_folder',{path:'../bad'}),/Invalid relative folder path/);
 assert.deepEqual(JSON.parse(await tools.execute(app,'workspace_list_files',{})).map(f=>f.name),['instructions.md','src/open.js']);
 assert.equal(JSON.parse(await tools.execute(app,'workspace_read_file',{path:'src/open.js'})).content,'open file content');
 assert.equal(JSON.parse(await tools.execute(app,'workspace_read_file',{path:'instructions.md'})).content,'Follow the instructions.');
+const internalHits=JSON.parse(await tools.execute(app,'workspace_search_files',{query:'content',maxResults:30}));assert.ok(internalHits.matches.some(x=>x.path==='src/open.js'));assert.equal(internalHits.filesScanned,2);
+const internalMany=JSON.parse(await tools.execute(app,'workspace_read_files',{paths:['instructions.md','src/open.js']}));assert.equal(internalMany.files.length,2);assert.equal(internalMany.files[1].content,'open file content');
 assert.throws(()=>tools.execute(app,'workspace_read_file',{path:'../outside.js'}),/not found|invalid/i);
 const proposal=JSON.parse(await tools.execute(app,'workspace_propose_file',{path:'src/new.js',content:'new file content'}));
 assert.equal(proposal.status,'proposal_ready');assert.equal(proposal.approvalRequired,true);
@@ -40,6 +42,7 @@ assert.throws(()=>tools.execute(app,'workspace_propose_file',{path:'x.js',conten
 assert.deepEqual(JSON.parse(await tools.execute(app,'project_folder_status',{})),{connected:true,permission:'granted'});
 assert.deepEqual(JSON.parse(await tools.execute(app,'project_list_files',{})),[{path:'notes.md'}]);
 assert.equal(await tools.execute(app,'project_read_file',{path:'notes.md'}),'note content');
+const externalMany=JSON.parse(await tools.execute(app,'project_read_files',{paths:['notes.md','other.md']}));assert.equal(externalMany.files.length,2);assert.equal(externalMany.files[0].content,'note content');
 assert.deepEqual(JSON.parse(await tools.execute(app,'project_grep',{query:'needle',maxResults:100})),[{path:'notes.md',line:1}]);
 assert.equal(calls.find(x=>x[0]==='search')[3].maxResults,40,'search cap must clamp to 40');
 const ext=JSON.parse(await tools.execute(app,'project_propose_file',{path:'notes.md',content:'new'}));assert.equal(ext.approvalRequired,true);
