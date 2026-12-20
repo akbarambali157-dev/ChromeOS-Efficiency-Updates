@@ -334,7 +334,7 @@
   }
   function listSupabaseFunctions() {
     var ref=$('sbRef').value.trim();if(!/^[a-z]{20}$/.test(ref))return status('sbMgmtStatus','Enter a valid project reference.',true);
-    chrome.storage.local.get('ccSupabasePAT',function(d){var token=d.ccSupabasePAT||$('sbPAT').value.trim();if(!token)return status('sbMgmtStatus','Add a scoped PAT with Edge Functions read access.',true);status('sbMgmtStatus','Loading Edge Functions…');
+    window.LauncherVault.get(['ccSupabasePAT']).then(function(d){var token=d.ccSupabasePAT||$('sbPAT').value.trim();if(!token)return status('sbMgmtStatus','Add a scoped PAT with Edge Functions read access.',true);status('sbMgmtStatus','Loading Edge Functions…');
       supabaseManagement(token,'/v1/projects/'+ref+'/functions','GET').then(function(items){var out=$('sbOutput');out.textContent='';(Array.isArray(items)?items:[]).slice(0,50).forEach(function(fn){out.appendChild(card(fn.name||fn.slug,(fn.status||'Unknown status')+' · '+(fn.verify_jwt?'JWT verification on':'JWT verification off')+' · '+fn.slug));});status('sbMgmtStatus',(items||[]).length+' Edge Functions listed. Read-only.');}).catch(function(e){status('sbMgmtStatus',e.message,true);});
     });
   }
@@ -349,7 +349,7 @@
     var startIso=new Date(start).toISOString(),endIso=new Date(end).toISOString();
     var sql="SELECT timestamp, event_message, metadata FROM logs WHERE source = 'function_logs' ORDER BY timestamp DESC LIMIT 50";
     var path='/v1/projects/'+ref+'/analytics/endpoints/logs?'+new URLSearchParams({sql:sql,iso_timestamp_start:startIso,iso_timestamp_end:endIso}).toString();
-    chrome.storage.local.get('ccSupabasePAT',function(d){var token=d.ccSupabasePAT||$('sbPAT').value.trim();if(!token)return status('sbMgmtStatus','Add a scoped PAT with analytics logs read permission.',true);status('sbMgmtStatus','Querying project logs…');
+    window.LauncherVault.get(['ccSupabasePAT']).then(function(d){var token=d.ccSupabasePAT||$('sbPAT').value.trim();if(!token)return status('sbMgmtStatus','Add a scoped PAT with analytics logs read permission.',true);status('sbMgmtStatus','Querying project logs…');
       supabaseManagement(token,path,'GET').then(function(result){$('sbOutput').appendChild(card('Project logs · Edge Function output',JSON.stringify(result,null,2)));status('sbMgmtStatus','Log query returned.');}).catch(function(e){status('sbMgmtStatus',e.message,true);});
     });
   }
@@ -357,29 +357,29 @@
     var url=$('sbUrl').value.trim(),key=$('sbKey').value.trim();
     try{var u=new URL(url);if(u.protocol!=='https:'||!u.hostname.endsWith('.supabase.co'))throw new Error();}catch(e){return status('sbStatus','Enter a valid HTTPS Supabase project URL.',true);}
     if(!key)return status('sbStatus','A publishable/anon key is required.',true);
-    chrome.storage.local.set({ccSupabaseUrl:url.replace(/\/$/,''),ccSupabaseKey:key},function(){status('sbStatus','Connection saved locally.');});
+    window.LauncherVault.set({ccSupabaseKey:key}).then(function(){return new Promise(function(resolve,reject){chrome.storage.local.set({ccSupabaseUrl:url.replace(/\/$/, '')},function(){if(chrome.runtime.lastError)reject(new Error('Could not save Supabase URL.'));else resolve();});});}).then(function(){status('sbStatus','Connection saved in the encrypted vault.');}).catch(function(e){status('sbStatus',e.message,true);});
   }
   function supabaseManagement(token,path,method,payload) {
     return new Promise(function(resolve,reject){chrome.runtime.sendMessage({type:'supabase.management',key:token,body:{path:path,method:method||'GET',payload:payload||null}},function(r){if(chrome.runtime.lastError||!r)return reject(new Error('Supabase Management relay unavailable.'));if(r.status<200||r.status>=300)return reject(new Error('Supabase Management API returned HTTP '+r.status+': '+String(r.text||'').slice(0,180)));try{resolve(JSON.parse(r.text||'{}'));}catch(e){reject(new Error('Management API response was not JSON.'));}});});
   }
   function saveSupabaseManagementToken() {
     var token=$('sbPAT').value.trim();if(!token)return status('sbMgmtStatus','Enter a scoped Management API token first.',true);
-    chrome.storage.local.set({ccSupabasePAT:token},function(){status('sbMgmtStatus','Management token saved locally.');});
+    window.LauncherVault.set({ccSupabasePAT:token}).then(function(){status('sbMgmtStatus','Management token saved in the encrypted vault.');}).catch(function(e){status('sbMgmtStatus',e.message,true);});
   }
   function listSupabaseProjects() {
-    chrome.storage.local.get('ccSupabasePAT',function(d){var token=d.ccSupabasePAT||$('sbPAT').value.trim();if(!token)return status('sbMgmtStatus','Add a scoped Management API token.',true);
+    window.LauncherVault.get(['ccSupabasePAT']).then(function(d){var token=d.ccSupabasePAT||$('sbPAT').value.trim();if(!token)return status('sbMgmtStatus','Add a scoped Management API token.',true);
       status('sbMgmtStatus','Loading projects…');supabaseManagement(token,'/v1/projects','GET').then(function(items){var out=$('sbOutput');out.textContent='';(Array.isArray(items)?items:[]).slice(0,50).forEach(function(p){var c=card(p.name||p.ref,(p.status||'Unknown status')+' · '+(p.region||'Region unknown')+' · '+p.ref);var b=node('button','Use project','mini');b.type='button';b.addEventListener('click',function(){$('sbRef').value=p.ref;$('sbUrl').value='https://'+p.ref+'.supabase.co';status('sbMgmtStatus','Selected '+p.name+'.');});c.appendChild(b);out.appendChild(c);});status('sbMgmtStatus',(items||[]).length+' projects returned.');}).catch(function(e){status('sbMgmtStatus',e.message,true);});
     });
   }
   function getSupabaseProjectDetails() {
     var ref=$('sbRef').value.trim();if(!/^[a-z]{20}$/.test(ref))return status('sbMgmtStatus','Enter a valid 20-character project reference.',true);
-    chrome.storage.local.get('ccSupabasePAT',function(d){var token=d.ccSupabasePAT||$('sbPAT').value.trim();if(!token)return status('sbMgmtStatus','Add a scoped Management API token.',true);status('sbMgmtStatus','Loading project details…');
+    window.LauncherVault.get(['ccSupabasePAT']).then(function(d){var token=d.ccSupabasePAT||$('sbPAT').value.trim();if(!token)return status('sbMgmtStatus','Add a scoped Management API token.',true);status('sbMgmtStatus','Loading project details…');
       supabaseManagement(token,'/v1/projects/'+ref,'GET').then(function(p){$('sbOutput').appendChild(card('Project details',JSON.stringify(p,null,2)));status('sbMgmtStatus','Project details loaded.');}).catch(function(e){status('sbMgmtStatus',e.message,true);});
     });
   }
   function runSupabaseReadOnlyQuery() {
     var ref=$('sbRef').value.trim(),sql=$('sbQuery').value.trim();if(!/^[a-z]{20}$/.test(ref))return status('sbMgmtStatus','Enter a valid project reference.',true);if(!sql)return status('sbMgmtStatus','Enter a SQL query.',true);
-    chrome.storage.local.get('ccSupabasePAT',function(d){var token=d.ccSupabasePAT||$('sbPAT').value.trim();if(!token)return status('sbMgmtStatus','Add a scoped Management API token with database read permission.',true);status('sbMgmtStatus','Running read-only SQL…');
+    window.LauncherVault.get(['ccSupabasePAT']).then(function(d){var token=d.ccSupabasePAT||$('sbPAT').value.trim();if(!token)return status('sbMgmtStatus','Add a scoped Management API token with database read permission.',true);status('sbMgmtStatus','Running read-only SQL…');
       supabaseManagement(token,'/v1/projects/'+ref+'/database/query/read-only','POST',{query:sql}).then(function(result){supabaseQueryContext=JSON.stringify(result,null,2).slice(0,8000);$('sbOutput').appendChild(card('Read-only SQL results',supabaseQueryContext));status('sbMgmtStatus','Read-only query returned. Attach results only if you want the AI team to see them.');}).catch(function(e){status('sbMgmtStatus',e.message,true);});
     });
   }
@@ -417,9 +417,9 @@
     $('runResearch').addEventListener('click',runResearch);$('paneReference').addEventListener('click',function(){loadReferenceLibrary(false);});$('referenceSearch').addEventListener('input',renderReferenceLab);$('referenceRefresh').addEventListener('click',function(){loadReferenceLibrary(true);});$('referenceClear').addEventListener('click',clearReferences);$('referenceAttach').addEventListener('click',attachReferences);$('researchClear').addEventListener('click',clearResearch);$('ghLoad').addEventListener('click',loadGithub);$('ghSearch').addEventListener('click',searchGithub);$('ghCreateBranch').addEventListener('click',createGithubBranch);$('ghCreatePR').addEventListener('click',createGithubPR);
     $('sbBrowse').addEventListener('click',browseSupabase);$('sbSave').addEventListener('click',saveSupabase);$('sbPAT').addEventListener('change',saveSupabaseManagementToken);$('sbListProjects').addEventListener('click',listSupabaseProjects);$('sbProjectDetails').addEventListener('click',getSupabaseProjectDetails);$('sbRunQuery').addEventListener('click',runSupabaseReadOnlyQuery);$('sbFunctions').addEventListener('click',listSupabaseFunctions);$('sbBuckets').addEventListener('click',listSupabaseBuckets);$('sbLogs').addEventListener('click',querySupabaseLogs);
     if($('dashboardOpenProject'))$('dashboardOpenProject').addEventListener('click',function(){var id=$('dashboardProjectSelect').value;if(app&&app.switchProject&&app.switchProject(id)){editorWorkspace();}});
-    if($('ghDisconnect'))$('ghDisconnect').addEventListener('click',function(){if(!confirm('Disconnect GitHub from this extension?'))return;chrome.storage.local.remove('ghToken',function(){$('ghOutput').textContent='';status('ghStatus','GitHub disconnected.');});});
-    if($('sbClear'))$('sbClear').addEventListener('click',function(){if(!confirm('Clear saved Supabase URL and keys from this extension?'))return;chrome.storage.local.remove(['ccSupabaseUrl','ccSupabaseKey','ccSupabasePAT'],function(){$('sbUrl').value='';$('sbKey').value='';$('sbPAT').value='';$('sbOutput').textContent='';status('sbStatus','Supabase connection cleared.');status('sbMgmtStatus','');});});
-    chrome.storage.local.get(['ccSupabaseUrl','ccSupabaseKey','ccSupabasePAT','ccVideoProjects'],function(d){$('sbUrl').value=d.ccSupabaseUrl||'';$('sbKey').value=d.ccSupabaseKey||'';$('sbPAT').value=d.ccSupabasePAT||'';var end=Date.now(),start=end-3600000;$('sbLogStart').value=localDateTime(start);$('sbLogEnd').value=localDateTime(end);refreshProjects();});
+    if($('ghDisconnect'))$('ghDisconnect').addEventListener('click',function(){if(!confirm('Disconnect GitHub from this extension?'))return;window.LauncherVault.remove(['ghToken']).then(function(){$('ghOutput').textContent='';status('ghStatus','GitHub disconnected from the vault.');}).catch(function(e){status('ghStatus',e.message,true);});});
+    if($('sbClear'))$('sbClear').addEventListener('click',function(){if(!confirm('Clear saved Supabase URL and keys from this extension?'))return;Promise.all([chrome.storage.local.remove('ccSupabaseUrl'),window.LauncherVault.remove(['ccSupabaseKey','ccSupabasePAT'])]).then(function(){$('sbUrl').value='';$('sbKey').value='';$('sbPAT').value='';$('sbOutput').textContent='';status('sbStatus','Supabase connection cleared.');status('sbMgmtStatus','');}).catch(function(e){status('sbStatus',e.message,true);});});
+    chrome.storage.local.get(['ccSupabaseUrl','ccVideoProjects'],function(d){window.LauncherVault.get(['ccSupabaseKey','ccSupabasePAT']).then(function(secrets){$('sbUrl').value=d.ccSupabaseUrl||'';$('sbKey').value=secrets.ccSupabaseKey||'';$('sbPAT').value=secrets.ccSupabasePAT||'';var end=Date.now(),start=end-3600000;$('sbLogStart').value=localDateTime(start);$('sbLogEnd').value=localDateTime(end);refreshProjects();}).catch(function(e){status('sbStatus',e.message,true);});});
     if(g.CCVideoStudio&&g.CCVideoStudio.init)g.CCVideoStudio.init();
     initialized=true;
     g.addEventListener('pagehide',saveProjectNotes);
