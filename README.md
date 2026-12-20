@@ -20,7 +20,7 @@
 
 My Launcher is a Manifest V3 Chrome extension that replaces the new-tab page with a practical home dashboard. It was developed around an Acer Chromebook 15 CB3-532 with an Intel Celeron N3060, 2 GB RAM and 16 GB eMMC, running ChromeOS 103. The project favours bounded work, lazy-loaded pages and restrained background activity. Chrome 103 is end-of-life, so this is a compatibility target—not a recommendation to use an unsupported browser for sensitive activity.
 
-**Current source version:** 5.8.1 · **40 bundled mini-apps** · no runtime framework or build step.
+**Version 5.8.1** · **40 bundled mini-apps** · no runtime framework or build step.
 
 ## Highlights
 
@@ -28,7 +28,7 @@ My Launcher is a Manifest V3 Chrome extension that replaces the new-tab page wit
 - **Mini-app workspace:** 40 bundled mini-apps with local install state and app-scoped storage.
 - **AI workspace:** model/provider selection, project context, tools, AI Team workflows, parallel research, reviewable file changes and GitHub integration.
 - **Creative Library and Recreation Lab:** local reference collections, metadata, style profiles and structured experiment plans. Original images and videos remain local unless a separately disclosed action says otherwise.
-- **Files cleaner:** scans a user-selected folder for cleanup candidates. It copies selected items into _Review, verifies the copy, and leaves the originals untouched. Project and extension folders are protected.
+- **Files cleaner:** scans a user-selected folder for cleanup candidates. It copies selected items into _Review, verifies the copy, and leaves originals untouched. Project and extension folders are protected.
 - **Backup and restore:** validated exports of supported settings and bounded app data. Provider/API credentials and GitHub tokens are excluded.
 - **Claude Workbench focus mode:** distraction-reduced chat layout for the AI workspace. A separate whole-dashboard Focus Mode is planned, not yet implemented.
 - **Performance-conscious UI:** reduced motion options, deferred non-critical scripts, bounded scans and responsive layouts for low-memory devices.
