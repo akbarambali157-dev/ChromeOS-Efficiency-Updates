@@ -120,6 +120,8 @@
     $('wallRotate').disabled = !c || c.wallpapers.length < 2;
     $('wallRotate').checked = !!rotationOn && !!c && c.wallpapers.length > 1;
     $('wallCollectionPhotos').disabled = !c || c.wallpapers.length >= 20;
+    $('wallCollectionPhotosBtn').classList.toggle('disabled', !c || c.wallpapers.length >= 20);
+    $('wallCollectionPhotosBtn').setAttribute('aria-disabled', String(!c || c.wallpapers.length >= 20));
     $('wallCollectionCreate').disabled = collections.length >= 8;
   }
   function currentBuiltInWall() {
@@ -169,7 +171,7 @@
   $('wallCollectionApply').addEventListener('click', applyCollectionNext);
   $('wallCollectionPhotos').addEventListener('change',function(e){
     var c=selectedCollection(),files=Array.prototype.slice.call(e.target.files||[]);e.target.value='';
-    if(!c||!files.length)return;
+    if(!c){collectionSay('Create or select a wallpaper collection first.',true);return;}if(!files.length)return;
     var remaining=Math.max(0,20-c.wallpapers.length);if(!remaining){collectionSay('This collection already has 20 wallpapers.',true);return;}
     files=files.filter(function(f){return /^image\//i.test(f.type)&&f.size<=20*1048576;}).slice(0,remaining);
     if(!files.length){collectionSay('Choose image files smaller than 20 MB each.',true);return;}
