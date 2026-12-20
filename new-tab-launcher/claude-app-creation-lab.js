@@ -57,7 +57,7 @@ function build(){
  [ui.title,ui.format,ui.logline,ui.premise,ui.world,ui.characters,ui.outline,ui.draft,ui.notes].forEach(function(control){control.addEventListener('input',markDirty);control.addEventListener('change',markDirty);});
  load.addEventListener('click',function(){if(ui.saved.value)loadRecord(ui.saved.value);});fresh.addEventListener('click',function(){if(dirty&&!g.confirm('Discard unsaved changes and start a new creation?'))return;clearForm();});
  del.addEventListener('click',remove);ui.save.addEventListener('click',save);exp.addEventListener('click',exportFile);ui.generate.addEventListener('click',generate);refreshRefs.addEventListener('click',function(){refresh().catch(function(e){status('Could not refresh references: '+e.message,true);});});ui.saved.addEventListener('change',function(){if(ui.saved.value)loadRecord(ui.saved.value);});
- recreation.addEventListener('click',function(){if(dirty&&!g.confirm('Open Recreation Lab without saving these changes? Choose Cancel, then save first.'))return;if(g.CCWorkspaces)g.CCWorkspaces.setWorkspace('recreation');});
+ recreation.addEventListener('click',function(){if(dirty&&!g.confirm('Open Recreation Lab without saving these changes? Choose Cancel, then save first.'))return;g.dispatchEvent(new CustomEvent('cc-creation-open-recreation',{detail:{referenceIds:selectedRefs.slice(0,5)}}));});
 }
 function open(appInstance){app=appInstance||app;root=document.getElementById('creationLabRoot');if(!root)return Promise.reject(new Error('Creation Lab panel is missing.'));active=true;if(!ui)build();return refresh().then(function(){if(active)status(records.length+' saved creations ready.');});}
 function suspend(){active=false;generation++;}
