@@ -12,6 +12,7 @@ let files=[
 const content={'src/app.js':'const answer = 42;','src/util.js':'export function greet(){ return "hello"; }','notes/readme.md':'project notes'};
 const folders=['existing'];
 const alwaysAllowed=[];
+let activeProjectId='demo';
 const external={
  status:async id=>({connected:true,permission:'granted',id}),
  list:async id=>[{path:'remote/a.js'}],
@@ -22,7 +23,7 @@ const external={
 };
 const connectors={execute:async(name,args,app)=>{calls.connector.push({name,args,hasApp:!!app});return{ok:true,name,args};}};
 const app={
- getProjectInfo:()=>({id:'demo',name:'Demo',fileCount:files.length}),
+ getProjectInfo:()=>({id:activeProjectId,name:'Demo',fileCount:files.length}),
  getWorkspaceFiles:()=>files.map(f=>({...f})),
  readWorkspaceFile:path=>content[path]?{name:path,content:content[path]}:null,
  searchWorkspaceFiles:(q,o)=>({query:q,filesScanned:3,totalMatches:1,matches:[{path:'src/app.js',line:1,excerpt:content['src/app.js']}],options:o}),
@@ -75,6 +76,10 @@ const catalog=await parse(tools.execute(app,'workspace_capability_catalog',{quer
 assert.ok(Array.isArray(catalog));
 const whatsappInbox=await parse(tools.execute(app,'connector_whatsapp_inbox',{limit:10}));
 assert.equal(whatsappInbox.name,'connector_whatsapp_inbox');
+const isolated=await parse(tools.execute(app,'workspace_propose_file',{path:'src/app.js',content:'const answer = 45;'}));
+activeProjectId='another-project';
+await assert.rejects(()=>tools.applyProposal(isolated.proposalId),/active project changed/i);
+activeProjectId='demo';
 const remote=await parse(tools.execute(app,'project_read_file',{path:'remote/a.js'}));
 assert.equal(remote.content,'remote file');
 const connector=await parse(tools.execute(app,'connector_drive_search',{query:'budget'}));
