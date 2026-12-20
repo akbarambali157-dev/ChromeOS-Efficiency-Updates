@@ -87,6 +87,8 @@ jobs:
         run: node scripts/test-soundscape.mjs
       - name: Test Jukebox, website now-playing and deep customization
         run: node scripts/test-jukebox-experience.mjs
+      - name: Test Vercel marketplace updates and notification
+        run: node scripts/test-marketplace-updates.mjs
       - name: Test Claude UI overhaul foundation
         run: node scripts/test-claude-ui-foundation.mjs
       - name: Validate Claude focus mode
