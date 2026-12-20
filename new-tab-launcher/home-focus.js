@@ -8,6 +8,7 @@ function save(){chrome.storage.local.set({launcherFocusMode:state.enabled,launch
 function show(message,error){if(status){status.textContent=message||'';status.className='status'+(error?' err':'');}}
 function fmt(ms){var s=Math.max(0,Math.ceil(ms/1000)),m=Math.floor(s/60),r=s%60;return String(m).padStart(2,'0')+':'+String(r).padStart(2,'0');}
 function syncTimer(){
+ if(state.endAt&&timer===null)timer=setInterval(tick,1000);else if(!state.endAt&&timer!==null){clearInterval(timer);timer=null;}
  var output=$('homeFocusCountdown'),pause=$('homeFocusPause'),start=$('homeFocusStart');
  if(!output)return;
  var left=state.paused?state.remainingMs:(state.endAt?Math.max(0,state.endAt-Date.now()):0);
@@ -51,5 +52,5 @@ chrome.storage.local.get(['launcherFocusMode','launcherFocusTimer'],function(d){
  if(state.endAt&&state.endAt<=Date.now()){state.endAt=0;state.remainingMs=0;state.paused=false;chrome.storage.local.set({launcherFocusTimer:state});}
  render();
 });
-if(timer===null)timer=setInterval(tick,1000);
+// A timer runs only while a timed focus session is active; its deadline is stored as an absolute timestamp.
 })();
