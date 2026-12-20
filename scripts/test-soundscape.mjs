@@ -20,6 +20,8 @@ assert.ok(sound.includes('Math.pow(2,offset/12)'),'Pitch changes use small semit
 for(const profile of ['overworld','terminal','calm','arcade'])
   assert.ok(sound.includes(profile),'Missing sound profile: '+profile);
 assert.match(sound,/github\.dev/,'Auto profile should recognise github.dev');
+assert.ok(sound.includes("h==='github.com'"),'GitHub pages should receive coding ambience');
+assert.ok(sound.includes("h==='gitlab.com'"),'GitLab pages should receive coding ambience');
 assert.match(sound,/codespaces/,'Auto profile should recognise Codespaces');
 assert.match(sound,/vscode\.dev/,'Auto profile should recognise VS Code web');
 assert.match(sound,/pauseOnMedia/,'Ambient pause control missing');
