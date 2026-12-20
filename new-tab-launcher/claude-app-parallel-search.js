@@ -22,5 +22,7 @@ function parseResponse(status,raw,meta){
  if(rows.length&&!results.length)throw err('Parallel Search returned '+rows.length+' result entries, but none contained a valid HTTP(S) source URL.','invalid_results',status,raw,meta);
  return {results:results,search_id:str(obj.search_id,160),session_id:str(obj.session_id,160),warnings:Array.isArray(obj.warnings)?obj.warnings.slice(0,10):[],usage:obj.usage||null};
 }
-g.CCParallelSearch=Object.freeze({parseResponse:parseResponse});
+function retryable(error){if(!error)return false;if(error.retryable===true)return true;var status=Number(error.status);return status===0||status===408||status===425||status===429||(status>=500&&status<=599);}
+function retry(operation,options){options=options||{};var max=Math.min(4,Math.max(1,Number(options.maxAttempts)||3)),base=Math.min(5000,Math.max(100,Number(options.baseDelayMs)||700));function run(attempt){return Promise.resolve().then(operation).catch(function(error){if(attempt>=max||!retryable(error))throw error;var delay=Math.min(5000,base*Math.pow(2,attempt-1));return new Promise(function(resolve){setTimeout(resolve,delay);}).then(function(){return run(attempt+1);});});}return run(1);}
+g.CCParallelSearch=Object.freeze({parseResponse:parseResponse,retry:retry,isRetryable:retryable});
 })(window);
