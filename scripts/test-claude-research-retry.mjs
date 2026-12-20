@@ -4,13 +4,13 @@ import vm from 'node:vm';
 
 const source=fs.readFileSync('new-tab-launcher/claude-app.js','utf8');
 const start=source.indexOf('function parallelSearch(q) {');
-const end=source.indexOf('/* Turn Parallel\\'s results',start);
+const end=source.indexOf("/* Turn Parallel's results",start);
 assert.ok(start>=0&&end>start,'Could extract bounded Parallel Search retry implementation');
 const block=source.slice(start,end);
 function harness(responses){
  const calls=[];
  const sandbox={
-  window:{CCParallelSearch:{parseResponse:(status,raw,meta)=>({status,raw,meta})}},
+  window:{CCParallelSearch:{parseResponse:(status,raw,meta)=>{if(status>=400)throw new Error('Parallel Search HTTP '+status+' unauthorized');return{status,raw,meta};}}},
   chrome:{runtime:{lastError:null,sendMessage(message,callback){calls.push(message);const next=responses.shift();if(next&&next.error){sandbox.chrome.runtime.lastError={message:next.error};callback(null);sandbox.chrome.runtime.lastError=null;}else{sandbox.chrome.runtime.lastError=null;callback(next);}}}},
   pcKey:'test-key',queriesFor:q=>[q],setTimeout(fn){fn();}
  };
