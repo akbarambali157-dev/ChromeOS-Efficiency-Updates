@@ -20,8 +20,12 @@ assert.match(main,/e\.originTask=String\(text\|\|''\)\.slice\(0,4000\)/,'proposa
 assert.match(main,/From task:/,'review must show originating task');
 assert.match(main,/function rejectAllFileEdits\(\)/,'bulk rejection helper must exist');
 assert.match(main,/Allow once/,'each proposal must have a one-time apply action');
-assert.match(main,/Always allow this file/,'each proposal must have a scoped remembered-approval action');\nassert.match(main,/Reject/,'each proposal must have a reject action');
-assert.match(main,/file-state/,'file states must render in explorer');\nassert.match(main,/enableFileApprovalKeyboardNavigation/,'approval options must be keyboard navigable');\nassert.match(main,/ArrowDown.*ArrowRight.*ArrowUp.*ArrowLeft/,'arrow keys must move between approval choices');\nassert.match(main,/saveWorkspaceAlwaysAllowPaths/,'remembered approval must be persisted with a scoped project API');
+assert.match(main,/Always allow this file/,'each proposal must have a scoped remembered-approval action');
+assert.match(main,/Reject/,'each proposal must have a reject action');
+assert.match(main,/file-state/,'file states must render in explorer');
+assert.match(main,/enableFileApprovalKeyboardNavigation/,'approval options must be keyboard navigable');
+assert.match(main,/ArrowDown.*ArrowRight.*ArrowUp.*ArrowLeft/,'arrow keys must move between approval choices');
+assert.match(main,/saveWorkspaceAlwaysAllowPaths/,'remembered approval must be persisted with a scoped project API');
 assert.match(main,/function cleanPath\(raw\)/,'imports must normalize and validate paths');
 assert.match(main,/function safeWorkspacePath\(raw\)/,'new files and imported files need safe relative paths');
 assert.match(main,/if\(!e\|\|typeof e\.fileId!==\'string\'\)return false/,'restore must ignore malformed proposals safely');
@@ -40,7 +44,9 @@ assert.match(main,/reserved\[candidate\.toLowerCase\(\)\]/,'import collisions mu
 assert.match(main,/total\+=file\.size;var safeName=uniqueName\(path\)/,'import collision names must be assigned before asynchronous reads');
 assert.match(main,/name:safeName,content:content,attached:true/,'import results must retain their preassigned safe names');
 assert.match(html,/Reject remaining/,'dialog must label bulk rejection as remaining proposals');
-assert.match(html,/Allow once \\· remaining/,'dialog must label one-time bulk approval as remaining proposals');\nassert.match(html,/Always allow \\· exact paths/,'dialog must label exact-path remembered approval');\nassert.match(html,/Manage saved permissions/,'dialog must expose saved-permission management');
+assert.match(html,/Allow once \\· remaining/,'dialog must label one-time bulk approval as remaining proposals');
+assert.match(html,/Always allow \\· exact paths/,'dialog must label exact-path remembered approval');
+assert.match(html,/Manage saved permissions/,'dialog must expose saved-permission management');
 assert.match(css,/\.file-edit-action/,'review actions must have compact touch styles');
 assert.match(css,/\.file-state\.stale/,'stale state must be visibly distinguished');
 function extractFunction(name){
