@@ -10,6 +10,7 @@ module.exports=async function(req,res){
   if(!sid||!secret||['desktop','phone'].indexOf(from)<0)return send(res,401,{ok:false,error:'unauthorized'});
   const session=await readSession(sid,secret,from);
   if(!session)return send(res,404,{ok:false,error:'session_not_found_or_expired'});
+  if(session.pairExpiresAt&&session.pairExpiresAt<Date.now())return send(res,404,{ok:false,error:'pairing_link_expired'});
   const rateKey='launcher:companion:rate:'+sid+':'+(req.method==='GET'?'read':'write')+':'+from+':'+Math.floor(Date.now()/60000);
   const hits=Number(await redis(['INCR',rateKey]))||0;
   if(hits===1)await redis(['EXPIRE',rateKey,120]);
