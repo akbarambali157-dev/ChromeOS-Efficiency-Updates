@@ -782,6 +782,7 @@
       if(window.CCActivity)CCActivity.end();
       busy = false;activeMessageSource='workspace';
       $('sendBtn').disabled = false;$('sendBtn').textContent='Send';
+      if(window.CCDeviceBridge&&window.CCDeviceBridge.notifyPhone){window.CCDeviceBridge.notifyPhone('Claude task finished','Your laptop AI workspace has finished a task. Open the companion to see the result or send the next instruction.').catch(function(){});}
       processQueuedMessages();
     });
   }
