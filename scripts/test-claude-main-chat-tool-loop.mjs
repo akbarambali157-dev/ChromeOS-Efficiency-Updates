@@ -47,10 +47,10 @@ const call=(name,args={})=>marker+JSON.stringify({name,arguments:args});
  assert.equal(h.calls.length,0);
 }
 {
- const outputs=Array.from({length:5},()=>call('project_read_file',{path:'a'}));
+ const outputs=Array.from({length:9},()=>call('project_read_file',{path:'a'}));
  const h=createHarness(outputs,'result');
  assert.match(await h.run(),/limit reached \(4 calls\)/);
- assert.equal(h.calls.length,4);
+ assert.equal(h.calls.length,8);
 }
 {
  const h=createHarness([call('project_read_file',{path:'notes.md'})],'',new Error('adapter offline'));
