@@ -132,7 +132,7 @@
     var g = {
       junk: { title: 'Junk and leftovers', why: 'Temporary downloads, empty files and system leftovers.', items: [], pre: false },
       installers: { title: 'Old installers', why: 'Installer files older than 30 days. You can download them again if needed.', items: [], pre: false },
-      dupes: { title: 'Exact duplicates', why: 'Full-file SHA-256 matches. Files larger than 16 MB are skipped to keep memory use low. Review the selection before moving anything.', items: [], pre: false },
+      dupes: { title: 'Exact duplicates', why: 'Full-file SHA-256 matches. Files larger than 16 MB are skipped to keep memory use low. Review the selection before copying anything.', items: [], pre: false },
       bigOld: { title: 'Big and old', why: 'Over 50 MB and not changed in 6 months. Look these over yourself.', items: [], pre: false }
     };
     var taken = {};
@@ -226,7 +226,7 @@
         card.appendChild(row);
       });
       grp.items.slice(40).forEach(function (f) { f.cb = null; });
-      if (grp.items.length > 40) card.appendChild(el('div', 'more', 'Showing the 40 biggest of ' + grp.items.length + '. Only the ones shown can be moved.'));
+      if (grp.items.length > 40) card.appendChild(el('div', 'more', 'Showing the 40 biggest of ' + grp.items.length + '. Only the ones shown can be copied.'));
       allCb.addEventListener('change', function () { boxes.forEach(function (b) { b.checked = allCb.checked; }); updateSel(); });
       gBox.appendChild(card);
     });
