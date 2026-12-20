@@ -29,7 +29,7 @@ const html=fs.readFileSync(new URL('../new-tab-launcher/claude-app.html',import.
 const manifest=JSON.parse(fs.readFileSync(new URL('../new-tab-launcher/manifest.json',import.meta.url),'utf8'));
 assert.match(library,/VERSION=3/,'existing IndexedDB data must migrate additively');
 assert.match(library,/createObjectStore\('experiments'/);
-assert.match(library,/createObjectStore\\('creations'/,'Creation Lab must migrate by adding a separate object store');
+assert.match(library,/createObjectStore\('creations'/,'Creation Lab must migrate by adding a separate object store');
 assert.match(library,/saveCreation:saveCreation/);
 assert.match(library,/listCreations:listCreations/);
 assert.match(library,/deleteCreation:deleteCreation/);
