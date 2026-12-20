@@ -44,6 +44,10 @@
     chrome.tabs.create({ url: chrome.runtime.getURL('memory.html') });
     window.close();
   });
+  $('pJukebox').addEventListener('click', function () {
+    chrome.tabs.create({ url: chrome.runtime.getURL('jukebox.html') });
+    window.close();
+  });
 
   /* ---------- Turnstile diagnostic ---------- */
   /* Cloudflare's docs say extensions that inject CSS or JS into challenge pages
