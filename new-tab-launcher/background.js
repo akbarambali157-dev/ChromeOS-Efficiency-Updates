@@ -612,6 +612,46 @@ function checkMarketplaceUpdates(force) {
   }).finally(function () { marketplaceCheckPromise = null; });
   return marketplaceCheckPromise;
 }
+/* Surface newly created workspace warning/error records when the launcher tab is closed. */
+function showWorkspaceDesktopNotification(item) {
+  if (!item || !item.id || (item.level !== 'warning' && item.level !== 'error')) return;
+  if (!chrome.notifications || typeof chrome.notifications.create !== 'function') return;
+  var notificationId = 'cc-workspace-' + String(item.id).slice(0, 100);
+  try {
+    chrome.notifications.create(notificationId, {
+      type: 'basic',
+      iconUrl: chrome.runtime.getURL('icons/app-128.png'),
+      title: String(item.title || 'Workspace alert').slice(0, 120),
+      message: String(item.detail || 'Open My Launcher to review this alert.').slice(0, 240),
+      priority: item.level === 'error' ? 2 : 1,
+      requireInteraction: item.level === 'error'
+    }, function () {
+      if (chrome.runtime.lastError) {
+        console.warn('Workspace desktop notification could not be shown:', chrome.runtime.lastError.message);
+      }
+    });
+  } catch (error) {
+    console.warn('Workspace desktop notification failed:', error && error.message || error);
+  }
+}
+chrome.storage.onChanged.addListener(function (changes, area) {
+  if (area !== 'local' || !changes.ccNotifications) return;
+  var previous = Array.isArray(changes.ccNotifications.oldValue) ? changes.ccNotifications.oldValue : [];
+  var known = new Set(previous.map(function (item) { return item && item.id; }).filter(Boolean));
+  var next = Array.isArray(changes.ccNotifications.newValue) ? changes.ccNotifications.newValue : [];
+  next.filter(function (item) { return item && item.id && !known.has(item.id); })
+    .sort(function (a, b) { return Number(a.createdAt) - Number(b.createdAt); })
+    .slice(-3).forEach(showWorkspaceDesktopNotification);
+});
+if (chrome.notifications && chrome.notifications.onClicked) {
+  chrome.notifications.onClicked.addListener(function (notificationId) {
+    if (String(notificationId).indexOf('cc-workspace-') !== 0) return;
+    chrome.notifications.clear(notificationId);
+    chrome.tabs.create({ url: chrome.runtime.getURL('claude-app.html?view=notifications') }, function () {
+      if (chrome.runtime.lastError) console.warn('Could not open workspace notification centre:', chrome.runtime.lastError.message);
+    });
+  });
+}
 function dismissMarketplaceUpdateNotice() {
   return chrome.storage.local.get('launcherMarketplaceUpdateState').then(function (saved) {
     var state = saved.launcherMarketplaceUpdateState || {};
