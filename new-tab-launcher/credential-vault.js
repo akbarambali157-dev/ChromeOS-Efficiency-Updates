@@ -9,7 +9,7 @@ var AAD='my-launcher-credential-vault-v1';
 var BACKUP_AAD='my-launcher-encrypted-backup-v1';
 var LEGACY_KEYS=[
  'aiKey','ccKey','pcKey','ccOpenAIKey','ccAnthropicKey','ghToken',
- 'launcherOAuthTokens','launcherWhatsAppTriggerSecret','sbKey','sbPAT','ccSupabaseKey','ccSupabasePAT'
+ 'launcherOAuthTokens','launcherWhatsAppTriggerSecret','sbKey','sbPAT','ccSupabaseKey','ccSupabasePAT','launcherDriveBackupToken','launcherDriveBackupClientSecret'
 ];
 var allowed=Object.create(null);
 LEGACY_KEYS.forEach(function(k){allowed[k]=true;});
@@ -199,16 +199,26 @@ async function decryptBackupWithPassphrase(backup,passphrase){
  var raw=await derive(passphrase,b64ToBytes(backup.salt),backup.iterations),key=await importAes(raw);
  return decryptJson(key,backup.iv,backup.ciphertext,BACKUP_AAD);
 }
-async function restoreEnvelope(envelope){
- if(!envelope||envelope.version!==VERSION)throw new Error('The backup does not contain a compatible credential vault.');
- await localSet({[VAULT_KEY]:envelope});
+async function validateEnvelope(envelope,passphrase){
+ if(!envelope||envelope.version!==VERSION)throw new Error('The backup vault format is not compatible.');
+ var raw=await derive(passphrase,b64ToBytes(envelope.salt),envelope.iterations);
+ var records=await openVault(envelope,raw);
+ return {raw:raw,count:Object.keys(records).length};
 }
+async function restoreEnvelope(envelope,passphrase){
+ var checked=await validateEnvelope(envelope,passphrase);
+ await localSet({[VAULT_KEY]:envelope});
+ await localRemove(LEGACY_KEYS);
+ await cacheRawKey(checked.raw);
+ return {restored:true,count:checked.count};
+}
+
 g.LauncherVault={
  version:VERSION,legacyKeys:LEGACY_KEYS.slice(),idleMinutes:IDLE_MS/60000,
  enable:enable,unlock:unlock,lock:lock,status:status,
  get:getMany,set:setMany,remove:removeMany,
  getEnvelope:getEnvelope,encryptBackup:encryptBackup,
- decryptBackupWithPassphrase:decryptBackupWithPassphrase,
+ decryptBackupWithPassphrase:decryptBackupWithPassphrase,validateEnvelope:validateEnvelope,
  restoreEnvelope:restoreEnvelope
 };
 })(typeof self!=='undefined'?self:window);
