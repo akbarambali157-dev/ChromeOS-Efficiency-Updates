@@ -65,6 +65,8 @@ jobs:
         run: node scripts/test-parallel-search.mjs
       - name: Test persistent Claude workspace notifications
         run: node scripts/test-claude-notifications.mjs
+      - name: Test ChromeOS desktop notification integration
+        run: node scripts/test-workspace-desktop-notifications.mjs
       - name: Test launcher home notification shortcut
         run: node scripts/test-home-notifications.mjs
       - name: Test Claude Creation Lab persistence and consent
