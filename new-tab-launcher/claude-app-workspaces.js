@@ -2,7 +2,7 @@
    read-only Supabase REST browsing and lightweight storyboard rendering. */
 (function (g) {
   'use strict';
-  var $ = function (id) { return document.getElementById(id); }, app = null, current = 'project', cancelRun = false, teamBusy = false, creativeLoadPromise = null, recreationLoadPromise = null, creationLoadPromise = null, initialized = false;
+  var $ = function (id) { return document.getElementById(id); }, app = null, current = 'project', cancelRun = false, teamBusy = false, creativeLoadPromise = null, recreationLoadPromise = null, creationLoadPromise = null, artifactsLoadPromise = null, initialized = false;
   var scenes = [], anim = 0, recorder = null, chunks = [], videoNotes = '', videoProductionNotes = '', videoProjectId = '', videoStream = null, videoTimer = null, videoCancelled = false, researchContext = '', supabaseRowsContext = '', supabaseQueryContext = '', projectNotesTimer = null;
   var referenceAssets=[], referenceSelected=[], referenceContext='', referenceLoaded=false, referenceLoading=false;
   function node(tag, text, cls) { var e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; }
@@ -73,6 +73,16 @@
       .then(function(){creationLoadPromise=null;if(current==='creation'&&g.CCCreationLab)return g.CCCreationLab.open(app);})
       .catch(function(e){creationLoadPromise=null;var r=$('creationLabRoot');if(r)r.textContent='Creation Lab could not load: '+(e.message||e);if(g.CCNotifications)g.CCNotifications.add({title:'Creation Lab failed to load',detail:'The structured creation workspace could not start. Reload the Claude workspace and try again.',level:'error',source:'creation-lab',dedupeKey:'creation-load-error'});});
   }
+  function loadArtifacts(artifactId) {
+    if(g.CCArtifacts&&g.CCArtifacts.open){g.CCArtifacts.open(app,artifactId).catch(function(e){var r=$('artifactLabRoot');if(r)r.textContent='Artifacts could not open: '+(e.message||e);});return;}
+    if(artifactsLoadPromise)return artifactsLoadPromise;
+    function loadScript(src){return new Promise(function(resolve,reject){var script=document.createElement('script');script.src=src;script.onload=resolve;script.onerror=function(){reject(new Error(src+' failed to load.'));};document.body.appendChild(script);});}
+    artifactsLoadPromise=(g.CCCreativeLibrary?Promise.resolve():loadScript('claude-app-creative-library.js'))
+      .then(function(){if(!document.querySelector('link[data-artifacts-lab]')){var link=document.createElement('link');link.rel='stylesheet';link.href='claude-app-artifacts.css';link.setAttribute('data-artifacts-lab','');document.head.appendChild(link);}if(!g.CCArtifacts)return loadScript('claude-app-artifacts.js');})
+      .then(function(){artifactsLoadPromise=null;if(current==='artifacts'&&g.CCArtifacts)return g.CCArtifacts.open(app,artifactId);})
+      .catch(function(e){artifactsLoadPromise=null;var r=$('artifactLabRoot');if(r)r.textContent='Artifacts could not load: '+(e.message||e);if(g.CCNotifications)g.CCNotifications.add({title:'Artifacts workspace failed to load',detail:'The local artifact library could not start. Reload the Claude workspace and try again.',level:'error',source:'artifacts',dedupeKey:'artifacts-load-error'});});
+    return artifactsLoadPromise;
+  }
   function loadRecreationLab(selectIds) {
     function applySelection(){if(Array.isArray(selectIds)&&g.CCRecreationLab&&g.CCRecreationLab.selectReferences)g.CCRecreationLab.selectReferences(selectIds);}
     if(g.CCRecreationLab&&g.CCRecreationLab.open){var opened=g.CCRecreationLab.open(app);return opened.then(function(){applySelection();}).catch(function(e){var r=$('recreationLabRoot');if(r)r.textContent='Recreation Lab could not open: '+(e.message||e);throw e;});}
@@ -142,18 +152,19 @@
     if(previous==='creative'&&name!=='creative'&&g.CCCreativeLibrary&&g.CCCreativeLibrary.suspend)g.CCCreativeLibrary.suspend();
     if(previous==='recreation'&&name!=='recreation'&&g.CCRecreationLab&&g.CCRecreationLab.suspend)g.CCRecreationLab.suspend();
     if(previous==='creation'&&name!=='creation'&&g.CCCreationLab&&g.CCCreationLab.suspend)g.CCCreationLab.suspend();
+    if(previous==='artifacts'&&name!=='artifacts'&&g.CCArtifacts&&g.CCArtifacts.suspend)g.CCArtifacts.suspend();
     current=name;
     document.body.classList.add('workspace-open');
     $('workspaceExtra').hidden=false;
     $('editor').hidden=true;
     $('tabName').parentNode.hidden=true;
     $('contextStatus').hidden=true;
-    $('workspaceTitle').textContent={team:'AI Team',research:'Web Research',notifications:'Notifications',connectors:'Connectors',github:'GitHub Workspace',supabase:'Supabase Workspace',video:'Video Studio',creative:'Creative Library',creation:'Creation Lab',recreation:'Recreation Lab',project:'Project Dashboard'}[name]||name;
-    $('workspaceSubtitle').textContent={team:'Coordinated model calls with independent review',research:'Search current web sources and inspect the results',notifications:'Recoverable failures, reminders and agent events',connectors:'Existing authenticated APIs and companion links',github:'Read repositories and inspect files using your GitHub token',supabase:'Read table rows through the Supabase Data API and RLS',video:'Create a storyboard and lightweight animatic',creative:'Local references, reusable style profiles and project links',creation:'Build original projects from premise to draft',recreation:'Structured experiments using local references and style guidance',project:'Project tasks, notes and context'}[name]||'';
+    $('workspaceTitle').textContent={team:'AI Team',research:'Web Research',notifications:'Notifications',connectors:'Connectors',github:'GitHub Workspace',supabase:'Supabase Workspace',video:'Video Studio',creative:'Creative Library',creation:'Creation Lab',artifacts:'Artifacts',recreation:'Recreation Lab',project:'Project Dashboard'}[name]||name;
+    $('workspaceSubtitle').textContent={team:'Coordinated model calls with independent review',research:'Search current web sources and inspect the results',notifications:'Recoverable failures, reminders and agent events',connectors:'Existing authenticated APIs and companion links',github:'Read repositories and inspect files using your GitHub token',supabase:'Read table rows through the Supabase Data API and RLS',video:'Create a storyboard and lightweight animatic',creative:'Local references, reusable style profiles and project links',creation:'Build original projects from premise to draft',artifacts:'Save, revise and export assistant outputs',recreation:'Structured experiments using local references and style guidance',project:'Project tasks, notes and context'}[name]||'';
     document.querySelectorAll('[data-workspace]').forEach(function(p){p.hidden=p.getAttribute('data-workspace')!==name;});
     document.querySelectorAll('.actbtn').forEach(function(b){b.classList.remove('on');});
-    var button={team:'paneTeam',research:'paneResearch',notifications:'paneNotifications',connectors:'paneConnectors',github:'paneGitHub',supabase:'paneSupabase',video:'paneVideo',creative:'paneCreative',creation:'paneCreation',recreation:'paneRecreation',project:'paneProject'}[name]; if(button)$(button).classList.add('on');
-    if(name==='notifications')openNotifications(); if(name==='connectors')renderConnectors(); if(name==='team') initTeam(); if(name==='video'&&g.CCVideoStudio&&g.CCVideoStudio.open)g.CCVideoStudio.open(); if(name==='creative')loadCreativeLibrary(); if(name==='creation')loadCreationLab(); if(name==='recreation')loadRecreationLab();
+    var button={team:'paneTeam',research:'paneResearch',notifications:'paneNotifications',connectors:'paneConnectors',github:'paneGitHub',supabase:'paneSupabase',video:'paneVideo',creative:'paneCreative',creation:'paneCreation',artifacts:'paneArtifacts',recreation:'paneRecreation',project:'paneProject'}[name]; if(button)$(button).classList.add('on');
+    if(name==='notifications')openNotifications(); if(name==='connectors')renderConnectors(); if(name==='team') initTeam(); if(name==='video'&&g.CCVideoStudio&&g.CCVideoStudio.open)g.CCVideoStudio.open(); if(name==='creative')loadCreativeLibrary(); if(name==='creation')loadCreationLab(); if(name==='artifacts')loadArtifacts(); if(name==='recreation')loadRecreationLab();
   }
   function renderProjectSuggestions(project) {
     var box=$('projectSuggestions');if(!box)return;box.textContent='';
@@ -222,6 +233,7 @@
     if(current==='creative'&&g.CCCreativeLibrary&&g.CCCreativeLibrary.suspend)g.CCCreativeLibrary.suspend();
     if(current==='recreation'&&g.CCRecreationLab&&g.CCRecreationLab.suspend)g.CCRecreationLab.suspend();
     if(current==='creation'&&g.CCCreationLab&&g.CCCreationLab.suspend)g.CCCreationLab.suspend();
+    if(current==='artifacts'&&g.CCArtifacts&&g.CCArtifacts.suspend)g.CCArtifacts.suspend();
     document.body.classList.remove('workspace-open');
     $('workspaceExtra').hidden=true; $('editor').hidden=false; $('tabName').parentNode.hidden=false; $('contextStatus').hidden=false;
     document.querySelectorAll('.actbtn').forEach(function(b){b.classList.remove('on');}); $('paneFiles').classList.add('on');
@@ -485,10 +497,11 @@
     app=g.CCApp||null;
     if(!app){status('projectNotesStatus','Workspace initialization is waiting for the app controller.',true);return;}
     $('paneProject').addEventListener('click',function(){setWorkspace('project');refreshProject();});
+    g.addEventListener('cc-artifact-open',function(event){var id=event&&event.detail&&event.detail.artifactId||'';setWorkspace('artifacts');loadArtifacts(id);});
     g.addEventListener('cc-creation-open-recreation',function(event){var ids=event&&event.detail&&event.detail.referenceIds||[];setWorkspace('recreation');loadRecreationLab(ids).catch(function(e){status('teamStatus','Could not open Recreation Lab: '+(e.message||e),true);});});
     $('projectTaskForm').addEventListener('submit',addProjectTask);
     $('projectNotes').addEventListener('input',function(){if(projectNotesTimer)clearTimeout(projectNotesTimer);projectNotesTimer=setTimeout(saveProjectNotes,500);});
-    ['paneTeam','paneResearch','paneNotifications','paneConnectors','paneReference','paneGitHub','paneSupabase','paneVideo','paneCreative','paneCreation','paneRecreation'].forEach(function(id){$(id).addEventListener('click',function(){var name={paneTeam:'team',paneResearch:'research',paneNotifications:'notifications',paneConnectors:'connectors',paneReference:'reference',paneGitHub:'github',paneSupabase:'supabase',paneVideo:'video',paneCreative:'creative',paneCreation:'creation',paneRecreation:'recreation'}[id];setWorkspace(name);});});
+    ['paneTeam','paneResearch','paneNotifications','paneConnectors','paneReference','paneGitHub','paneSupabase','paneVideo','paneCreative','paneCreation','paneArtifacts','paneRecreation'].forEach(function(id){$(id).addEventListener('click',function(){var name={paneTeam:'team',paneResearch:'research',paneNotifications:'notifications',paneConnectors:'connectors',paneReference:'reference',paneGitHub:'github',paneSupabase:'supabase',paneVideo:'video',paneCreative:'creative',paneCreation:'creation',paneArtifacts:'artifacts',paneRecreation:'recreation'}[id];setWorkspace(name);});});
     $('teamProvider').addEventListener('change',function(){settings().then(function(s){modelOpts($('teamModel'),$('teamProvider').value,s.model);});});
     $('reviewProvider').addEventListener('change',function(){settings().then(function(s){modelOpts($('reviewModel'),$('reviewProvider').value,s.model);});});
     $('workerProvider').addEventListener('change',function(){settings().then(function(s){modelOpts($('workerModel'),$('workerProvider').value,$('workerProvider').value==='brewkeg'?'claude-haiku-5-5':s.model);});});
