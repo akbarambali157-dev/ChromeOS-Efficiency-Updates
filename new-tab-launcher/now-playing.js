@@ -28,7 +28,7 @@ function ensure(){
  @keyframes discRoll{to{transform:rotate(360deg)}}
  @media(prefers-reduced-motion:reduce){.disc{animation:none}.card{transition:none;transform:none}}
  `;
- var card=document.createElement('div');card.className='card';card.innerHTML='<div class="disc" aria-hidden="true"></div><div class="copy"><div class="eyebrow" id="eyebrow">NOW PLAYING</div><div class="title" id="title"></div><div class="artist" id="artist"></div><div class="meta" id="meta"></div></div>';
+ var card=document.createElement('div');card.className='card';card.setAttribute('role','status');card.setAttribute('aria-live','polite');card.setAttribute('aria-atomic','true');card.innerHTML='<div class="disc" aria-hidden="true"></div><div class="copy"><div class="eyebrow" id="eyebrow">NOW PLAYING</div><div class="title" id="title"></div><div class="artist" id="artist"></div><div class="meta" id="meta"></div></div>';
  shadow.appendChild(style);shadow.appendChild(card);document.documentElement.appendChild(host);
 }
 function show(data,theme,accent,ui){
