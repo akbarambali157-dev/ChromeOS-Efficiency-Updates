@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const adapterSource=fs.readFileSync('new-tab-launcher/claude-app-project-tools.js','utf8');
-const calls=[],files=[{id:'a',name:'instructions.md',content:'Follow the instructions.',active:false,attached:true},{id:'b',name:'src/open.js',content:'open file content',active:true,attached:false}];
+const calls=[],files=[{id:'a',name:'instructions.md',content:'Follow the instructions.',active:false,attached:true},{id:'b',name:'src/open.js',content:'first line\r\nneedle is on line two\r\nlast line',active:true,attached:false}];
 const proposals={path:'notes.md',kind:'edit',before:'old',after:'new'};
 const folderApi={
  status:async id=>(calls.push(['status',id]),{connected:true,permission:'granted'}),
