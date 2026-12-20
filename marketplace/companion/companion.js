@@ -23,7 +23,7 @@ async function poll(){
  try{
   var response=await fetch(API+'?sid='+encodeURIComponent(state.sid),{headers:{'Authorization':'Bearer '+state.secret},cache:'no-store'});
   var body=await response.json().catch(function(){return{};});
-  if(response.status===404){status('This pairing session has expired. Create a new link from the laptop.',true);stop(false);return;}
+  if(response.status===404){status('This pairing session has expired. Create a new link from the laptop.',true);stop(true);return;}
   if(!response.ok||!body.ok)throw new Error(body.message||body.error||'Signal check failed.');
   (body.events||[]).forEach(async function(event){
    if(!event||state.seen[event.id]||event.from!=='desktop')return;state.seen[event.id]=true;
@@ -57,7 +57,7 @@ function createPeer(){
 }
 function attachChannel(channel){
  state.channel=channel;channel.binaryType='arraybuffer';
- channel.onopen=function(){connection('Connected',true);$('pairCard').hidden=true;$('chatCard').hidden=false;$('fileCard').hidden=false;status('Connected to your laptop AI workspace.');appendMessage('system','You are connected. Messages go to the AI workspace open on your laptop.');};
+ channel.onopen=function(){connection('Connected',true);$('pairCard').hidden=true;$('chatCard').hidden=false;$('fileCard').hidden=false;$('sendFileButton').disabled=!($('fileInput').files&&$('fileInput').files[0]);status('Connected to your laptop AI workspace.');appendMessage('system','You are connected. Messages go to the AI workspace open on your laptop.');};
  channel.onclose=function(){connection('Disconnected',false);$('sendFileButton').disabled=true;status('Data channel closed. Create a fresh pairing link to reconnect.',true);};
  channel.onerror=function(){status('The secure data channel reported an error.',true);};
  channel.onmessage=function(event){handleData(event.data);};
@@ -126,7 +126,7 @@ function stop(clearSecret){
  connection('Not paired',false);$('pairCard').hidden=false;$('chatCard').hidden=true;$('fileCard').hidden=true;$('sendFileButton').disabled=true;
 }
 async function connect(){
- var pair=pairFromUrl();if(!pair){status('This page needs a valid, unexpired pairing link from your laptop.',true);return;}
+ var pair=pairFromUrl()||((state.sid&&state.secret)?{sid:state.sid,secret:state.secret}:null);if(!pair){status('This page needs a valid, unexpired pairing link from your laptop.',true);return;}
  if(!confirm('Pair this phone with the laptop that created this private link? Only continue if you control that laptop.'))return;
  state.sid=pair.sid;state.secret=pair.secret;sessionStorage.setItem('launcherCompanionPair',JSON.stringify(pair));
  if(state.timer)clearInterval(state.timer);
