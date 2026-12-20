@@ -31,6 +31,9 @@ var definitions=[
 {name:'connector_drive_search',description:'Search metadata in the connected Google Drive account. Read-only and does not return file content.',parameters:{type:'object',properties:{query:{type:'string'}},required:['query'],additionalProperties:false}},
 {name:'connector_youtube_search',description:'Search YouTube videos with the connected Google account. Read-only.',parameters:{type:'object',properties:{query:{type:'string'}},required:['query'],additionalProperties:false}},
 {name:'connector_x_profile',description:'Read a public X profile by username. Does not post, message or follow.',parameters:{type:'object',properties:{username:{type:'string'}},required:['username'],additionalProperties:false}}
+,
+{name:'workspace_ask_user',description:'Pause the current task and ask the user to choose between 2–5 concrete options. Use only when a real decision is needed to avoid a wrong or risky outcome; do not ask about routine choices with a sensible default. The task resumes with the selected option.',parameters:{type:'object',properties:{question:{type:'string'},options:{type:'array',minItems:2,maxItems:5,items:{type:'string'}},recommendedIndex:{type:'integer',minimum:0,maximum:4}},required:['question','options'],additionalProperties:false}},
+{name:'workspace_capability_catalog',description:'Look up what the Claude Workbench can actually do, including editor tools, labs, research, connectors, phone companion, notifications, approval choices and limitations. Use when a request involves a feature and you are unsure what is implemented or how to call it.',parameters:{type:'object',properties:{query:{type:'string'}},additionalProperties:false}}
 ];
 function createInternalProposal(app,items){
  var list=internalFiles(app),seen=Object.create(null),changes=[],total=0;
@@ -48,6 +51,13 @@ function createInternalProposal(app,items){
   if(!existing&&list.length+changes.filter(function(x){return !x.beforeExists;}).length>=400)throw new Error('Project file limit reached.');
   changes.push({path:path,content:content,beforeExists:!!existing,before:before});
  });
+ var paths=changes.map(function(x){return x.path;});
+ if(app&&typeof app.isWorkspacePathsAlwaysAllowed==='function'&&app.isWorkspacePathsAlwaysAllowed(paths)){
+  var approved=changes.map(function(x){return {path:x.path,content:x.content,expectedExists:x.beforeExists,expectedBefore:x.before};});
+  return Promise.resolve(app.applyWorkspaceFileChanges(approved)).then(function(result){
+   return {status:'auto_applied',approvalSource:'saved_exact_path_rule',paths:paths,changedFiles:result.changedFiles||paths.length,approvalRequired:false};
+  });
+ }
  var id='workspace-proposal-'+(++proposalSeq)+'-'+Date.now().toString(36);
  pending[id]={type:'internal-write',app:app,changes:changes};
  return {status:'proposal_ready',proposalId:id,paths:changes.map(function(x){return x.path;}),changedFiles:changes.length,kind:changes.length===1?(changes[0].beforeExists?'edit':'create'):'batch',approvalRequired:true,preview:changes.slice(0,3).map(function(x){return {path:x.path,kind:x.beforeExists?'edit':'create',beforePreview:x.beforeExists?String(x.before).slice(0,700):'(new file)',afterPreview:x.content.slice(0,700)};})};
@@ -55,6 +65,25 @@ function createInternalProposal(app,items){
 function execute(app,name,args){
  args=args&&typeof args==='object'&&!Array.isArray(args)?args:{};
  if(name.indexOf('connector_')===0){if(!g.CCConnectors||typeof g.CCConnectors.execute!=='function')throw new Error('Connector hub is not loaded.');return Promise.resolve(g.CCConnectors.execute(name,args)).then(clip);}
+ if(name==='workspace_ask_user'){
+  if(!app||typeof app.askWorkspaceQuestion!=='function')throw new Error('Interactive decision cards are unavailable.');
+  return Promise.resolve(app.askWorkspaceQuestion(args)).then(clip);
+ }
+ if(name==='workspace_capability_catalog'){
+  var catalog=[
+   {name:'Project-wide files',description:'List, find, grep, and read supported project files, including unopened editor files. Create project folders. Changes are approval-gated.'},
+   {name:'File edits',description:'Stage create/edit proposals for up to 12 project files. Choose Allow once or remember approval for the exact paths. Sensitive paths and stale baselines remain blocked.'},
+   {name:'Creation Lab',description:'Draft, edit, save, version, restore, delete and export writing/code artifacts. Stage output into the project for review.'},
+   {name:'Recreation Lab',description:'Build structured creative experiments from references and pass plans/notes into Creation Lab.'},
+   {name:'AI Team and research',description:'Open the Team and Research workspaces. Web research requires a configured Parallel Search key; the browser tool is not a local shell.'},
+   {name:'Connectors',description:'User-authorized read-only Google Drive metadata, YouTube search, X public profile and existing GitHub connection. WhatsApp Business is separately configured server-side.'},
+   {name:'Phone companion',description:'When paired, send/receive chat with this laptop workspace and transfer bounded files. Push notifications require VAPID setup; live WebRTC requires the companion page to stay open.'},
+   {name:'Notifications',description:'Save workspace activity notifications and optionally display native Chrome alerts after permission.'},
+   {name:'Limits',description:'No unrestricted local terminal, no ChromeOS system process access, no remote VS Code extension host, no automatic hotspot creation, and no personal WhatsApp Web automation.'}
+  ];
+  var q=String(args.query||'').trim().toLowerCase();
+  return Promise.resolve(clip(q?catalog.filter(function(x){return (x.name+' '+x.description).toLowerCase().indexOf(q)>=0;}):catalog));
+ }
  if(name==='workspace_status'){
   var info=app&&app.getProjectInfo?app.getProjectInfo():{},active=internalFiles(app).filter(function(f){return f.active;})[0];
   return Promise.resolve(clip({project:info.name||'Current project',projectId:info.id||null,fileCount:info.fileCount||internalFiles(app).length,activeFile:active?active.name:null,internalWorkspaceAvailable:true,externalFolderRequired:false}));
@@ -84,8 +113,8 @@ function execute(app,name,args){
   if(typeof app.getWorkspaceFolders==='function'&&app.getWorkspaceFolders().some(function(p){return String(p).toLowerCase()===folderPath.toLowerCase();}))return Promise.resolve(clip({created:false,alreadyExists:true,path:folderPath}));
   return Promise.resolve(app.createWorkspaceFolder(folderPath)).then(function(ok){if(!ok)throw new Error('Could not create or persist the folder.');return clip({created:true,path:folderPath});});
  }
- if(name==='workspace_propose_file')return Promise.resolve(clip(createInternalProposal(app,[args])));
- if(name==='workspace_propose_changes')return Promise.resolve(clip(createInternalProposal(app,args.changes)));
+ if(name==='workspace_propose_file')return Promise.resolve(createInternalProposal(app,[args])).then(clip);
+ if(name==='workspace_propose_changes')return Promise.resolve(createInternalProposal(app,args.changes)).then(clip);
  var api=folders(),info=app&&app.getProjectInfo?app.getProjectInfo():null,id=info&&info.id;
  if(!id)throw new Error('Open a project before using external-folder tools.');
  if(name==='project_folder_status')return api.status(id).then(clip);
