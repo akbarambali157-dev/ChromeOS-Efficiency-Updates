@@ -65,7 +65,7 @@ function render(){
   var button=document.createElement('button');button.type='button';button.className='command-item'+(index===activeIndex?' active':'');button.setAttribute('role','option');button.setAttribute('aria-selected',String(index===activeIndex));
   var copy=document.createElement('span');copy.className='command-item-copy';var title=document.createElement('strong');title.textContent=item.label;var detail=document.createElement('small');detail.textContent=item.detail;copy.appendChild(title);copy.appendChild(detail);
   var key=document.createElement('kbd');key.textContent=item.keys||'↵';button.appendChild(copy);button.appendChild(key);
-  button.addEventListener('mouseenter',function(){activeIndex=index;render();});
+  button.addEventListener('mouseenter',function(){activeIndex=index;Array.prototype.forEach.call(list.children,function(child,i){child.classList.toggle('active',i===index);child.setAttribute('aria-selected',String(i===index));});});
   button.addEventListener('click',function(){run(index);});
   list.appendChild(button);
  });
