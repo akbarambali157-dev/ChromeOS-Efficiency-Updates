@@ -17,6 +17,7 @@ assert.equal(result.persisted,true);assert.equal(sent.type,'launcherNotification
 assert.equal(sent.notification.title,'Saved');assert.equal(sent.notification.category,'workspace');
 await assert.rejects(()=>api.add({title:'Empty',message:'  '}),/empty/i);
 assert.match(background,/launcherNotifications/);assert.match(background,/chrome\.notifications\.create/);assert.match(background,/launcherNotificationAdd/);assert.match(background,/slice\(0,150\)/);
+assert.match(background,/chrome\.permissions\.contains/);assert.match(page,/chrome\.permissions\.request/);assert.match(page,/enableDesktopNotifications/);
 assert.match(page,/markAllRead/);assert.match(page,/notificationFilter/);assert.match(page,/Dismiss/);assert.match(page,/chrome\.storage\.onChanged/);
 assert.match(nav,/navNotifications/);assert.match(nav,/launcherNotifications/);
 const html=fs.readFileSync('new-tab-launcher/notifications.html','utf8');
