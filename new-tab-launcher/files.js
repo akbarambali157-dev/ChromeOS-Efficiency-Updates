@@ -97,6 +97,7 @@
   /* ---- scan ---- */
   async function scan() {
     files = [];
+    if (root.name === '_Review') throw new Error('Choose the original folder, not the _Review output folder.');
     if (await hasMarker(root, 'manifest.json') || await hasMarker(root, '.git')) {
       throw new Error('This looks like an extension or source-code project. Choose its parent folder (such as Downloads) instead; project folders are protected.');
     }
@@ -105,7 +106,7 @@
       var cur = stack.pop();
       for await (var entry of cur.h.entries()) {
         var name = entry[0], h = entry[1];
-        if (cur.p === '' && name === '_Review') continue;
+        if (name === '_Review') continue;
         if (h.kind === 'directory') {
           if (cur.p.split('/').length < 5 && !(await protectedDirectory(h, name))) stack.push({ h: h, p: cur.p + name + '/' });
         } else {
@@ -131,7 +132,7 @@
     var g = {
       junk: { title: 'Junk and leftovers', why: 'Temporary downloads, empty files and system leftovers.', items: [], pre: false },
       installers: { title: 'Old installers', why: 'Installer files older than 30 days. You can download them again if needed.', items: [], pre: false },
-      dupes: { title: 'Exact duplicates', why: 'Full-file SHA-256 matches. Files larger than 16 MB are skipped to keep memory use low. Review the selection before moving anything.', items: [], pre: false },
+      dupes: { title: 'Exact duplicates', why: 'Full-file SHA-256 matches. Files larger than 16 MB are skipped to keep memory use low. Review the selection before copying anything.', items: [], pre: false },
       bigOld: { title: 'Big and old', why: 'Over 50 MB and not changed in 6 months. Look these over yourself.', items: [], pre: false }
     };
     var taken = {};
@@ -225,7 +226,7 @@
         card.appendChild(row);
       });
       grp.items.slice(40).forEach(function (f) { f.cb = null; });
-      if (grp.items.length > 40) card.appendChild(el('div', 'more', 'Showing the 40 biggest of ' + grp.items.length + '. Only the ones shown can be moved.'));
+      if (grp.items.length > 40) card.appendChild(el('div', 'more', 'Showing the 40 biggest of ' + grp.items.length + '. Only the ones shown can be copied.'));
       allCb.addEventListener('change', function () { boxes.forEach(function (b) { b.checked = allCb.checked; }); updateSel(); });
       gBox.appendChild(card);
     });
@@ -242,7 +243,7 @@
   function updateSel() {
     var s = selected();
     $('selInfo').textContent = s.length ? s.length + ' selected, ' + fmt(sumBytes(s)) : 'Nothing selected.';
-    $('moveBtn').disabled = !s.length;
+    $('copyBtn').disabled = !s.length;
   }
 
   function saveSummary(truncated) {
@@ -331,21 +332,21 @@
     return destName;
   }
 
-  $('moveBtn').addEventListener('click', async function () {
+  $('copyBtn').addEventListener('click', async function () {
     var s = selected();
     if (!s.length) return;
     if (!window.confirm('Copy ' + s.length + ' selected files (' + fmt(sumBytes(s)) + ') into _Review inside "' + root.name + '"? Original files will stay exactly where they are.')) return;
-    $('moveBtn').disabled = true;
+    $('copyBtn').disabled = true;
     var review, ok = 0, failed = 0;
     try { review = await root.getDirectoryHandle('_Review', { create: true }); }
-    catch (e) { say('I could not create the _Review folder. Try Reconnect.', true); $('moveBtn').disabled = false; return; }
+    catch (e) { say('I could not create the _Review folder. Try Reconnect.', true); $('copyBtn').disabled = false; return; }
     for (var i = 0; i < s.length; i++) {
-      say('Moving ' + (i + 1) + ' of ' + s.length + '\u2026');
+      say('Copying ' + (i + 1) + ' of ' + s.length + '\u2026');
       try { await copyOne(s[i], review); ok++; } catch (e) { failed++; }
     }
     say('Copied ' + ok + ' files to _Review. Originals were not changed.' + (failed ? ' ' + failed + ' could not be copied.' : ' Press Scan to refresh.'), failed > 0);
     $('results').hidden = true;
-    $('moveBtn').disabled = false;
+    $('copyBtn').disabled = false;
   });
 
   /* ---- start ---- */
