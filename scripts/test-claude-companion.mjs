@@ -57,7 +57,8 @@ const sandbox={window:win,chrome,Promise,Error,String,Date,Number,Object,Array,C
 vm.runInNewContext(bridge,sandbox);
 const api=win.CCCompanionBridge;
 assert.ok(api);
-await api.test.emitMessage({id:'m1',text:'Do not start with permission off.'});
+store.ccCompanionInbox={id:'m1',text:'Do not start with permission off.',createdAt:Date.now()};
+await api.test.emitMessage(store.ccCompanionInbox);
 assert.equal(events.length,0,'phone messages must remain pending until the app activates');
 await api.activate();
 assert.equal(events.filter(x=>x.type==='cc-companion-message').length,0,'permission off must never start Claude');
