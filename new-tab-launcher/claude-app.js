@@ -381,19 +381,24 @@
     pendingFileEdits.forEach(function(edit,index){
       var heading=el('div','file-edit-heading');
       heading.appendChild(el('span','file-edit-name',edit.file+' · '+edit.before.split('\n').length+' → '+edit.after.split('\n').length+' lines'));
-      var applyOne=el('button','ghost file-edit-action','Apply this file');applyOne.type='button';applyOne.addEventListener('click',function(){acceptFileEdits([index]);});
-      var rejectOne=el('button','ghost file-edit-action','Reject this file');rejectOne.type='button';rejectOne.addEventListener('click',function(){rejectFileEdit(index);});
-      heading.appendChild(applyOne);heading.appendChild(rejectOne);box.appendChild(heading);if(edit.originTask)box.appendChild(el('div','file-edit-task','From task: '+edit.originTask.slice(0,320)));
+      var onceOne=el('button','ghost file-edit-action','Allow once');onceOne.type='button';onceOne.addEventListener('click',function(){acceptFileEdits([index],false);});
+      var alwaysOne=el('button','ghost file-edit-action','Always allow this file');alwaysOne.type='button';alwaysOne.addEventListener('click',function(){acceptFileEdits([index],true);});
+      var rejectOne=el('button','ghost file-edit-action','Reject');rejectOne.type='button';rejectOne.addEventListener('click',function(){rejectFileEdit(index);});
+      heading.appendChild(onceOne);heading.appendChild(alwaysOne);heading.appendChild(rejectOne);box.appendChild(heading);
+      if(edit.originTask)box.appendChild(el('div','file-edit-task','From task: '+edit.originTask.slice(0,320)));
       var a=edit.before.split('\n'),b=edit.after.split('\n'),n=a.length,m=b.length;
       if(n*m<=180000){var dp=new Array(n+1);for(var i=0;i<=n;i++)dp[i]=new Uint32Array(m+1);for(var i=n-1;i>=0;i--)for(var j=m-1;j>=0;j--)dp[i][j]=a[i]===b[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
         var i=0,j=0;while(i<n||j<m){var row;if(i<n&&j<m&&a[i]===b[j]){row=el('div','code-diff-line context','  '+(i+1)+'  '+a[i]);i++;j++;}else if(j<m&&(i===n||dp[i][j+1]>=dp[i+1][j])){row=el('div','code-diff-line add','+ '+(j+1)+'  '+b[j]);j++;}else{row=el('div','code-diff-line del','- '+(i+1)+'  '+a[i]);i++;}box.appendChild(row);}
       }else{var d=diffLines(edit.before,edit.after);d.removed.forEach(function(t,i){box.appendChild(el('div','code-diff-line del','- '+(d.head+i+1)+'  '+t));});d.added.forEach(function(t,i){box.appendChild(el('div','code-diff-line add','+ '+(d.head+i+1)+'  '+t));});}
     });
-    $('fileEditMeta').textContent=pendingFileEdits.length+' proposed file edit'+(pendingFileEdits.length===1?'':'s')+' · Nothing changes until you apply';
-    $('fileEditInfo').textContent='Green lines are additions; red lines are removals. Apply or reject each file separately, or use the footer actions for all remaining proposals.';
+    $('fileEditMeta').textContent=pendingFileEdits.length+' proposed file edit'+(pendingFileEdits.length===1?'':'s')+' · Choose Allow once or remember permission for selected exact paths';
+    $('fileEditInfo').textContent='Use Tab/arrow keys to move between decisions. Remembered access is project-scoped and path-specific.';
+    $('fileEditAccept').textContent='Allow once · remaining';
+    $('fileEditReject').textContent='Reject remaining';
+    var remember=$('fileEditAlwaysAllow');if(remember)remember.textContent='Always allow · remaining exact paths';
     $('dlgFileEdits').showModal();
   }
-  function acceptFileEdits(indices) {
+  function acceptFileEdits(indices,rememberAlways) {
     var targetProjectId=activeProjectId;
     if(!pendingFileEdits.length)return;
     var selected=Array.isArray(indices)?indices.slice():pendingFileEdits.map(function(_,i){return i;});
@@ -402,10 +407,7 @@
     var edits=selected.map(function(i){return pendingFileEdits[i];});
     for(var i=0;i<edits.length;i++){
       var e=edits[i],f=files.filter(function(x){return x.id===e.fileId;})[0];
-      if(!f||f.content!==e.before){
-        say('chatStatus','A file changed after its proposal was generated. Stale proposal blocked; generate a fresh proposal before applying.',true);
-        return;
-      }
+      if(!f||f.content!==e.before){say('chatStatus','A file changed after its proposal was generated. Stale proposal blocked; generate a fresh proposal before applying.',true);return;}
     }
     var changes=edits.map(function(e){return {fileId:e.fileId,before:e.before,after:e.after};}),oldProposals=pendingFileEdits.slice();
     pendingFileEdits=pendingFileEdits.filter(function(_,i){return selected.indexOf(i)<0;});
@@ -415,22 +417,25 @@
       if(!ok){
         pendingFileEdits=oldProposals;
         changes.forEach(function(c){var f=files.filter(function(x){return x.id===c.fileId;})[0];if(f&&f.content===c.after)f.content=c.before;if(activeFile&&activeFile.id===c.fileId)$('editor').value=c.before;});
-        renderFiles();
-        say('chatStatus','Saving accepted edits failed. Changes were rolled back in memory; proposals remain available for retry.',true);
-        renderFileEditReview();
-        return;
+        renderFiles();say('Saving accepted edits failed. Changes were rolled back in memory; proposals remain available for retry.',true);renderFileEditReview();return;
       }
       lastCodeApply={changes:changes,appliedAt:Date.now()};
-      $('undoCodeApply').disabled=false;$('undoCodeApply').title='Undo the last accepted file changes';
-      renderFiles();
-      if(!pendingFileEdits.length){
-        $('insertCode').disabled=true;$('insertCode').textContent='Review code';
-        $('dlgFileEdits').close();
-        pushMessage('assistant','Accepted and saved '+changes.length+' file edit'+(changes.length===1?'':'s')+' locally. Review the files and run your own tests before publishing.');
-      }else{
-        $('insertCode').disabled=false;$('insertCode').textContent='Review changes ('+pendingFileEdits.length+')';renderFileEditReview();
-        say('chatStatus','Applied '+changes.length+' file edit'+(changes.length===1?'':'s')+'. Remaining proposals are still awaiting review.');
+      $('undoCodeApply').disabled=false;$('undoCodeApply').title='Undo the last accepted file changes';renderFiles();
+      function reportSaved(){
+        if(!pendingFileEdits.length){$('insertCode').disabled=true;$('insertCode').textContent='Review code';$('dlgFileEdits').close();}
+        else{$('insertCode').disabled=false;$('insertCode').textContent='Review changes ('+pendingFileEdits.length+')';renderFileEditReview();}
+        pushMessage('assistant','Allowed once and saved '+changes.length+' file edit'+(changes.length===1?'':'s')+' locally. Review the files and run your own tests before publishing.');
       }
+      if(rememberAlways&&window.CCApp&&typeof window.CCApp.saveWorkspaceAlwaysAllowPaths==='function'){
+        var previous=window.CCApp.getWorkspaceAlwaysAllowPaths?window.CCApp.getWorkspaceAlwaysAllowPaths():[];
+        window.CCApp.saveWorkspaceAlwaysAllowPaths(previous.concat(edits.map(function(e){return e.file;}))).then(function(){
+          if(!pendingFileEdits.length){$('insertCode').disabled=true;$('insertCode').textContent='Review code';$('dlgFileEdits').close();}
+          else{$('insertCode').disabled=false;$('insertCode').textContent='Review changes ('+pendingFileEdits.length+')';renderFileEditReview();}
+          pushMessage('assistant','Saved '+changes.length+' file edit'+(changes.length===1?'':'s')+' locally. I will remember approval for these exact paths in this project.');
+        }).catch(function(error){
+          say('chatStatus','Files were saved, but remembered approval could not be stored: '+error.message,true);reportSaved();
+        });
+      }else reportSaved();
     });
   }
   function rejectFileEdit(index){
@@ -497,9 +502,10 @@
     var proposal=window.CCProjectTools&&window.CCProjectTools.getProposal(proposalId),log=$('chatLog');
     if(!proposal||!log)return;
     var changes=Array.isArray(proposal.changes)&&proposal.changes.length?proposal.changes:[proposal];
+    var paths=changes.map(function(x){return String(x.path||proposal.path||'');}).filter(Boolean);
     var wrap=document.createElement('article');wrap.className='workspace-card chat-folder-proposal';
     var head=document.createElement('h3');head.textContent='Review project file proposal · '+changes.length+' file(s)';wrap.appendChild(head);
-    var meta=document.createElement('p');meta.textContent='The AI staged these changes. Nothing is written until you approve the complete batch.';wrap.appendChild(meta);
+    var meta=document.createElement('p');meta.textContent='Choose how much permission to grant. “Always allow” remembers only these exact file paths in this project.';wrap.appendChild(meta);
     changes.forEach(function(change,index){
       var section=document.createElement('section');section.className='proposal-file';
       var name=document.createElement('strong');name.textContent=(index+1)+'. '+String(change.path||proposal.path||'Project file')+' · '+(change.kind||'edit');section.appendChild(name);
@@ -507,18 +513,32 @@
       preview('Current file',change.before);preview('Proposed file',change.after);wrap.appendChild(section);
     });
     var actions=document.createElement('div');actions.className='workspace-actions';
-    var apply=document.createElement('button');apply.type='button';apply.className='primary';apply.textContent='Apply reviewed batch';
-    var reject=document.createElement('button');reject.type='button';reject.className='ghost';reject.textContent='Reject proposal';
-    var note=document.createElement('span');note.className='status';note.textContent='No file is written until you approve.';
-    apply.addEventListener('click',function(){
-      apply.disabled=true;reject.disabled=true;note.textContent='Saving approved changes…';
+    var once=document.createElement('button');once.type='button';once.className='primary';once.textContent='Allow once';
+    var always=document.createElement('button');always.type='button';always.className='ghost';always.textContent='Always allow these exact paths';
+    var reject=document.createElement('button');reject.type='button';reject.className='ghost';reject.textContent='Reject';
+    var note=document.createElement('span');note.className='status';note.textContent='No file is written until you choose.';
+    function finish(mode){
+      once.disabled=true;always.disabled=true;reject.disabled=true;note.textContent='Saving approved changes…';
       window.CCProjectTools.applyProposal(proposalId).then(function(result){
-        note.textContent='Saved '+(result.changedFiles||1)+' file(s).';apply.hidden=true;reject.hidden=true;
-        if(window.CCNotifications)CCNotifications.add({title:'Project edits saved',message:(result.changedFiles||1)+' reviewed file(s) saved to '+String((projects.filter(function(p){return p.id===activeProjectId;})[0]||{}).name||'the active project')+'.',category:'workspace',level:'success'});
-      }).catch(function(e){note.textContent=e.message||'Could not save approved changes.';note.className='status err';apply.disabled=false;reject.disabled=false;if(window.CCNotifications)CCNotifications.add({title:'Project edits were not saved',message:e.message||'Storage rejected the approved changes. No success was recorded.',category:'workspace',level:'error'});});
-    });
-    reject.addEventListener('click',function(){window.CCProjectTools.rejectProposal(proposalId);note.textContent='Proposal rejected. No files were changed.';apply.hidden=true;reject.hidden=true;});
-    actions.appendChild(apply);actions.appendChild(reject);actions.appendChild(note);wrap.appendChild(actions);log.appendChild(wrap);log.scrollTop=log.scrollHeight;
+        note.textContent='Saved '+(result.changedFiles||1)+' file(s).';once.hidden=true;always.hidden=true;reject.hidden=true;
+        if(mode==='always'&&window.CCApp&&typeof window.CCApp.saveWorkspaceAlwaysAllowPaths==='function'){
+          var existing=window.CCApp.getWorkspaceAlwaysAllowPaths?window.CCApp.getWorkspaceAlwaysAllowPaths():[];
+          return window.CCApp.saveWorkspaceAlwaysAllowPaths(existing.concat(paths)).then(function(){note.textContent='Saved '+(result.changedFiles||1)+' file(s). Remembered permission for these exact paths only.';});
+        }
+      }).then(function(){
+        if(window.CCNotifications)CCNotifications.add({title:'Project edits saved',message:(resultCount(proposal))+' reviewed file(s) saved to '+String((projects.filter(function(p){return p.id===activeProjectId;})[0]||{}).name||'the active project')+'.',category:'workspace',level:'success'}).catch(function(){});
+      }).catch(function(e){
+        note.textContent=e.message||'Could not save approved changes.';note.className='status err';
+        once.disabled=false;always.disabled=false;reject.disabled=false;
+        if(window.CCNotifications)CCNotifications.add({title:'Project edits were not saved',message:e.message||'Storage rejected the approved changes.',category:'workspace',level:'error'}).catch(function(){});
+      });
+    }
+    once.addEventListener('click',function(){finish('once');});
+    always.addEventListener('click',function(){finish('always');});
+    reject.addEventListener('click',function(){window.CCProjectTools.rejectProposal(proposalId);note.textContent='Proposal rejected. No files were changed.';once.hidden=true;always.hidden=true;reject.hidden=true;});
+    actions.appendChild(once);actions.appendChild(always);actions.appendChild(reject);actions.appendChild(note);wrap.appendChild(actions);
+    log.appendChild(wrap);log.scrollTop=log.scrollHeight;
+    function resultCount(value){return value.changedFiles||changes.length;}
   }
   function requestAssistantWithTools(messages,toolCount) {
     return requestAssistantWithResearch(messages,0).then(function(out){
@@ -1015,6 +1035,7 @@
   $('fileEditCancel').addEventListener('click',function(){$('dlgFileEdits').close();});
   $('fileEditReject').addEventListener('click',rejectAllFileEdits);
   $('fileEditAccept').addEventListener('click',acceptFileEdits);
+  $('fileEditAlwaysAllow').addEventListener('click',function(){acceptFileEdits(null,true);});
   $('undoCodeApply').addEventListener('click', undoReviewedCode);
   function updateChatInputCount() {
     var input=$('chatIn'),count=$('chatCharCount');if(!input||!count)return;
