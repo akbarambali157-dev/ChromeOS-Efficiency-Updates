@@ -44,7 +44,7 @@ async function flushIce(){
 async function poll(){
  if(!session.sid||!session.secret)return;
  try{
-  var data=await api('/signal?sid='+encodeURIComponent(session.sid),{headers:{'Authorization':'Bearer '+session.secret},cache:'no-store'});
+  var data=await api('/signal?sid='+encodeURIComponent(session.sid)+'&from=desktop',{headers:{'Authorization':'Bearer '+session.secret},cache:'no-store'});
   (data.events||[]).forEach(async function(event){
    if(!event||seen[event.id]||event.from!=='phone')return;seen[event.id]=true;
    try{
@@ -97,7 +97,7 @@ async function createPair(){
  if(busy)return;busy=true;ui.create.disabled=true;status('Creating a private one-hour pairing session…');
  try{
   var created=await api('/session',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
-  session={sid:created.sid,secret:created.secret,expiresAt:created.expiresAt};seen=Object.create(null);
+  session={sid:created.sid,secret:created.desktopSecret,expiresAt:created.expiresAt};seen=Object.create(null);
   ui.link.value=created.pairUrl;ui.copy.disabled=false;ui.expiry.textContent='Expires '+new Date(created.expiresAt).toLocaleTimeString();
   createPeer();var offer=await pc.createOffer();await pc.setLocalDescription(offer);
   await sendSignal('offer',pc.localDescription.toJSON());
