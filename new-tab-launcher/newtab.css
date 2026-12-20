@@ -839,6 +839,7 @@ body.sidebar-collapsed .nav-brand{justify-content:center;padding-left:0;padding-
 }
 #wall.void .sky i{animation:deepTwinkle 9s ease-in-out infinite alternate}
 @keyframes deepTwinkle{from{opacity:.16;transform:scale(.92)}to{opacity:.72;transform:scale(1.12)}}
-@media(prefers-reduced-motion:reduce),:root[data-motion="off"]{
+@media(prefers-reduced-motion:reduce){
  #wall.blockworld .block-clouds,#wall.blockworld svg,#wall.stars b,#wall.void .sky i{animation:none!important;transform:none!important}
 }
+:root[data-motion="off"] #wall.blockworld .block-clouds,:root[data-motion="off"] #wall.blockworld svg,:root[data-motion="off"] #wall.stars b,:root[data-motion="off"] #wall.void .sky i{animation:none!important;transform:none!important}
