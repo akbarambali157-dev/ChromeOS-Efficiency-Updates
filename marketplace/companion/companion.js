@@ -117,18 +117,54 @@ async function sendFile(){
  }catch(e){status('File transfer failed: '+e.message,true);try{await sendData(state.channel,JSON.stringify({kind:'file_error',message:e.message}));}catch(ignore){}}
  finally{state.transferBusy=false;$('sendFileButton').disabled=!state.channel||state.channel.readyState!=='open';}
 }
+
+function urlBase64ToUint8Array(value){
+ var padding='='.repeat((4-value.length%4)%4),base=(value+padding).replace(/-/g,'+').replace(/_/g,'/'),raw=atob(base),output=new Uint8Array(raw.length);
+ for(var i=0;i<raw.length;i++)output[i]=raw.charCodeAt(i);
+ return output;
+}
+async function enablePush(){
+ var button=$('enablePushButton'),statusNode=$('pushStatus');
+ if(!state.sid||!state.secret){statusNode.textContent='Pair this phone with the laptop first.';return;}
+ if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){
+  statusNode.textContent='This browser does not support web push notifications.';return;
+ }
+ var standalone=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+ var ua=navigator.userAgent||'',ios=/iPhone|iPad|iPod/.test(ua);
+ if(ios&&!standalone){
+  statusNode.textContent='On iPhone, first use Safari → Share → Add to Home Screen, then open the installed companion and try again.';
+  return;
+ }
+ button.disabled=true;statusNode.textContent='Checking push notification setup…';
+ try{
+  var configResponse=await fetch(API+'/push-config',{cache:'no-store'});
+  var config=await configResponse.json().catch(function(){return{};});
+  if(!configResponse.ok||!config.enabled||!config.publicKey)throw new Error(config.message||'Push notifications are not configured on this deployment yet.');
+  var permission=Notification.permission;
+  if(permission!=='granted')permission=await Notification.requestPermission();
+  if(permission!=='granted')throw new Error('Notification permission was not granted.');
+  var registration=await navigator.serviceWorker.ready;
+  var subscription=await registration.pushManager.getSubscription();
+  if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(config.publicKey)});
+  var response=await fetch(API+'/push-subscription',{method:'POST',headers:{Authorization:'Bearer '+state.secret,'Content-Type':'application/json'},body:JSON.stringify({sid:state.sid,subscription:subscription.toJSON()})});
+  var result=await response.json().catch(function(){return{};});
+  if(!response.ok||!result.ok)throw new Error(result.message||result.error||'The phone subscription could not be saved.');
+  statusNode.textContent='Phone notifications enabled. The laptop can now alert you when a task finishes.';
+ }catch(error){statusNode.textContent=error.message||'Phone notifications could not be enabled.';}
+ finally{button.disabled=false;}
+}
 function stop(clearSecret){
  if(state.timer)clearInterval(state.timer);state.timer=null;
  if(state.channel){try{state.channel.close();}catch(ignore){}}
  if(state.pc){try{state.pc.close();}catch(ignore){}}
  state.channel=null;state.pc=null;state.sid='';state.secret='';state.seen=Object.create(null);state.pendingIce=[];state.remoteReady=false;state.file=null;
- if(clearSecret){sessionStorage.removeItem('launcherCompanionPair');history.replaceState(null,'',location.pathname+location.search);}
+ if(clearSecret){localStorage.removeItem('launcherCompanionPair');history.replaceState(null,'',location.pathname+location.search);}
  connection('Not paired',false);$('pairCard').hidden=false;$('chatCard').hidden=true;$('fileCard').hidden=true;$('sendFileButton').disabled=true;
 }
 async function connect(){
  var pair=pairFromUrl()||((state.sid&&state.secret)?{sid:state.sid,secret:state.secret}:null);if(!pair){status('This page needs a valid, unexpired pairing link from your laptop.',true);return;}
  if(!confirm('Pair this phone with the laptop that created this private link? Only continue if you control that laptop.'))return;
- state.sid=pair.sid;state.secret=pair.secret;sessionStorage.setItem('launcherCompanionPair',JSON.stringify(pair));
+ state.sid=pair.sid;state.secret=pair.secret;localStorage.setItem('launcherCompanionPair',JSON.stringify(pair));
  if(state.timer)clearInterval(state.timer);
  createPeer();connection('Connecting…',false);status('Contacting the laptop…');
  state.pc.ondatachannel=function(event){attachChannel(event.channel);};
@@ -141,10 +177,11 @@ $('chatForm').addEventListener('submit',function(e){
  sendData(state.channel,JSON.stringify({kind:'chat',message:text})).then(function(){appendMessage('user',text);$('chatInput').value='';status('Message sent. Waiting for the laptop AI…');}).catch(function(err){status('Could not send message: '+err.message,true);});
 });
 $('sendFileButton').addEventListener('click',sendFile);
+$('enablePushButton').addEventListener('click',enablePush);
 $('fileInput').addEventListener('change',function(){var f=$('fileInput').files&&$('fileInput').files[0];$('sendFileButton').disabled=!f||!state.channel||state.channel.readyState!=='open';if(f&&f.size>25*1024*1024)status('Selected file is larger than 25 MB.',true);});
 $('disconnectButton').addEventListener('click',function(){stop(true);status('This phone was disconnected.');});
 $('installHint').addEventListener('click',function(){$('installDialog').showModal();});
 $('closeInstall').addEventListener('click',function(){$('installDialog').close();});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
-(function(){var saved=sessionStorage.getItem('launcherCompanionPair');if(saved&&!location.hash){try{var p=JSON.parse(saved);if(p.sid&&p.secret){state.sid=p.sid;state.secret=p.secret;status('Previous pairing found. Tap Connect to resume while the session is still valid.');}}catch(ignore){}}if(pairFromUrl())status('Private pairing link detected. Tap Connect when ready.');})();
+(function(){var saved=localStorage.getItem('launcherCompanionPair');if(saved&&!location.hash){try{var p=JSON.parse(saved);if(p.sid&&p.secret){state.sid=p.sid;state.secret=p.secret;status('Previous pairing found. Tap Connect to resume while the session is still valid.');}}catch(ignore){}}if(pairFromUrl())status('Private pairing link detected. Tap Connect when ready.');})();
 })();
