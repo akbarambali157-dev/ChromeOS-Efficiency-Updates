@@ -461,6 +461,7 @@
     activeLog.when = Date.now();
     persistLogs();
     renderChat();
+    if(role==='assistant'&&document.visibilityState==='hidden'&&window.CCNotifications){window.CCNotifications.add({title:'Claude response ready',message:'A response is ready in your laptop AI workspace.',category:'workspace',level:'success',source:'Claude workspace'}).catch(function(){});}
   }
 
   /* ---------- chat ---------- */
