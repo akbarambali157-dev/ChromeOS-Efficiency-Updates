@@ -15,7 +15,7 @@ for(const id of ['appsTab','themesTab','themeStoreView','themePackGrid','themePa
 assert.ok(store.indexOf('id="themesTab"')<store.indexOf('id="themeStoreView"'),'Theme tab should precede its collection');
 assert.ok(store.includes('src="theme-store.js"'),'Theme Store controller not loaded');
 assert.ok(store.includes('src="soundscape.js"'),'Sound controller missing from Store');
-for(const pack of ['Overworld','Terminal Afterdark','Ocean Drift','Arcade Pulse','Quiet Paper'])
+for(const pack of ['Overworld','Terminal Afterdark','Deep Space','Arcade Pulse','Quiet Paper'])
   assert.ok(themes.includes("name:'"+pack+"'"),'Theme pack missing: '+pack);
 for(const key of ['launcherThemePacks','activeThemePack','uiPreferences','launcherSoundscape'])
   assert.ok(themes.includes(key),'Theme application is missing '+key);
@@ -30,6 +30,10 @@ assert.match(storeCss,/@media\(max-width:700px\)/);
 assert.match(themeEngine,/id: 'blockworld', name: 'Overworld'/);
 assert.match(themeEngine,/var BLOCKWORLD = svg/);
 assert.match(themeEngine,/mode === 'blockworld'/);
+assert.match(themeEngine,/wallpaperRotationLast/,'Wallpaper rotation should persist the last random selection');
+assert.match(themeEngine,/Math\\.random\\(\\)/,'Wallpaper rotation should select randomly');
+assert.match(themeEngine,/applyPhotoReference/,'Personal photo references should load from IndexedDB');
+assert.match(home,/id="wallCollectionPhotos"/,'Users should be able to add personal photos to collections');
 assert.match(wallpaperCss,/:root\[data-theme="blockworld"\]/);
 assert.match(wallpaperCss,/#wall\.blockworld/);
 assert.match(backups,/launcherThemePacks/);
