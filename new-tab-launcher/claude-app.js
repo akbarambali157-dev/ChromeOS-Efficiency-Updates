@@ -1165,6 +1165,7 @@
     model = $('ccModel').value;
     var effortControl=$('ccEffort'),reasoningControl=$('ccReasoningMode');var effort=effortControl?effortControl.value:(ccEffort||'medium'),reasoningMode=reasoningControl?reasoningControl.value:(ccReasoningMode||'standard');ccEffort=effort;ccReasoningMode=reasoningMode;
     chrome.storage.local.set({ ccKey: ccKey, pcKey: pcKey, ccOpenAIKey: openAIKey, ccAnthropicKey: anthropicKey, ccProvider: provider, ccModel: model, ccEffort:effort, ccReasoningMode:reasoningMode, ccAutoApplyWorkspaceChanges:$('ccAutoApplyChanges').checked===true }, function () {
+      if(chrome.runtime.lastError){say('setStatus','Settings could not be saved: '+chrome.runtime.lastError.message,true);if(window.CCNotifications)window.CCNotifications.add({title:'Workspace settings were not saved',detail:'Your automatic file-write preference may not have changed. Check extension storage and try again.',level:'error',source:'settings',dedupeKey:'workspace-settings-save'});return;}
       autoApplyWorkspaceChanges=$('ccAutoApplyChanges').checked===true;
       say('setStatus', 'Settings saved.');
       setTimeout(function () { $('dlgSet').close(); }, 500);
