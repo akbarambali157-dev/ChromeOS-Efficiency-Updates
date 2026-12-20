@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+
+const library=fs.readFileSync('new-tab-launcher/claude-app-creative-library.js','utf8');
+const artifacts=fs.readFileSync('new-tab-launcher/claude-app-artifacts.js','utf8');
+const chat=fs.readFileSync('new-tab-launcher/claude-app.js','utf8');
+const workspace=fs.readFileSync('new-tab-launcher/claude-app-workspaces.js','utf8');
+const html=fs.readFileSync('new-tab-launcher/claude-app.html','utf8');
+
+assert.match(library,/VERSION=4/,'Artifacts must use an additive schema-v4 migration');
+for(const name of ['assets','blobs','collections','profiles','experiments','creations','artifacts'])assert.ok(library.includes("createObjectStore('"+name+"'"),'schema must retain/add '+name);
+assert.match(library,/MAX_ARTIFACTS=100/);
+assert.match(library,/MAX_ARTIFACT_CONTENT=50000/);
+assert.match(library,/MAX_ARTIFACT_VERSIONS=5/);
+assert.match(library,/MAX_ARTIFACT_BYTES=220\*1024/);
+for(const api of ['listArtifacts:listArtifacts','saveArtifact:saveArtifact','deleteArtifact:deleteArtifact'])assert.ok(library.includes(api),'Creative Library must export '+api);
+assert.match(library,/versions=versions\.slice\(-MAX_ARTIFACT_VERSIONS\)/);
+assert.match(library,/previous\.content\|\|''\)!==content/);
+
+for(const id of ['paneArtifacts','artifactsWorkspace','artifactLabRoot'])assert.ok(html.includes('id="'+id+'"'),id+' must exist');
+assert.ok(html.includes('<script src="claude-app-artifacts.js"></script>'));
+assert.match(workspace,/function loadArtifacts/);
+assert.match(workspace,/artifacts:'paneArtifacts'/);
+assert.match(workspace,/cc-artifact-open/);
+assert.match(chat,/Save as artifact/);
+assert.match(chat,/CCArtifacts\.captureMessage/);
+assert.match(artifacts,/pre/);
+assert.doesNotMatch(artifacts,/innerHTML|outerHTML|insertAdjacentHTML/,'artifact content must never be injected as executable markup');
+assert.match(artifacts,/textContent/);
+assert.match(artifacts,/Export Markdown/);
+assert.match(artifacts,/Load version/);
+assert.match(artifacts,/MAX_VERSIONS=5/);
+
+const stored=[];
+const events=[];
+const box={window:{dispatchEvent(event){events.push(event);},CCCreativeLibrary:{saveArtifact:async value=>{const item=Object.assign({id:'artifact-1',versions:[{id:'v1',content:value.content}],versionCount:1},value);stored.push(item);return item;}},CCNotifications:{add(){return Promise.resolve();}}},document:{},Date,Math,Promise,String,Number,Object,Array,RegExp,JSON};
+vm.runInNewContext(artifacts,box);
+const api=box.window.CCArtifacts;
+assert.ok(api);
+assert.equal(api.test.maxContent,50000);
+assert.equal(api.test.maxVersions,5);
+assert.equal(api.test.inferType('## Heading\nText'),'markdown');
+assert.equal(api.test.inferType('```js\nconst a=1;\n```'),'code');
+assert.equal(api.test.inferType('{"ok":true}'),'data');
+assert.equal(api.test.inferType('<html><script>code</script></html>'),'html');
+const captured=await api.captureMessage('## Saved response\n\nUseful content.','conversation-42');
+assert.equal(captured.title,'Saved response');
+assert.equal(captured.sourceConversationId,'conversation-42');
+assert.equal(stored.length,1);
+assert.equal(events.length,1);
+assert.equal(events[0].type,'cc-artifact-open');
+assert.equal(events[0].detail.artifactId,'artifact-1');
+console.log('Artifacts schema, version bounds, safe preview, capture and workspace integration tests passed.');
