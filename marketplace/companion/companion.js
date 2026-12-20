@@ -21,7 +21,7 @@ async function signal(type,payload){
 async function poll(){
  if(!state.sid||!state.secret)return;
  try{
-  var response=await fetch(API+'?sid='+encodeURIComponent(state.sid),{headers:{'Authorization':'Bearer '+state.secret},cache:'no-store'});
+  var response=await fetch(API+'?sid='+encodeURIComponent(state.sid)+'&from=phone',{headers:{'Authorization':'Bearer '+state.secret},cache:'no-store'});
   var body=await response.json().catch(function(){return{};});
   if(response.status===404){status('This pairing session has expired. Create a new link from the laptop.',true);stop(true);return;}
   if(!response.ok||!body.ok)throw new Error(body.message||body.error||'Signal check failed.');
