@@ -12,11 +12,11 @@ const appFrameHtml=fs.readFileSync('new-tab-launcher/app-frame.html','utf8');
 
 assert.match(sound,/AudioContext|webkitAudioContext/,'Generated sound engine needs Web Audio');
 assert.match(sound,/locally generated, filtered noise bed/,'Overworld/Calm profiles need an original generated ambient texture');
-assert.match(sound,/wood:\\{freq:390,wave:'triangle'/,'Wood preset should have a distinctive keyboard timbre');
+assert.ok(sound.includes("wood:{freq:390,wave:'triangle'"),'Wood preset should have a distinctive keyboard timbre');
 assert.match(sound,/preset==='wood'/,'Overworld can layer its block-like key transient');
 assert.match(sound,/function playSearch/,'Search interaction sound is implemented');
 for(const mode of ['shared','varied','mapped'])assert.ok(sound.includes(mode),'Missing keyboard mode: '+mode);
-assert.match(sound,/Math\\.pow\\(2,offset\\/12\\)/,'Pitch changes use small semitone steps rather than octave jumps');
+assert.ok(sound.includes('Math.pow(2,offset/12)'),'Pitch changes use small semitone steps rather than octave jumps');
 for(const profile of ['overworld','terminal','calm','arcade'])
   assert.ok(sound.includes(profile),'Missing sound profile: '+profile);
 assert.match(sound,/github\.dev/,'Auto profile should recognise github.dev');
