@@ -11,7 +11,7 @@ function createHarness(outputs,toolResult='ok',toolError=null){
  const calls=[],rendered=[],messages=[{role:'user',content:'Original request: inspect my files'}];
  const sandbox={requestAssistantWithResearch:async()=>outputs.shift(),renderChatFolderProposal:id=>rendered.push(id),cstat:()=>{},CCActivity:{phase:()=>{}}};
  sandbox.window={CCProjectTools:{
-  definitions:[{name:'workspace_grep'},{name:'workspace_propose_changes'}],
+  definitions:[{name:'workspace_grep'},{name:'workspace_read_file'},{name:'workspace_propose_changes'}],
   execute:async(app,name,args)=>{calls.push({name,args});if(toolError)throw toolError;return toolResult;},
   applyProposal:async()=>({applied:true})
  },CCActivity:{phase:()=>{}},CCApp:{}};
