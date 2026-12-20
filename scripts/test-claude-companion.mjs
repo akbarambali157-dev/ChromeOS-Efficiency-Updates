@@ -43,6 +43,7 @@ const store={ccCompanionSettings:{allowPhoneMessages:false,sendAssistantReplies:
 const events=[];
 const listeners=[];
 const chrome={
+ runtime:{},
  storage:{
   local:{
    get(keys,cb){const out={};keys.forEach(k=>{out[k]=store[k];});cb(out);},
