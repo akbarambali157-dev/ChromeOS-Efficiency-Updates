@@ -6,7 +6,7 @@ const main=fs.readFileSync('new-tab-launcher/claude-app.js','utf8');
 const html=fs.readFileSync('new-tab-launcher/claude-app.html','utf8');
 const css=fs.readFileSync('new-tab-launcher/claude-app.css','utf8');
 
-assert.match(main,/function acceptFileEdits\(indices\)/,'review apply must accept a selection');
+assert.match(main,/function acceptFileEdits\(indices,rememberAlways\)/,'review apply must accept a selection and explicit remembered-approval choice');
 assert.match(main,/selected\.filter\(function\(i\)\{return Number\.isInteger\(i\)/,'selected proposals must be index-validated');
 assert.match(main,/f\.content!==e\.before/,'file baselines must be checked before applying');
 assert.match(main,/persistFiles\(function\(ok\)/,'changes must wait for persistence confirmation');
