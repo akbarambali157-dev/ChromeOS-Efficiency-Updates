@@ -55,6 +55,30 @@ function read(){
   show(item,d.theme,(d.customPalette||{}).accent,d.uiPreferences||{});
  });
 }
+function nativeTrack(media,ended){
+ var sessionMeta=null;
+ try{sessionMeta=navigator.mediaSession&&navigator.mediaSession.metadata?navigator.mediaSession.metadata:null;}catch(e){}
+ var title=sessionMeta&&sessionMeta.title?sessionMeta.title:'';
+ var artist=sessionMeta&&sessionMeta.artist?sessionMeta.artist:'';
+ if(!title){var og=document.querySelector('meta[property="og:title"],meta[name="title"]');title=og&&og.content||document.title||'Media playback';}
+ if(!artist){var meta=document.querySelector('meta[property="music:musician"],meta[name="author"]');artist=meta&&meta.content||location.hostname.replace(/^www\\./,'');}
+ var duration=Number(media&&media.duration);
+ if(!Number.isFinite(duration)||duration<0)duration=0;
+ show({active:!ended,ended:!!ended,title:String(title).slice(0,180),artist:String(artist).slice(0,120),duration:duration,eventId:'native-'+Date.now()},document.documentElement.getAttribute('data-theme')||'slate','',{radius:'soft'});
+}
+var boundMedia=typeof WeakSet==='function'?new WeakSet():null;
+function bindMedia(media){
+ if(!media||boundMedia&&boundMedia.has(media))return;
+ if(boundMedia)boundMedia.add(media);
+ media.addEventListener('play',function(){nativeTrack(media,false);});
+ media.addEventListener('ended',function(){nativeTrack(media,true);});
+}
+function scanMedia(){
+ try{document.querySelectorAll('audio,video').forEach(bindMedia);}catch(e){}
+}
+scanMedia();
+try{new MutationObserver(scanMedia).observe(document.documentElement,{subtree:true,childList:true});}catch(e){}
+window.addEventListener('load',scanMedia);
 if(window.chrome&&chrome.storage&&chrome.storage.local){
  read();chrome.storage.onChanged.addListener(function(changes,area){
   if(area!=='local')return;
