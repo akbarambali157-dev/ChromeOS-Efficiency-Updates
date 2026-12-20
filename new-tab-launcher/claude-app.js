@@ -16,7 +16,7 @@
   var ccKey = '', model = 'claude-sonnet-5-5', provider = 'brewkeg', openAIKey = '', anthropicKey = '', ghToken = '', pcKey = '';
   var ccEffort = 'medium', ccReasoningMode = 'standard';
   var webOn = false, chatH = 250, planNext = false;
-  var saveTimer = null, busy = false, lastCodeApply = null, pendingFileEdits = [];
+  var saveTimer = null, busy = false, lastCodeApply = null, pendingFileEdits = [], companionMessageQueue=[];
 
   /* Context limits. The chat used to send only the open file, trimmed to 6000
      characters, and ten messages of history. That is why long answers looked
@@ -625,6 +625,37 @@
       'rely on one, and say so plainly when they do not answer the question.\n\n' + lines.join('\n\n');
   }
 
+  function processCompanionQueue(){
+    if(busy||!companionMessageQueue.length)return;
+    var next=companionMessageQueue.shift();
+    send('[Message from your paired iPhone] '+next);
+  }
+  function handleCompanionMessage(event){
+    var detail=event&&event.detail||{},text=String(detail.text||'').trim().slice(0,4000);
+    if(!text)return;
+    if(companionMessageQueue.length>=5){if(window.CCNotifications)window.CCNotifications.add({title:'Phone message queue full',detail:'A new message from your paired phone was not started because five other messages are waiting. Open Notifications to review the queue.',level:'warning',source:'companion',dedupeKey:'phone-message-queue-full'});return;}
+    companionMessageQueue.push(text);
+    if(busy){cstat('Phone message queued · '+companionMessageQueue.length+' waiting');return;}
+    processCompanionQueue();
+  }
+  function handleCompanionFile(event){
+    var file=event&&event.detail||{},name=String(file.name||'shared-file').replace(/[\\/\\\\]/g,'_').replace(/[\\u0000-\\u001f]/g,'').slice(0,160),base64=String(file.base64||'');
+    if(!base64||base64.length>Math.ceil(2*1024*1024*4/3)+8){say('chatStatus','The received file is missing or exceeds the import limit.',true);return;}
+    try{
+      var binary=atob(base64),bytes=new Uint8Array(binary.length);
+      for(var i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+      var blob=new Blob([bytes],{type:String(file.type||'application/octet-stream').slice(0,120)});
+      var ext=(name.match(/\\.([^.]+)$/)||[])[1]||'',textTypes=['txt','md','markdown','js','json','css','html','xml','yaml','yml','py','sql','csv','ts','tsx','jsx'];
+      function download(){var url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},30000);say('chatStatus','Downloaded '+name+' from your paired iPhone.');}
+      if(textTypes.indexOf(ext.toLowerCase())>=0&&blob.size<=1024*1024&&typeof window.CCApp.importFile==='function'&&confirm('Import '+name+' into the current Claude project? Choose Cancel to download it instead.')){
+        blob.text().then(function(content){if(!window.CCApp.importFile(name,content))throw new Error('The current project is full or could not save the imported file.');say('chatStatus','Imported '+name+' into the current project.');}).catch(function(e){say('chatStatus','Import failed: '+(e.message||'unknown error')+'. The file will be downloaded instead.',true);download();});
+      }else download();
+    }catch(e){say('chatStatus','Could not process the received file: '+(e.message||'unknown error'),true);}
+    chrome.storage.local.remove('ccCompanionIncomingFile',function(){if(chrome.runtime.lastError)say('chatStatus','Received file was handled, but the temporary copy could not be cleared from local storage.',true);});
+  }
+  window.addEventListener('cc-companion-message',handleCompanionMessage);
+  window.addEventListener('cc-companion-file',handleCompanionFile);
+
   function send(text) {
     if (busy) return;
     pendingFileEdits=[];$('insertCode').disabled=true;$('insertCode').textContent='Review code';
@@ -687,7 +718,7 @@
       return requestAssistantWithTools(msgs,0);
     }).then(function (out) {
       var proposal=parseFileEdits(out);pendingFileEdits=proposal.edits;pendingFileEdits.forEach(function(e){e.projectId=activeProjectId;e.originLogId=activeLog&&activeLog.id||null;e.originTask=String(text||'').slice(0,4000);e.createdAt=Date.now();});$('insertCode').disabled=!pendingFileEdits.length;$('insertCode').textContent=pendingFileEdits.length?'Review changes ('+pendingFileEdits.length+')':'Review code';if(pendingFileEdits.length)persistFiles(function(ok){if(!ok)say('chatStatus','Proposals are available for review but could not be saved for recovery.',true);});
-      if(window.CCActivity)CCActivity.phase('Preparing final response'); pushMessage('assistant', proposal.text);if(pendingFileEdits.length&&window.CCNotifications)window.CCNotifications.add({title:'File changes ready for review',detail:pendingFileEdits.length+' proposed file change(s) are waiting in the chat review panel. No files have been written yet.',level:'info',source:'file-review',dedupeKey:'file-review:'+activeProjectId+':'+(activeLog&&activeLog.id||'')});
+      if(window.CCActivity)CCActivity.phase('Preparing final response'); pushMessage('assistant', proposal.text);if(window.CCCompanionBridge)window.CCCompanionBridge.sendAssistant(proposal.text).catch(function(){if(window.CCNotifications)window.CCNotifications.add({title:'Phone reply not delivered',detail:'Claude finished, but the companion bridge could not queue the reply. Open Phone Companion to reconnect.',level:'warning',source:'companion',dedupeKey:'phone-reply-send-error'});});if(pendingFileEdits.length&&window.CCNotifications)window.CCNotifications.add({title:'File changes ready for review',detail:pendingFileEdits.length+' proposed file change(s) are waiting in the chat review panel. No files have been written yet.',level:'info',source:'file-review',dedupeKey:'file-review:'+activeProjectId+':'+(activeLog&&activeLog.id||'')});
     }).catch(function (e) {
       var m = e.message || 'Something went wrong.';if(window.CCNotifications)window.CCNotifications.add({title:'Assistant request failed',detail:'The AI request did not complete. No pending file proposal was applied. Check the selected provider/search connection and retry.',level:e&&e.partialText?'warning':'error',source:'assistant',dedupeKey:'assistant-failure:'+String(e&&e.status||e&&e.requestStage||'unknown')});
       if (m.indexOf('net:') === 0) m = 'Could not reach the model. Check your internet connection.';
@@ -700,6 +731,7 @@
       if(window.CCActivity)CCActivity.end();
       busy = false;
       $('sendBtn').disabled = false;
+      if(companionMessageQueue.length)processCompanionQueue();
     });
   }
 
