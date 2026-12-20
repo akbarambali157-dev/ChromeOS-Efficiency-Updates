@@ -44,8 +44,8 @@ assert.match(main,/reserved\[candidate\.toLowerCase\(\)\]/,'import collisions mu
 assert.match(main,/total\+=file\.size;var safeName=uniqueName\(path\)/,'import collision names must be assigned before asynchronous reads');
 assert.match(main,/name:safeName,content:content,attached:true/,'import results must retain their preassigned safe names');
 assert.match(html,/Reject remaining/,'dialog must label bulk rejection as remaining proposals');
-assert.match(html,/Allow once \\· remaining/,'dialog must label one-time bulk approval as remaining proposals');
-assert.match(html,/Always allow \\· exact paths/,'dialog must label exact-path remembered approval');
+assert.match(html,/Allow once · remaining/,'dialog must label one-time bulk approval as remaining proposals');
+assert.match(html,/Always allow · exact paths/,'dialog must label exact-path remembered approval');
 assert.match(html,/Manage saved permissions/,'dialog must expose saved-permission management');
 assert.match(css,/\.file-edit-action/,'review actions must have compact touch styles');
 assert.match(css,/\.file-state\.stale/,'stale state must be visibly distinguished');
