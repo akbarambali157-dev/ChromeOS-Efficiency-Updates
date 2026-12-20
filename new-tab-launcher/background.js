@@ -1,4 +1,4 @@
-importScripts('tools.js');
+importScripts('tools.js','credential-vault.js','drive-backup-core.js','drive-backup-worker.js');
 var DARK_IDS = ['dark-sites', 'dark-all', 'dark-main'];
 function noop() {}
 

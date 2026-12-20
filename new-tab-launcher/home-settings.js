@@ -361,7 +361,7 @@
     return out;
   }
 
-  $('bkImport').addEventListener('change', function (e) {
+  window.LauncherBackup = { clean: clean, keys: KEYS.slice() };\n\n  $('bkImport').addEventListener('change', function (e) {
     var f = e.target.files[0];
     e.target.value = '';
     if (!f) return;
