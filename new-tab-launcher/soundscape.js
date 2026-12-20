@@ -2,7 +2,7 @@
 'use strict';
 if(window.__launcherSoundscapeInstance)return;
 window.__launcherSoundscapeInstance=true;
-var noop=function(){},ctx=null,master=null,ambientBus=null,keyBus=null,filter=null,voices=[],active=false,mediaPaused=false,idleTimer=null,lastKeyAt=0;
+var noop=function(){},ctx=null,master=null,ambientBus=null,keyBus=null,filter=null,voices=[],active=false,mediaPaused=false,idleTimer=null,lastKeyAt=0,lastSearchAt=0;
 var state={enabled:false,ambient:true,keyboard:true,browser:true,profile:'auto',masterVolume:.7,ambientVolume:.18,keyVolume:.26,adaptive:true,pauseOnMedia:true,keyMode:'shared',keyPreset:'soft',pitchRange:2,keyMap:{},codingAmbientOnly:false};
 function clamp(n,min,max){n=Number(n);return Number.isFinite(n)?Math.max(min,Math.min(max,n)):min;}
 function clean(raw){
@@ -57,16 +57,16 @@ function createContext(){
       o.type=(p==='terminal'&&i===1)?'triangle':'sine';o.frequency.value=freq;
       g.gain.value=i===0?.22:.12;o.connect(g);g.connect(filter);o.start();voices.push(o);
     });
-    if(p==='overworld'||p==='calm'){
-      var lfo=ctx.createOscillator(),lg=ctx.createGain();lfo.frequency.value=.055;lg.gain.value=120;lfo.connect(lg);lg.connect(filter.frequency);lfo.start();voices.push(lfo);
+    if(p==='overworld'||p==='calm'||p==='terminal'){
+      var lfo=ctx.createOscillator(),lg=ctx.createGain();lfo.frequency.value=p==='terminal'?.09:.055;lg.gain.value=p==='terminal'?42:120;lfo.connect(lg);lg.connect(filter.frequency);lfo.start();voices.push(lfo);
       /* A very quiet locally generated, filtered noise bed adds wind-like
          texture without shipping a recording or keeping a heavy media file. */
       var frames=Math.floor(ctx.sampleRate*.85),buffer=ctx.createBuffer(1,frames,ctx.sampleRate);
       var samples=buffer.getChannelData(0),smooth=0;
       for(var n=0;n<frames;n++){smooth=smooth*.965+(Math.random()*2-1)*.035;samples[n]=smooth;}
       var breeze=ctx.createBufferSource(),breezeFilter=ctx.createBiquadFilter(),breezeGain=ctx.createGain();
-      breeze.buffer=buffer;breeze.loop=true;breezeFilter.type='lowpass';breezeFilter.frequency.value=p==='overworld'?620:420;
-      breezeGain.gain.value=p==='overworld'?.075:.045;
+      breeze.buffer=buffer;breeze.loop=true;breezeFilter.type='lowpass';breezeFilter.frequency.value=p==='overworld'?620:p==='terminal'?280:420;
+      breezeGain.gain.value=p==='overworld'?.075:p==='terminal'?.018:.045;
       breeze.connect(breezeFilter);breezeFilter.connect(breezeGain);breezeGain.connect(filter);breeze.start();voices.push(breeze);
     }
     return true;
@@ -115,7 +115,7 @@ function tone(kind,preview,keyCode){
     var steps=state.pitchRange;
     offset=((Math.abs(hash)%((steps*2)+1))-steps);
   }
-  var spec=soundSpec(preset,kind),freq=spec.freq*Math.pow(2,offset/12);
+  var spec=soundSpec(preset,state.keyMode==='shared'?'type':kind),freq=spec.freq*Math.pow(2,offset/12);
   if(p==='terminal')freq*=.92;
   if(p==='arcade')freq*=1.12;
   var o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();
@@ -141,6 +141,7 @@ function playKey(kind,keyCode){
   tone(kind,false,keyCode);activity(1);
 }
 function playSearch(){
+  var now=Date.now();if(now-lastSearchAt<280)return;lastSearchAt=now;
   if(!state.enabled||!state.browser||!wake())return;
   var o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();
   o.type='sine';o.frequency.setValueAtTime(720,ctx.currentTime);o.frequency.exponentialRampToValueAtTime(940,ctx.currentTime+.075);
