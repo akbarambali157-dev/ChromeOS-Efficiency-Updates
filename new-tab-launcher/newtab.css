@@ -817,3 +817,28 @@ body.sidebar-collapsed .nav-brand{justify-content:center;padding-left:0;padding-
 #wall.blockworld{background:linear-gradient(180deg,#8bc7e6 0%,#b6dcae 58%,#528c64 100%)}
 #wall.blockworld svg{filter:saturate(.92)}
 @media(prefers-reduced-motion:reduce){#wall.blockworld svg{animation:none!important}}
+
+
+/* Themed personalization details: manually assigned key sounds stay compact
+   and use the current theme's semantic colours. */
+.key-map-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;margin-top:12px;max-height:300px;overflow:auto;padding:2px}
+.key-map-item{display:grid;gap:5px;padding:8px;border:1px solid var(--panel-hi);border-radius:10px;background:var(--panel)}
+.key-map-item span{font-size:11px;font-weight:750;color:var(--muted)}
+.key-map-item select{width:100%;min-width:0;font-size:12px}
+#wall.blockworld .block-clouds{transform-box:fill-box;transform-origin:center;animation:cloudDrift 58s cubic-bezier(.45,0,.55,1) infinite alternate}
+@keyframes cloudDrift{to{transform:translateX(4.5%) translateY(-1.5%)}}
+#wall.blockworld svg{transform-origin:center bottom;animation:overworldBreath 72s ease-in-out infinite alternate}
+@keyframes overworldBreath{to{transform:scale(1.018) translateY(-.3%)}}
+/* The shooting star fades in and out well before the cycle resets. */
+#wall.stars b{animation:shoot 84s linear infinite}
+@keyframes shoot{
+  0%,2%{opacity:0;transform:translate(0,0) rotate(24deg)}
+  5%{opacity:.72}
+  10%{opacity:.45;transform:translate(42vw,21vh) rotate(24deg)}
+  15%,100%{opacity:0;transform:translate(95vw,48vh) rotate(24deg)}
+}
+#wall.void .sky i{animation:deepTwinkle 9s ease-in-out infinite alternate}
+@keyframes deepTwinkle{from{opacity:.16;transform:scale(.92)}to{opacity:.72;transform:scale(1.12)}}
+@media(prefers-reduced-motion:reduce),:root[data-motion="off"]{
+ #wall.blockworld .block-clouds,#wall.blockworld svg,#wall.stars b,#wall.void .sky i{animation:none!important;transform:none!important}
+}
