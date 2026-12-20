@@ -15,4 +15,8 @@ assert.match(workspace,/Retry is bounded to one additional attempt/,'Retries mus
 assert.match(workspace,/e\.partialText\?\'Failed · incomplete output retained in recovery card/,'Partial failed outputs must be surfaced without pretending success');
 assert.match(workspace,/try\{if\(window\.CCActivity\)CCActivity\.end\(\);\}finally\{teamBusy=false/,'AI Team cleanup must reset busy state even if activity cleanup throws');
 assert.match(workspace,/cancellation requested after completion/,'A completed stage should be retained if cancellation arrives while it was running');
+assert.match(workspace,/function autoApplyTeamProposal/,'AI Team must respect the explicit auto-apply permission');
+assert.match(workspace,/ccAutoApplyWorkspaceChanges/,'AI Team automatic writes must be controlled by the saved workspace setting');
+assert.match(workspace,/status=applied/,'AI Team must not claim a write completed unless the tool result confirms it');
+assert.match(workspace,/write_failed/,'AI Team must surface failed automatic writes as reviewable proposals');
 console.log('AI Team duplicate-run guard, recovery, and visual refresh contracts passed.');

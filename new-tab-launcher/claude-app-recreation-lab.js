@@ -115,11 +115,12 @@ function generate(){
   return g.CCCreativeLibrary.saveExperiment(record).then(function(saved){selectedId=saved.id;return refresh();}).then(function(){ui.saved.value=selectedId;ui.generate.disabled=false;ui.save.disabled=false;setStatus('Experiment plan generated and saved locally. Add your result and comparison notes, then save again.');});
  }).catch(function(e){if(active&&run===generation)setStatus('Experiment generation failed: '+(e.message||e),true);}).then(function(){if(active&&run===generation){ui.generate.disabled=false;ui.save.disabled=false;}});
 }
+function selectReferences(ids){var chosen=Array.isArray(ids)?ids.slice(0,5).map(String):[];selectedRefs=chosen.filter(function(id){return refs.some(function(r){return r.id===id;});});if(ui&&ui.refs){renderReferences();setStatus(selectedRefs.length+' Creation Lab reference(s) selected.');}return selectedRefs.slice();}
 function open(appInstance){
  app=appInstance||app;root=document.getElementById('recreationLabRoot');if(!root)return Promise.reject(new Error('Recreation Lab panel is missing.'));
  active=true;if(!ui)build();ui.generate.disabled=false;ui.save.disabled=false;setStatus('Loading local references and experiments…');
  return refresh().then(function(){if(active)setStatus(refs.length+' references and '+experiments.length+' saved experiments ready.');});
 }
 function suspend(){active=false;generation++;}
-g.CCRecreationLab=Object.freeze({open:open,suspend:suspend,test:Object.freeze({criteriaList:criteriaList,cleanReference:cleanReference,maxReferences:5,maxCriteria:8})});
+g.CCRecreationLab=Object.freeze({open:open,suspend:suspend,selectReferences:selectReferences,test:Object.freeze({criteriaList:criteriaList,cleanReference:cleanReference,maxReferences:5,maxCriteria:8})});
 })(window);

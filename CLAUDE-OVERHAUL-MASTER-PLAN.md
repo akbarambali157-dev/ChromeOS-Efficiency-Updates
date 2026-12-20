@@ -438,3 +438,56 @@ These are strategic milestones, not tasks to start before Phases 0–11 are prio
 - No production Vercel deployment was attempted or modified in this task.
 
 **Release rule:** keep PR #66 draft/unmerged until the exact-head CI passes and the user reviews the notification and update flow in an installed extension.
+
+
+## 8. Phase 4 extension — Claude project tools, Creation/Recreation workflow, notifications and device companion
+
+**Implementation branch:** `phase4-agent-workspace-companion`  
+**Parent implementation baseline:** PR #66 head `d15b1904508b943dc304ae3d9ba9f9083f5c4226`  
+**Release status:** not merged or deployed; exact-head CI and manual device acceptance remain required.
+
+### Scope and implementation checkpoint
+
+- Claude's internal workspace tools now distinguish imported editor files from the connected local project folder. Internal tools include file listing, literal case-insensitive grep, single-file reads, bounded multi-file reads, folder creation and proposal-based writes. External-folder tools include folder status, listing, grep, single and bounded multi-file reads, and proposal-based writes.
+- Main chat and AI Team explain that internal imported files are not the whole repository. Repository-wide tasks must verify external-folder permission and enumerate/search the connected folder before claiming full-project coverage. Each multi-file read is capped at five paths and 24,000 characters; internal grep is bounded by result count and a 2 MiB scan budget. The assistant tool loop is raised from four to eight calls.
+- File writes remain proposal-based. Workspace Settings adds an explicit automatic-apply permission, off by default. With the permission off, the user reviews and applies/rejects each proposal. With it on, Claude/AI Team may apply only the existing validated proposal path; success/failure is recorded, and failed auto-apply proposals remain available for manual review. This does not provide a terminal, arbitrary shell, or permission to execute user code.
+- Parallel Search now uses bounded retry for retryable network/timeouts, rate limits and server failures; authentication and ordinary client errors are not retried. Main chat and AI Team/research use the shared retry helper and record terminal failures through visible status and the local notification centre.
+- A persistent notification centre stores at most 100 local records, deduplicates repeated events, supports mark-read/dismiss/clear-read, updates a launcher-home unread badge/toast and a Claude-app toast across extension tabs, and exposes errors from project tools, AI requests, AI Team, research and Creative Lab. The service worker raises ChromeOS/browser notifications for new warning/error records (the new `notifications` permission is requested on install/update). These alerts are local to the extension profile; they are not iOS push or a cross-device push service.
+- Creation Lab is a structured, local-first project workspace with logline, premise, setting, characters, outline, draft and continuity notes. Creative Library IndexedDB schema v3 adds a separate `creations` object store while retaining the earlier stores. Records are capped at 100 total and 100 KB each. Users can save, load, delete and export Markdown. AI outline generation requires an explicit disclosure and confirmation; only typed text fields, optional style-profile text and metadata for up to five selected references are sent. Original reference binaries are not uploaded by this panel.
+- Creation Lab hands selected reference IDs into Recreation Lab so the labs share the same Creative Library records. Recreation Lab continues to receive metadata rather than original binary assets.
+- A dedicated Artifacts workspace captures assistant chat responses with their conversation ID, keeps editable local documents, and stores up to five revisions per artifact. Users can load an earlier revision and save it as a new revision, copy content, export Markdown and delete local artifacts. Creative Library IndexedDB schema v4 adds an `artifacts` object store while retaining all earlier stores. The preview uses text content only; saved HTML and code are never executed.
+- The Claude shell gains a keyboard skip link, semantic main landmark, contextual editor status bar, responsive connector cards and an explicit phone companion entry. The intent is a lightweight, VS Code-inspired workspace—not a 1:1 VS Code implementation. The editor remains a textarea-based editor; terminal, debugger, extension host and full VS Code language-service parity are not part of this extension.
+- The connector hub shows configured-state information for the existing AI provider, Parallel Search, GitHub and Supabase integrations, plus the phone and WhatsApp draft paths. These are status/launch controls, not a new unified OAuth broker. Instagram, TikTok, X and other social OAuth connections remain unconfigured pending developer apps, approved scopes, redirect/callback URLs and secure token handling.
+- The device companion adds a static iPhone web-app shell at `marketplace/companion/` and a laptop extension page. Devices pair by manually exchanging WebRTC offer/answer text. Text and files use a direct data channel; file size is capped at 2 MiB and chunked. Phone-to-Claude requests and Claude-to-phone replies each require separate laptop-side opt-in. Incoming text/code files require an import confirmation; other files are downloaded. Both pages must remain open and connected.
+- The phone companion uses a public STUN server for connection establishment. The peer and STUN service may observe network-address information. No TURN relay, signaling server, cloud file store or background connection is configured. The PWA service worker caches its static shell only; iOS push notifications are not configured.
+
+### WhatsApp and external messaging boundary
+
+- The extension can open a WhatsApp click-to-chat draft with prefilled text. The user must select/review the account and recipient and press Send. This does not automatically send a message, guarantee use of an alternate number, read WhatsApp messages or use a personal-account session as an unattended bot.
+- Automated outbound WhatsApp requires a supported WhatsApp Business Platform setup, an authorized business sender and a secure backend/token/webhook configuration. No credentials, business sender or callback service were supplied, so automated WhatsApp delivery is not claimed as implemented.
+- Social platform integrations likewise require each provider's developer/OAuth setup. Do not paste passwords, session cookies or long-lived social tokens into the extension UI.
+
+### Automated validation added or expanded
+
+- Main-chat project-tool contract and runtime tests cover internal grep/multi-file reads, external multi-file reads, safe paths, proposals and approval/apply behavior.
+- Main-chat tool-loop and AI Team coverage assert the eight-call bound and explicit internal-versus-external folder guidance.
+- Parallel Search tests cover malformed/empty/HTTP responses and bounded retry recovery for 503, 429 and network errors, while ensuring 401 is not retried.
+- Notification tests cover local persistence, maximum retention, deduplication, mark-read, clear-read, dismissal and WhatsApp draft URL creation.
+- Creation Lab tests cover the additive database migration, separate local record store, record/reference limits, user confirmation, workspace wiring and Markdown export.
+- Artifacts tests cover schema v4, version retention bounds, safe text-only preview, chat capture and workspace navigation.
+- Companion tests cover the paired transport contract, local-only data channel approach, size/chunk limits, opt-in message/reply bridge and startup recovery.
+- Mini-app validation syntax-checks JavaScript in both `new-tab-launcher` and `marketplace`, then runs the added regression suites.
+
+### Manual acceptance and release checklist
+
+1. On a supported Chromebook, install the unpacked/beta extension and confirm the new status bar, side navigation, Connector Hub, notification badge/read/dismiss behavior and mobile responsive layouts.
+2. Connect a real project folder from Project Dashboard. Verify the agent lists and greps files that are not open in the editor, reads several relevant files, reports truncated output clearly and does not claim whole-project coverage when folder access is missing or revoked.
+3. Test file proposals with automatic writes off, then enable the Workspace Settings toggle and test create/edit proposals. Confirm failures generate notifications and retain a manual-review path. Verify no arbitrary commands or user code execute.
+4. Run one Creation Lab save/reopen/delete/export cycle. Link Creative Library references, generate an outline only after consent and open Recreation Lab with the same reference IDs.
+5. Test search under a healthy network, a simulated transient 5xx/rate limit and a missing/invalid key. Confirm retry is bounded and failures remain visible.
+6. Pair the laptop and iPhone manually on the same Wi-Fi and on separate networks. Test text, a small file, a file at the size boundary and a too-large file. Verify both permission switches independently, reload recovery and disconnect behavior.
+7. Verify the WhatsApp draft by selecting the intended account and recipient manually. Do not treat the draft as delivered.
+8. Capture performance and memory observations on the target low-end Chromebook and iPhone. Check Safari Add-to-Home-Screen behavior and note that iOS may suspend the companion when backgrounded.
+9. Confirm exact-head GitHub Actions results, review every failed/skipped step and repeat any repaired pipeline on the final commit. Then perform the manual checks above before merge/release.
+
+**Evidence rule:** source-level tests and GitHub Actions establish automated contracts only. They do not prove live provider authentication, real WebRTC connectivity, iPhone file-import UX, WhatsApp delivery, Vercel deployment or low-end device performance. Record each as passed only after it is actually exercised.

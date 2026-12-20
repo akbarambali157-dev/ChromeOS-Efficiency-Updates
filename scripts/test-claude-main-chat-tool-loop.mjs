@@ -8,11 +8,12 @@ const end=source.indexOf('function requestAssistantWithResearch(messages,searchC
 assert.ok(start>=0&&end>start,'Could extract bounded main-chat tool loop');
 const loopSource=source.slice(start,end);
 
-function createHarness(outputs,toolResult='ok',toolError=null){
+function createHarness(outputs,toolResult='ok',toolError=null,autoApplyResult=false){
  const calls=[],rendered=[],messages=[{role:'user',content:'Original request: inspect my files'}],applyCount=0;
  const sandbox={
   requestAssistantWithResearch:async()=>outputs.shift(),
   renderChatFolderProposal:id=>rendered.push(id),
+  autoApplyProposalIfEnabled:async()=>autoApplyResult,
   cstat:()=>{},
   CCActivity:{phase:()=>{} },
  };
@@ -37,6 +38,13 @@ const call=(name,args={})=>marker+JSON.stringify({name,arguments:args});
  assert.equal(h.calls.length,1);
 }
 {
+ const proposal={proposalId:'prop-auto',status:'proposal_ready'};
+ const h=createHarness([call('project_propose_file',{path:'notes.md',content:'updated'}),'Applied successfully.'],JSON.stringify(proposal),null,{applied:true,path:'notes.md'});
+ assert.equal(await h.run(),'Applied successfully.');
+ assert.equal(h.rendered.length,0,'auto-applied proposals should not show a redundant review card');
+ assert.ok(h.messages.some(m=>String(m.content||'').includes('status":"applied')));
+}
+{
  const h=createHarness([call('delete_everything',{})]);
  assert.match(await h.run(),/Unknown project tool requested/);
  assert.equal(h.calls.length,0);
@@ -47,10 +55,10 @@ const call=(name,args={})=>marker+JSON.stringify({name,arguments:args});
  assert.equal(h.calls.length,0);
 }
 {
- const outputs=Array.from({length:5},()=>call('project_read_file',{path:'a'}));
+ const outputs=Array.from({length:9},()=>call('project_read_file',{path:'a'}));
  const h=createHarness(outputs,'result');
- assert.match(await h.run(),/limit reached \(4 calls\)/);
- assert.equal(h.calls.length,4);
+ assert.match(await h.run(),/limit reached \(8 calls\)/);
+ assert.equal(h.calls.length,8);
 }
 {
  const h=createHarness([call('project_read_file',{path:'notes.md'})],'',new Error('adapter offline'));

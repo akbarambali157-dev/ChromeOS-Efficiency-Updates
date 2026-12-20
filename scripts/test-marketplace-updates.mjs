@@ -18,7 +18,7 @@ const catalogue=JSON.parse(read('marketplace/catalogue/index.json'));
 assert.ok(manifest.permissions.includes('alarms'),'Update polling must use the existing alarms permission');
 assert.ok(manifest.permissions.includes('storage'),'Update state must use extension storage');
 assert.ok(manifest.host_permissions.includes('<all_urls>'),'The existing host permission should cover the fixed Vercel catalogue endpoint');
-assert.ok(!manifest.permissions.includes('notifications'),'The update toast must not request a new browser notification permission');
+assert.ok(manifest.permissions.includes('notifications'),'The workspace failure centre requires the explicit desktop notification permission; marketplace update notices remain in-page');
 assert.ok(background.includes("https://chromeos-efficiency-marketplace.vercel.app/catalogue/index.json"),'The service worker must read the production Vercel catalogue');
 assert.ok(background.includes('MARKETPLACE_CHECK_INTERVAL_MINUTES = 360'),'Automatic checks should be bounded to every six hours');
 assert.ok(background.includes('chrome.alarms.create(MARKETPLACE_UPDATE_ALARM'),'The update alarm must be registered');

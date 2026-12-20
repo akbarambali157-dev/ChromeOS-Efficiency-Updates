@@ -1,0 +1,13 @@
+{
+  "name": "My Launcher Phone Companion",
+  "short_name": "Launcher Link",
+  "description": "A private peer-to-peer companion for messaging and small file transfers between your laptop and phone.",
+  "start_url": "./?role=phone",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0c1219",
+  "theme_color": "#0c1219",
+  "icons": [
+    {"src": "../companion-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+  ]
+}

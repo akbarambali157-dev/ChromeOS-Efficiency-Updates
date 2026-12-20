@@ -845,3 +845,16 @@ body.sidebar-collapsed .nav-brand{justify-content:center;padding-left:0;padding-
 :root[data-motion="off"] #wall.blockworld .block-clouds,:root[data-motion="off"] #wall.blockworld svg,:root[data-motion="off"] #wall.stars b,:root[data-motion="off"] #wall.void .sky i{animation:none!important;transform:none!important}
 
 .wall-collections .filebtn.disabled{opacity:.42;pointer-events:none;filter:saturate(.5)}
+
+.home-notification-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;min-height:34px;padding:6px 11px;border:1px solid rgba(var(--accent-rgb),.32);border-radius:999px;background:rgba(var(--panel-rgb),.72);color:var(--text);font-size:11px;font-weight:650;cursor:pointer}
+.home-notification-button span{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:var(--accent);color:#10251f;font-variant-numeric:tabular-nums}
+.home-notification-button:hover,.home-notification-button:focus-visible{border-color:var(--accent);outline:none;box-shadow:0 0 0 2px rgba(var(--accent-rgb),.16)}
+.home-notification-button[hidden]{display:none}
+.home-clock{display:flex;align-items:center;flex-direction:column}
+@media(max-width:640px){.home-notification-button{margin-top:10px}.home-clock{align-items:center}}
+
+.home-notification-toast{position:fixed;z-index:10000;right:18px;bottom:18px;width:min(420px,calc(100vw - 36px));max-height:120px;overflow:auto;padding:13px 15px;border:1px solid var(--accent);border-radius:13px;background:var(--panel);color:var(--text);box-shadow:0 14px 42px rgba(0,0,0,.28);font-size:12px;line-height:1.5;cursor:pointer;animation:homeNoticeIn .18s ease-out}
+.home-notification-toast[hidden]{display:none}
+.home-notification-toast:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@keyframes homeNoticeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.home-notification-toast{animation:none}}
