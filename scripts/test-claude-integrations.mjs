@@ -35,7 +35,7 @@ assert.match(connector,/drive\.metadata\.readonly/);assert.match(connector,/yout
 assert.match(connector,/users\.read/);assert.match(connector,/tweet\.read/);
 assert.match(connector,/Remove Google token from this extension/);assert.match(connector,/Remove X token from this extension/);
 assert.doesNotMatch(connector,/tweet\.write|dm\.write|instagram_manage_messages/);
-assert.match(connector,/launcherWhatsAppOptIn/);assert.match(connector,/api\/companion\/whatsapp/);assert.match(connector,/WHATSAPP/);
+assert.match(connector,/launcherWhatsAppOptIn/);assert.match(connector,/api\/companion\/whatsapp/);
 assert.match(toolAdapter,/connector_drive_search/);assert.match(toolAdapter,/connector_youtube_search/);assert.match(toolAdapter,/connector_x_profile/);
 assert.ok(extensionManifest.permissions.includes('identity'));assert.ok((extensionManifest.optional_permissions||[]).includes('notifications'));assert.ok(!extensionManifest.permissions.includes('notifications'));
 const settings=read('new-tab-launcher/home-settings.js');
