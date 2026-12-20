@@ -919,3 +919,7 @@ body.cc .preflight-item p{margin:2px 0;color:var(--cc-text-muted,#a8bacb)}
  .editor-statusbar>span:nth-last-child(3),.editor-statusbar>span:nth-last-child(1){display:none}
  #editorStatusFile{max-width:42%}
 }
+
+
+.workspace-permission{display:flex!important;align-items:flex-start;gap:9px;color:#c6d2e0!important;font-size:12px!important;line-height:1.45}
+.workspace-permission input[type=checkbox]{display:inline-block!important;width:16px!important;height:16px;flex:0 0 16px;margin:2px 0 0;accent-color:#7fd1b9}
