@@ -66,7 +66,7 @@ function handleData(data){
  if(data instanceof ArrayBuffer){receiveChunk(data);return;}
  var msg;try{msg=JSON.parse(String(data));}catch(ignore){status('An unreadable message was received.',true);return;}
  if(msg.kind==='assistant_reply'){appendMessage('assistant',msg.message||'');return;}
- if(msg.kind==='chat_ack'){status(msg.message||'Message sent to laptop.');return;}
+ if(msg.kind==='chat_ack'){status(msg.message||'Message accepted by laptop.');return;}
  if(msg.kind==='file_start'){
   if(state.file){status('A second file arrived before the first finished. The transfer was rejected.',true);state.file=null;return;}
   var meta=msg.file||{};if(!Number.isFinite(meta.size)||meta.size<0||meta.size>25*1024*1024){status('Incoming file exceeds the 25 MB limit.',true);return;}
